@@ -2343,6 +2343,16 @@ export const TOOLS: ToolItem[] = [
     badge: 'Live',
   },
   {
+    id: 'upside-down-text',
+    name: 'Upside Down Text',
+    category: 'text',
+    description: 'Flip letters and punctuation 180° upside down using Unicode characters.',
+    keywords: ['upside down', 'flip', 'text', 'unicode'],
+    implemented: true,
+    badge: 'Live',
+    inputTag: 'Text',
+  },
+  {
     id: 'markdown-editor',
     name: 'Markdown Editor',
     category: 'text',

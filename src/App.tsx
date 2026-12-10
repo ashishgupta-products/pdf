@@ -14,6 +14,7 @@ import {
   ContactPage,
 } from './components/StaticPages';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import { getRouteTitle, pathToRoute, routeToPath } from './utils/router';
 import type {
   ActiveRoute,
   DroppedPayload,
@@ -37,7 +38,9 @@ export function App() {
     false
   );
 
-  const [route, setRoute] = useState<ActiveRoute>({ view: 'dashboard' });
+  const [route, setRoute] = useState<ActiveRoute>(() =>
+    pathToRoute(window.location.pathname)
+  );
   const [returnRoute, setReturnRoute] = useState<ActiveRoute>({ view: 'dashboard' });
   const [toolPayload, setToolPayload] = useState<DroppedPayload | undefined>(undefined);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -52,6 +55,25 @@ export function App() {
       root.classList.remove('dark');
     }
   }, [theme]);
+
+  // Sync document title & browser Back/Forward history
+  useEffect(() => {
+    document.title = getRouteTitle(route);
+  }, [route]);
+
+  useEffect(() => {
+    const targetPath = routeToPath(route);
+    if (window.location.pathname !== targetPath) {
+      window.history.replaceState(null, '', targetPath);
+    }
+    const onPopState = () => {
+      setToolPayload(undefined);
+      setRoute(pathToRoute(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Global Ctrl+K / Cmd+K Spotlight shortcut
   useEffect(() => {
@@ -100,7 +122,12 @@ export function App() {
       if (route.view !== 'tool') {
         setReturnRoute(route);
       }
-      setRoute({ view: 'tool', toolId });
+      const next: ActiveRoute = { view: 'tool', toolId };
+      setRoute(next);
+      const nextPath = routeToPath(next);
+      if (window.location.pathname !== nextPath) {
+        window.history.pushState(null, '', nextPath);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [route]
@@ -111,6 +138,10 @@ export function App() {
     setRoute(next);
     if (next.view !== 'tool') {
       setReturnRoute(next);
+    }
+    const nextPath = routeToPath(next);
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState(null, '', nextPath);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);

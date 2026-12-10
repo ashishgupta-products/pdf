@@ -1,7 +1,8 @@
-import React from 'react';
-import { ArrowLeft, Star, ArrowRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowLeft, Star, ArrowRight, Link2, Check } from 'lucide-react';
 import { TOOLS, getCategoryMeta, getToolById } from '../data/catalog';
 import { ToolIcon } from './ToolIcons';
+import { getCanonicalToolSlug } from '../utils/router';
 import { PhotoEditorTool } from '../tools/PhotoEditorTool';
 import { ImageProcessorTool } from '../tools/ImageTools';
 import {
@@ -89,6 +90,7 @@ import {
   QrCodeTool,
   ColorPickerTool,
   InvoiceGeneratorTool,
+  UpsideDownTextTool,
 } from '../tools/UtilityTools';
 import type { DroppedPayload } from '../types/jellykit';
 
@@ -111,6 +113,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
   onOpenTool,
   onBack,
 }) => {
+  const [linkCopied, setLinkCopied] = useState(false);
   const tool = getToolById(toolId);
   if (!tool) {
     return (
@@ -548,6 +551,8 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
         return <UnitConverterTool />;
       case 'word-counter':
         return <WordCounterTool initialPayload={payload} />;
+      case 'upside-down-text':
+        return <UpsideDownTextTool initialPayload={payload} />;
       case 'qr-generator':
         return <QrCodeTool initialPayload={payload} />;
       case 'color-picker':
@@ -601,10 +606,27 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
           <span>Back</span>
         </button>
 
-        <div className="flex items-center gap-2.5">
-          <span className="font-mono text-[11px] text-[var(--text-muted)] hidden sm:inline">
-            LOCAL · NO UPLOAD
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-[11px] text-[var(--text-muted)] hidden md:inline">
+            /tools/{getCanonicalToolSlug(tool.id)}/
           </span>
+          <button
+            type="button"
+            onClick={async () => {
+              await navigator.clipboard.writeText(window.location.href);
+              setLinkCopied(true);
+              setTimeout(() => setLinkCopied(false), 1200);
+            }}
+            className="glass-pill inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium"
+            title="Copy tool URL"
+          >
+            {linkCopied ? (
+              <Check className="h-3.5 w-3.5 text-[var(--led-green)]" />
+            ) : (
+              <Link2 className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+            )}
+            <span className="hidden sm:inline">{linkCopied ? 'Copied' : 'Copy link'}</span>
+          </button>
           <button
             type="button"
             onClick={() => onToggleFavorite(tool.id)}
@@ -646,6 +668,43 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
 
         {renderToolBody()}
       </div>
+
+      {/* Related Tools in Category */}
+      {(() => {
+        const related = TOOLS.filter(
+          (t) => t.category === tool.category && t.id !== tool.id && t.implemented
+        ).slice(0, 4);
+        if (related.length === 0) return null;
+        return (
+          <section className="space-y-2.5 no-print">
+            <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              More in {cat.name}
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              {related.map((rel) => (
+                <button
+                  key={rel.id}
+                  type="button"
+                  onClick={() => onOpenTool(rel.id)}
+                  className="glass-pill rounded-md p-3 text-left flex items-center gap-2.5 group"
+                >
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-[var(--surface-well)] border border-[var(--border-plate)] text-[var(--text-secondary)] group-hover:text-[var(--accent)]">
+                    <ToolIcon toolId={rel.id} category={rel.category} className="h-3.5 w-3.5" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="truncate text-xs font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                      {rel.name}
+                    </div>
+                    <div className="truncate font-mono text-[10px] text-[var(--text-muted)]">
+                      /tools/{getCanonicalToolSlug(rel.id)}/
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
     </div>
   );
 };

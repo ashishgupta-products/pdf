@@ -93,11 +93,28 @@ export const TopBar: React.FC<TopBarProps> = ({
                 onClick={() => onNavigate({ view: 'dashboard' })}
                 className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition hidden sm:inline"
               >
-                WORKBENCH
+                HOME
               </button>
               <span className="text-[var(--text-muted)] hidden sm:inline">/</span>
             </>
           )}
+          {route.view === 'tool' && (() => {
+            const t = getToolById(route.toolId);
+            if (!t) return null;
+            const cat = getCategoryMeta(t.category);
+            return (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ view: 'category', categoryId: cat.id })}
+                  className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition hidden sm:inline"
+                >
+                  {cat.shortName.toUpperCase()}
+                </button>
+                <span className="text-[var(--text-muted)] hidden sm:inline">/</span>
+              </>
+            );
+          })()}
           <span className="truncate font-semibold tracking-wide text-[var(--text-primary)]">
             {breadcrumbLabel}
           </span>

@@ -693,3 +693,81 @@ export const InvoiceGeneratorTool: React.FC = () => {
     </div>
   );
 };
+
+
+/* ---------------- UPSIDE DOWN TEXT ---------------- */
+const UPSIDE_DOWN_MAP: Record<string, string> = {
+  a: 'ɐ', b: 'q', c: 'ɔ', d: 'p', e: 'ǝ', f: 'ɟ', g: 'ƃ', h: 'ɥ', i: 'ᴉ',
+  j: 'ɾ', k: 'ʞ', l: 'l', m: 'ɯ', n: 'u', o: 'o', p: 'd', q: 'b', r: 'ɹ',
+  s: 's', t: 'ʇ', u: 'n', v: 'ʌ', w: 'ʍ', x: 'x', y: 'ʎ', z: 'z',
+  A: '∀', B: 'ᗺ', C: 'Ɔ', D: 'ᗡ', E: 'Ǝ', F: 'Ⅎ', G: 'פ', H: 'H', I: 'I',
+  J: 'ſ', K: 'ʞ', L: '˥', M: 'W', N: 'N', O: 'O', P: 'Ԁ', Q: 'Ό', R: 'ᴚ',
+  S: 'S', T: '┴', U: '∩', V: 'Λ', W: 'M', X: 'X', Y: '⅄', Z: 'Z',
+  '0': '0', '1': 'Ɩ', '2': 'ᄅ', '3': 'Ɛ', '4': 'ㄣ', '5': 'ϛ', '6': '9', '7': 'ㄥ', '8': '8', '9': '6',
+  '.': '˙', ',': '\'', "'": ',', '"': '„', '?': '¿', '!': '¡', '(': ')', ')': '(', '[': ']', ']': '[',
+  '{': '}', '}': '{', '<': '>', '>': '<', '&': '⅋', '_': '‾',
+};
+
+export const UpsideDownTextTool: React.FC<{ initialPayload?: DroppedPayload }> = ({
+  initialPayload,
+}) => {
+  const [input, setInput] = useState('Hello Jellykit! Everything runs locally.');
+  const [reverseOrder, setReverseOrder] = useState(true);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (initialPayload?.text) setInput(initialPayload.text);
+  }, [initialPayload?.text]);
+
+  const flipped = useMemo(() => {
+    const mapped = Array.from(input).map((ch) => UPSIDE_DOWN_MAP[ch] ?? ch);
+    return (reverseOrder ? mapped.reverse() : mapped).join('');
+  }, [input, reverseOrder]);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
+          <input
+            type="checkbox"
+            checked={reverseOrder}
+            onChange={(e) => setReverseOrder(e.target.checked)}
+          />
+          Reverse character order (true 180° flip)
+        </label>
+        <button
+          type="button"
+          onClick={async () => {
+            await navigator.clipboard.writeText(flipped);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1200);
+          }}
+          className="hw-primary inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold"
+        >
+          {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+          {copied ? 'Copied' : 'Copy Flipped Text'}
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <textarea
+          id="upside-down-input"
+          name="upside-down-input"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          rows={7}
+          placeholder="Type text to flip upside down..."
+          className="glass-recessed rounded-md p-4 text-sm focus:outline-none"
+        />
+        <textarea
+          id="upside-down-output"
+          name="upside-down-output"
+          readOnly
+          value={flipped}
+          rows={7}
+          className="glass-recessed rounded-md p-4 text-sm focus:outline-none"
+        />
+      </div>
+    </div>
+  );
+};
