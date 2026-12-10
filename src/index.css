@@ -1,0 +1,250 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-base: #e4e2dc;
+  --surface-plate: #f3f2ee;
+  --surface-plate-hover: #faf9f6;
+  --surface-well: #d8d5cd;
+  --surface-chrome: #eae8e2;
+
+  --text-primary: #181817;
+  --text-secondary: #4c4a45;
+  --text-muted: #76736c;
+
+  --border-plate: #c6c3ba;
+  --border-strong: #aba79c;
+  --hairline: rgba(24, 24, 23, 0.1);
+
+  --accent: #eb5219;
+  --accent-hover: #d84712;
+  --led-green: #248a4f;
+
+  --plate-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 1px 2px rgba(24, 24, 23, 0.06);
+  --key-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 0 rgba(24, 24, 23, 0.16),
+    0 2px 3px rgba(24, 24, 23, 0.06);
+  --well-shadow: inset 0 1px 2px rgba(24, 24, 23, 0.12);
+}
+
+.dark {
+  --bg-base: #131312;
+  --surface-plate: #1c1c1a;
+  --surface-plate-hover: #242421;
+  --surface-well: #10100f;
+  --surface-chrome: #181816;
+
+  --text-primary: #f2f0ea;
+  --text-secondary: #a8a59c;
+  --text-muted: #737068;
+
+  --border-plate: #2d2c28;
+  --border-strong: #3d3c37;
+  --hairline: rgba(242, 240, 234, 0.09);
+
+  --accent: #ff5e24;
+  --accent-hover: #ff703d;
+  --led-green: #38b86d;
+
+  --plate-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+  --key-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 1px 0 rgba(0, 0, 0, 0.65),
+    0 2px 4px rgba(0, 0, 0, 0.3);
+  --well-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  code,
+  kbd,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Braun Industrial Hardware Surfaces (Zero blur, tactile depth) */
+.glass-panel {
+  background-color: var(--surface-plate);
+  border: 1px solid var(--border-plate);
+  box-shadow: var(--plate-shadow);
+}
+
+.glass-elevated {
+  background-color: var(--surface-plate);
+  border: 1px solid var(--border-strong);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 16px 36px -8px rgba(0, 0, 0, 0.28);
+}
+
+.glass-chrome {
+  background-color: var(--surface-chrome);
+  border-color: var(--border-plate);
+}
+
+.glass-recessed {
+  background-color: var(--surface-well);
+  border: 1px solid var(--border-plate);
+  box-shadow: var(--well-shadow);
+}
+
+.glass-interactive {
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    transform 100ms ease;
+}
+
+.glass-interactive:hover {
+  background-color: var(--surface-plate-hover);
+  border-color: var(--border-strong);
+}
+
+.glass-interactive:active {
+  transform: translateY(1px);
+}
+
+.glass-pill {
+  background-color: var(--surface-plate);
+  border: 1px solid var(--border-plate);
+  box-shadow: var(--key-shadow);
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    transform 80ms ease,
+    box-shadow 80ms ease;
+}
+
+.glass-pill:hover {
+  background-color: var(--surface-plate-hover);
+  border-color: var(--border-strong);
+}
+
+.glass-pill:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+
+.hw-primary {
+  background-color: var(--accent);
+  color: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 1px 0 rgba(0, 0, 0, 0.25);
+  transition:
+    background-color 120ms ease,
+    transform 80ms ease;
+}
+
+.hw-primary:hover {
+  background-color: var(--accent-hover);
+}
+
+.hw-primary:active {
+  transform: translateY(1px);
+}
+
+.glass-obsidian {
+  background-color: #191917;
+  border: 1px solid #2f2e2a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
+/* Iconic Braun speaker-grille dot perforation */
+.hw-grille {
+  background-image: radial-gradient(rgba(24, 24, 23, 0.22) 1.15px, transparent 1.15px);
+  background-size: 7px 7px;
+}
+
+.dark .hw-grille {
+  background-image: radial-gradient(rgba(242, 240, 234, 0.16) 1.15px, transparent 1.15px);
+}
+
+.hairline-divide > * + * {
+  border-top: 1px solid var(--hairline);
+}
+
+/* Tactile Range Slider */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-well);
+  border: 1px solid var(--border-plate);
+  box-shadow: var(--well-shadow);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--accent);
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 1px 2px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--accent);
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}
+
+/* Hardware Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(118, 115, 108, 0.35);
+  border-radius: 4px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(118, 115, 108, 0.55);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
