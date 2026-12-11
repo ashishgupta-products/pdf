@@ -1,17 +1,19 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  Search,
   Globe,
   Sun,
   Moon,
   Settings,
   Menu,
   ShieldCheck,
+  ArrowLeft,
   ArrowRight,
   Check,
 } from 'lucide-react';
-import { LANGUAGES, getCategoryMeta, getToolById } from '../data/catalog';
+import { CATEGORIES, LANGUAGES, getCategoryMeta, getToolById } from '../data/catalog';
 import { getBlogPostBySlug } from '../data/blogPosts';
+import { CategoryIcon } from './GlassUI';
+import { ToolIcon } from './ToolIcons';
 import type { ActiveRoute, ThemeMode } from '../types/jellykit';
 
 interface TopBarProps {
@@ -53,115 +55,143 @@ export const TopBar: React.FC<TopBarProps> = ({
     return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
 
-  const breadcrumbLabel = (() => {
+  const dirCategories = CATEGORIES.filter((c) => c.showInDirectory);
+
+  const staticPageTitle = (() => {
     switch (route.view) {
-      case 'dashboard':
-        return 'WORKBENCH';
-      case 'category':
-        return getCategoryMeta(route.categoryId).name.toUpperCase();
-      case 'tool':
-        return (getToolById(route.toolId)?.name ?? 'TOOL').toUpperCase();
-      case 'blog':
-        return route.slug
-          ? (getBlogPostBySlug(route.slug)?.title ?? 'BLOG').toUpperCase()
-          : 'BLOG';
       case 'recent':
-        return 'RECENT FILES';
+        return 'Recent files';
       case 'favorites':
-        return 'YOUR TOOLS';
+        return 'Favorites';
       case 'privacy':
-        return 'PRIVACY';
+        return 'Privacy';
       case 'settings':
-        return 'SETTINGS';
+        return 'Settings';
       case 'contact':
-        return 'CONTACT';
+        return 'Contact';
+      case 'blog':
+        return route.slug ? (getBlogPostBySlug(route.slug)?.title ?? 'Blog') : 'Blog';
+      default:
+        return '';
     }
   })();
 
   return (
-    <header className="sticky top-0 z-20 glass-chrome border-b px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
-      {(route.view === 'category' || route.view === 'tool') && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[var(--cat)]"
-        />
-      )}
+    <header className="sticky top-0 z-20 bg-[var(--paper)]/95 backdrop-blur-xs border-b border-[var(--edge)] px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileMenu}
           aria-label="Open navigation menu"
-          className="lg:hidden glass-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--text-primary)]"
+          className="lg:hidden glass-pill flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-[var(--ink)]"
         >
           <Menu className="h-4 w-4" />
         </button>
 
-        <div className="flex items-center gap-2 min-w-0 font-mono text-xs">
-          {route.view !== 'dashboard' && (
-            <>
+        {route.view === 'dashboard' && (
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="text-[13px] font-semibold text-[var(--ink-3)]">Dashboard</span>
+            <span className="hidden sm:inline-block h-4 w-px bg-[var(--edge)]" />
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              className="hidden sm:inline-flex items-center gap-1.5 text-[13px] text-[var(--ink-3)] hover:text-[var(--ink)] transition"
+            >
+              <kbd className="kbd-chip">Ctrl</kbd>
+              <kbd className="kbd-chip">K</kbd>
+              <span className="ml-0.5">search</span>
+            </button>
+          </div>
+        )}
+
+        {route.view === 'category' && (() => {
+          const cat = getCategoryMeta(route.categoryId);
+          const idx = Math.max(0, dirCategories.findIndex((c) => c.id === cat.id)) + 1;
+          return (
+            <div className="flex items-center gap-3 min-w-0">
               <button
                 type="button"
                 onClick={() => onNavigate({ view: 'dashboard' })}
-                className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition hidden sm:inline"
+                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--ink-2)] hover:text-[var(--ink)] transition"
               >
-                HOME
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Home</span>
               </button>
-              <span className="text-[var(--text-muted)] hidden sm:inline">/</span>
-            </>
-          )}
-          {route.view === 'category' && (
-            <span className="cat-badge rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide">
-              {getCategoryMeta(route.categoryId).shortName}
-            </span>
-          )}
-          {route.view === 'tool' && (() => {
-            const t = getToolById(route.toolId);
-            if (!t) return null;
-            const cat = getCategoryMeta(t.category);
-            return (
-              <>
+              <span className="h-4 w-px bg-[var(--edge)]" />
+              <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-[var(--ink-3)] truncate">
+                <span className="cat-badge flex h-5 w-5 items-center justify-center rounded-[5px]">
+                  <CategoryIcon categoryId={cat.id} className="h-3 w-3" />
+                </span>
+                <span>
+                  {String(idx).padStart(2, '0')} / {dirCategories.length} · {cat.shortName}
+                </span>
+              </span>
+            </div>
+          );
+        })()}
+
+        {route.view === 'tool' && (() => {
+          const t = getToolById(route.toolId);
+          if (!t) return null;
+          const cat = getCategoryMeta(t.category);
+          return (
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => onNavigate({ view: 'category', categoryId: cat.id })}
+                title={`Back to ${cat.name}`}
+                className="cat-badge flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] hover:brightness-95 transition"
+              >
+                <ToolIcon toolId={t.id} category={t.category} className="h-4 w-4" />
+              </button>
+              <div className="min-w-0 leading-tight">
                 <button
                   type="button"
                   onClick={() => onNavigate({ view: 'category', categoryId: cat.id })}
-                  className="cat-badge rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide hover:brightness-95 transition hidden sm:inline-flex"
+                  className="block text-[10px] font-bold uppercase tracking-wider text-[var(--ink-3)] hover:text-[var(--ink)]"
                 >
                   {cat.shortName}
                 </button>
-                <span className="text-[var(--text-muted)] hidden sm:inline">/</span>
+                <span className="block truncate text-[16px] font-bold tracking-[-0.02em] text-[var(--ink)]">
+                  {t.name}
+                </span>
+              </div>
+            </div>
+          );
+        })()}
+
+        {route.view !== 'dashboard' && route.view !== 'category' && route.view !== 'tool' && (
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => onNavigate({ view: 'dashboard' })}
+              className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--ink-2)] hover:text-[var(--ink)] transition"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Home</span>
+            </button>
+            <span className="h-4 w-px bg-[var(--edge)]" />
+            {route.view === 'blog' && route.slug && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ view: 'blog' })}
+                  className="text-[13px] font-semibold text-[var(--ink-3)] hover:text-[var(--ink)] transition hidden sm:inline"
+                >
+                  Blog
+                </button>
+                <span className="text-[var(--ink-4)] hidden sm:inline">/</span>
               </>
-            );
-          })()}
-          {route.view === 'blog' && route.slug && (
-            <>
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'blog' })}
-                className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition hidden sm:inline"
-              >
-                BLOG
-              </button>
-              <span className="text-[var(--text-muted)] hidden sm:inline">/</span>
-            </>
-          )}
-          <span className="truncate font-semibold tracking-wide text-[var(--text-primary)]">
-            {breadcrumbLabel}
-          </span>
-        </div>
+            )}
+            <span className="truncate text-[13px] font-semibold text-[var(--ink)]">
+              {staticPageTitle}
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="flex items-center gap-2 shrink-0">
-        <button
-          type="button"
-          onClick={onOpenSearch}
-          className="glass-pill hidden md:flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-        >
-          <Search className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-          <span>Search</span>
-          <kbd className="rounded border border-[var(--border-plate)] bg-[var(--surface-well)] px-1.5 py-0.5 text-[10px] text-[var(--text-muted)]">
-            Ctrl K
-          </kbd>
-        </button>
-
+        {/* Language selector */}
         <div className="relative" ref={langRef}>
           <button
             type="button"
@@ -169,15 +199,15 @@ export const TopBar: React.FC<TopBarProps> = ({
               setLangPopoverOpen((v) => !v);
               setLocalPopoverOpen(false);
             }}
-            className="glass-pill flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-mono text-[11px] font-semibold text-[var(--text-primary)]"
+            className="glass-pill flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-[12px] font-bold text-[var(--ink)]"
           >
-            <Globe className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+            <Globe className="h-3.5 w-3.5 text-[var(--ink-3)]" />
             <span>{language}</span>
           </button>
 
           {langPopoverOpen && (
-            <div className="glass-elevated absolute right-0 mt-2 w-60 rounded-lg p-2.5 z-40">
-              <div className="px-2 pb-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+            <div className="glass-elevated absolute right-0 mt-2 w-60 p-2.5 z-40">
+              <div className="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--ink-3)]">
                 Locale
               </div>
               <div className="grid grid-cols-2 gap-1 max-h-60 overflow-y-auto">
@@ -189,10 +219,10 @@ export const TopBar: React.FC<TopBarProps> = ({
                       onChangeLanguage(lang.code);
                       setLangPopoverOpen(false);
                     }}
-                    className={`flex items-center justify-between rounded px-2 py-1.5 text-left text-xs transition ${
+                    className={`flex items-center justify-between rounded-[6px] px-2 py-1.5 text-left text-xs transition ${
                       language === lang.code
-                        ? 'bg-[var(--surface-well)] font-semibold text-[var(--accent)]'
-                        : 'text-[var(--text-secondary)] hover:bg-black/5 dark:hover:bg-white/6'
+                        ? 'bg-[var(--surface-2)] font-bold text-[var(--ink)]'
+                        : 'text-[var(--ink-2)] hover:bg-[var(--hover)]'
                     }`}
                   >
                     <span className="truncate">{lang.nativeName}</span>
@@ -204,6 +234,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           )}
         </div>
 
+        {/* Mint Local Pill (matching jellykit.site) */}
         <div className="relative" ref={localRef}>
           <button
             type="button"
@@ -211,21 +242,21 @@ export const TopBar: React.FC<TopBarProps> = ({
               setLocalPopoverOpen((v) => !v);
               setLangPopoverOpen(false);
             }}
-            className="glass-pill flex items-center gap-2 rounded-md px-2.5 py-1.5 font-mono text-[11px] font-semibold text-[var(--text-primary)]"
+            className="flex h-8 items-center gap-1.5 rounded-[8px] bg-[var(--mint)] border border-[var(--edge)] shadow-[var(--sh-sm)] px-2.5 text-[12px] font-bold text-[#111110] hover:brightness-95 transition"
           >
-            <span className="h-2 w-2 rounded-full bg-[var(--led-green)] shadow-2xs" />
-            <span>LOCAL</span>
+            <span className="h-2 w-2 rounded-full border border-[#111110]/60 bg-[#38b86d]" />
+            <span>Local</span>
           </button>
 
           {localPopoverOpen && (
-            <div className="glass-elevated absolute right-0 mt-2 w-72 rounded-lg p-4 z-40 space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
-                <ShieldCheck className="h-4 w-4 text-[var(--led-green)]" />
+            <div className="glass-elevated absolute right-0 mt-2 w-72 p-4 z-40 space-y-2.5">
+              <div className="flex items-center gap-2 text-xs font-bold text-[var(--ink)]">
+                <ShieldCheck className="h-4 w-4 text-[var(--success)]" />
                 <span>Local execution active</span>
               </div>
-              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                All tools run directly in browser memory via Canvas, pdf-lib, JSZip, and Web
-                Crypto. Files never leave this machine.
+              <p className="text-xs leading-relaxed text-[var(--ink-2)]">
+                All tools run directly in browser memory via Canvas, pdf-lib, JSZip, Web Audio,
+                and Web Crypto. Files never leave this device.
               </p>
               <button
                 type="button"
@@ -233,9 +264,9 @@ export const TopBar: React.FC<TopBarProps> = ({
                   setLocalPopoverOpen(false);
                   onNavigate({ view: 'privacy' });
                 }}
-                className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[var(--accent)] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-bold text-[var(--accent)] hover:underline"
               >
-                <span>READ SPEC</span>
+                <span>Privacy Center</span>
                 <ArrowRight className="h-3 w-3" />
               </button>
             </div>
@@ -245,9 +276,9 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button
           type="button"
           onClick={onToggleTheme}
-          title={theme === 'dark' ? 'Switch to light aluminum' : 'Switch to dark aluminum'}
+          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-          className="glass-pill flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          className="glass-pill flex h-8 w-8 items-center justify-center rounded-[8px] text-[var(--ink-2)] hover:text-[var(--ink)]"
         >
           {theme === 'dark' ? (
             <Sun className="h-3.5 w-3.5" />
@@ -261,7 +292,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           onClick={() => onNavigate({ view: 'settings' })}
           title="Settings"
           aria-label="Settings"
-          className="glass-pill flex h-8 w-8 items-center justify-center rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          className="glass-pill flex h-8 w-8 items-center justify-center rounded-[8px] text-[var(--ink-2)] hover:text-[var(--ink)]"
         >
           <Settings className="h-3.5 w-3.5" />
         </button>

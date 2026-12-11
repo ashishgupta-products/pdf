@@ -335,75 +335,92 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
     return list;
   }, [categoryTools, onlyInteractive, formatFilter, filter, sortMode, favorites]);
 
+  const dirCategories = CATEGORIES.filter((c) => c.showInDirectory);
+  const catNumber = Math.max(1, dirCategories.findIndex((c) => c.id === categoryId) + 1);
+
   return (
-    <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       <button
         type="button"
         onClick={onBack}
-        className="glass-pill inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+        className="glass-pill inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-xs font-semibold text-[var(--ink-2)] hover:text-[var(--ink)] lg:hidden"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         <span>Back</span>
       </button>
 
-      {/* Category Header */}
-      <div className="glass-panel cat-banner relative overflow-hidden rounded-lg p-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+      {/* Category Hero Banner (jellykit.site style) */}
+      <div className="cat-banner relative overflow-hidden rounded-[14px] p-6 sm:p-9 space-y-5">
         <CategoryIcon
           categoryId={meta.id}
-          className="pointer-events-none hidden lg:block absolute right-6 -bottom-4 h-32 w-32 opacity-[0.07] text-[var(--text-primary)]"
+          className="pointer-events-none hidden md:block absolute right-8 -bottom-6 h-48 w-48 opacity-[0.07] text-[var(--ink)]"
         />
-        <div className="relative flex items-start gap-4">
-          <div className="cat-badge flex h-11 w-11 shrink-0 items-center justify-center rounded-md">
-            <CategoryIcon categoryId={meta.id} className="h-5 w-5" />
+
+        <div className="relative space-y-3">
+          <div className="flex items-center gap-2 text-xs font-bold text-[var(--ink-2)]">
+            <span className="rounded-[6px] bg-[var(--surface)] border border-[var(--edge)] px-2 py-0.5 font-mono text-[11px] font-bold text-[var(--ink)] shadow-[var(--sh-sm)]">
+              {String(catNumber).padStart(2, '0')}
+            </span>
+            <span>Category</span>
           </div>
-          <div>
-            <div className="flex items-baseline gap-2.5">
-              <h1 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">
-                {meta.name}
-              </h1>
-              <span className="font-mono text-xs tabular-nums text-[var(--text-muted)]">
-                [{categoryTools.filter((t) => t.implemented).length} live · {meta.count} total]
-              </span>
-            </div>
-            <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)] max-w-2xl">
-              {meta.description}
-            </p>
-          </div>
+
+          <h1 className="text-[42px] sm:text-[60px] lg:text-[72px] font-extrabold leading-[0.95] tracking-[-0.04em] text-[var(--ink)]">
+            {meta.name}
+          </h1>
+
+          <p className="text-[14px] sm:text-[15px] text-[var(--ink-2)] max-w-2xl leading-relaxed">
+            {meta.description}
+          </p>
         </div>
 
-        <div className="relative flex flex-wrap items-center gap-2 shrink-0">
-          <div className="glass-recessed flex items-center gap-2 rounded-md px-3 py-1.5">
-            <Search className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-            <input
-              id="category-filter"
-              name="category-filter"
-              type="text"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-              placeholder={`Filter ${categoryTools.length} tools...`}
-              className="w-40 bg-transparent text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
-            />
+        <div className="relative flex flex-wrap items-center justify-between gap-4 pt-1">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="rounded-[8px] bg-[var(--ink)] px-3 py-1.5 text-[12.5px] font-extrabold text-[var(--paper)] shadow-[var(--sh-sm)]">
+              {meta.count} tools
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--ink-2)]">
+              <span className="h-2 w-2 rounded-full bg-[var(--success)]" />
+              <span>Everything runs locally</span>
+            </span>
           </div>
-          <button
-            type="button"
-            onClick={() => setOnlyInteractive((v) => !v)}
-            className={`rounded-md px-3 py-1.5 font-mono text-[11px] font-semibold uppercase transition ${
-              onlyInteractive
-                ? 'hw-primary'
-                : 'glass-pill text-[var(--text-secondary)]'
-            }`}
-          >
-            Live
-          </button>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-2 rounded-[8px] bg-[var(--field)] border border-[var(--edge)] px-3 py-1.5 shadow-[var(--sh-sm)]">
+              <Search className="h-3.5 w-3.5 text-[var(--ink-3)]" />
+              <input
+                id="category-filter"
+                name="category-filter"
+                type="text"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+                placeholder={`Filter ${categoryTools.length} tools...`}
+                className="w-40 bg-transparent text-xs text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:outline-none"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setOnlyInteractive((v) => !v)}
+              className={`rounded-[8px] px-3 py-1.5 text-[11px] font-bold uppercase transition ${
+                onlyInteractive
+                  ? 'hw-primary'
+                  : 'glass-pill text-[var(--ink-2)]'
+              }`}
+            >
+              Live
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Featured */}
       {!filter.trim() && formatFilter === 'all' && featuredTools.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-            Featured
-          </h2>
+        <section className="space-y-4">
+          <div className="flex items-center gap-4">
+            <h2 className="text-[22px] sm:text-[24px] font-extrabold leading-none tracking-[-0.03em] text-[var(--ink)] shrink-0">
+              Featured
+            </h2>
+            <div className="h-px flex-1 bg-[var(--line-soft)]" />
+          </div>
           <div
             className={`grid grid-cols-1 gap-3 ${
               featuredTools.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'
@@ -415,22 +432,25 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
                 data-cat={tool.category}
                 type="button"
                 onClick={() => onOpenTool(tool.id)}
-                className="glass-panel glass-interactive overflow-hidden rounded-lg text-left flex flex-col justify-between group"
+                className="glass-panel glass-interactive overflow-hidden text-left flex flex-col justify-between group"
               >
-                <div className="cat-featured-strip h-2.5 w-full border-b border-[var(--cat-border)]" />
+                <div className="cat-featured-strip px-4 pt-3 pb-4 border-b border-[var(--edge)] flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-[var(--ink-2)]">{meta.shortName}</span>
+                  <span className="text-[11px] font-bold text-[var(--ink-2)]">Featured</span>
+                </div>
                 <div className="p-4 flex flex-col justify-between gap-3 flex-1 w-full">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="cat-badge flex h-8 w-8 shrink-0 items-center justify-center rounded">
+                      <span className="cat-badge flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]">
                         <ToolIcon toolId={tool.id} category={tool.category} className="h-4 w-4" />
                       </span>
-                      <span className="truncate text-sm font-semibold text-[var(--text-primary)] group-hover:underline">
+                      <span className="truncate text-[16px] font-extrabold tracking-[-0.02em] text-[var(--ink)] group-hover:underline">
                         {tool.name}
                       </span>
                     </div>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--ink-3)]" />
                   </div>
-                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                  <p className="text-[12.5px] text-[var(--ink-2)] leading-relaxed">
                     {tool.description}
                   </p>
                 </div>
@@ -442,10 +462,13 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
 
       {/* Popular */}
       {!filter.trim() && formatFilter === 'all' && popularTools.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-            Popular
-          </h2>
+        <section className="space-y-4">
+          <div className="flex items-center gap-4">
+            <h2 className="text-[22px] sm:text-[24px] font-extrabold leading-none tracking-[-0.03em] text-[var(--ink)] shrink-0">
+              Popular
+            </h2>
+            <div className="h-px flex-1 bg-[var(--line-soft)]" />
+          </div>
           <div
             className={`grid grid-cols-1 sm:grid-cols-2 gap-2.5 ${
               popularTools.length <= 2
@@ -481,9 +504,9 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
       )}
 
       {/* Sort & Input Format Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-plate)] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line-soft)] pb-3">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)] mr-2">
+          <span className="text-[20px] font-extrabold tracking-[-0.025em] text-[var(--ink)] mr-3">
             All {meta.shortName} tools ({tools.length})
           </span>
           {availableFormats.length > 0 && (
@@ -563,10 +586,10 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2.5">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-[var(--cat-tint)] border border-[var(--cat-border)] text-[var(--text-primary)] group-hover:bg-[var(--cat)] group-hover:text-[#111110] transition">
+                      <span className="cat-badge flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]">
                         <ToolIcon toolId={tool.id} category={tool.category} className="h-4 w-4" />
                       </span>
-                      <h3 className="text-sm font-semibold text-[var(--text-primary)] group-hover:underline transition leading-tight">
+                      <h3 className="text-[14px] font-extrabold text-[var(--ink)] group-hover:underline transition leading-tight">
                         {tool.name}
                       </h3>
                     </div>
@@ -577,11 +600,11 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
                         onToggleFavorite(tool.id);
                       }}
                       aria-label={`Favorite ${tool.name}`}
-                      className="shrink-0 rounded p-1 text-[var(--text-muted)] hover:text-[var(--accent)] transition"
+                      className="shrink-0 rounded p-1 text-[var(--ink-3)] hover:text-[var(--ink)] transition"
                     >
                       <Star
                         className={`h-3.5 w-3.5 ${
-                          isFav ? 'fill-[var(--accent)] text-[var(--accent)]' : ''
+                          isFav ? 'fill-[var(--yellow)] text-[var(--ink)]' : ''
                         }`}
                       />
                     </button>

@@ -24,10 +24,25 @@ export const AmbientBackdrop: React.FC = () => {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-10 bg-[var(--bg-base)] select-none"
+      className="pointer-events-none fixed inset-0 -z-10 bg-[var(--paper)] select-none"
     />
   );
 };
+
+export const JellykitLogo: React.FC<{ className?: string }> = ({ className = 'h-[26px] w-[26px]' }) => (
+  <svg
+    viewBox="0 0 32 32"
+    fill="none"
+    aria-hidden="true"
+    className={`shrink-0 ${className}`}
+  >
+    <rect width="32" height="32" rx="7" fill="#111110" />
+    <rect x="4.5" y="4.5" width="10.5" height="10.5" rx="2.5" fill="#ffd84d" />
+    <rect x="17" y="4.5" width="10.5" height="10.5" rx="2.5" fill="#4d6fff" />
+    <rect x="4.5" y="17" width="10.5" height="10.5" rx="2.5" fill="#ff6b5e" />
+    <rect x="17" y="17" width="10.5" height="10.5" rx="2.5" fill="#b8f34a" />
+  </svg>
+);
 
 export function CategoryIcon({
   categoryId,

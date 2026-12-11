@@ -3,273 +3,378 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg-base: #e4e2dc;
-  --surface-plate: #f3f2ee;
-  --surface-plate-hover: #faf9f6;
-  --surface-well: #d8d5cd;
-  --surface-chrome: #eae8e2;
+  /* Warm Cream Paper Palette (jellykit.site) */
+  --paper: #f7f5f0;
+  --paper-2: #f2efe8;
+  --surface: #fdfcf9;
+  --surface-2: #efebe3;
+  --field: #ffffff;
 
-  --text-primary: #181817;
-  --text-secondary: #4c4a45;
-  --text-muted: #76736c;
-
-  --border-plate: #c6c3ba;
-  --border-strong: #aba79c;
-  --hairline: rgba(24, 24, 23, 0.1);
-
-  --accent: #eb5219;
-  --accent-hover: #d84712;
-  --led-green: #248a4f;
-
-  --cat: #f6dc84;
+  --ink: #2a2723;
+  --ink-2: #4d4943;
+  --ink-3: #6e6a62;
+  --ink-4: #9e998f;
   --on-cat: #111110;
-  --cat-tint: color-mix(in srgb, var(--cat) 14%, var(--surface-plate));
-  --cat-soft: color-mix(in srgb, var(--cat) 22%, transparent);
-  --cat-border: color-mix(in srgb, var(--cat) 55%, var(--border-plate));
 
-  --plate-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 1px 2px rgba(24, 24, 23, 0.06);
-  --key-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 1px 0 rgba(24, 24, 23, 0.16),
-    0 2px 3px rgba(24, 24, 23, 0.06);
-  --well-shadow: inset 0 1px 2px rgba(24, 24, 23, 0.12);
+  --edge: #2a272321;
+  --edge-strong: #2a27233d;
+  --line-soft: #2a272314;
+  --line-mid: #2a272329;
+  --hover: #2a27230a;
+  --active: #1111111a;
+
+  --shadow-color: #2a27231a;
+  --sh-sm: 0 1px 2px #2a27230f;
+  --sh: 0 1px 2px #2a27230d, 0 4px 14px #2a27230f;
+  --sh-lg: 0 2px 4px #2a27230d, 0 12px 28px #2a272314;
+
+  --accent: #3554f5;
+  --accent-hover: #2946e0;
+  --accent-fg: #ffffff;
+  --focus: #3554f5;
+
+  --success: #12804a;
+  --success-soft: #12804a1f;
+
+  /* Category Pastels */
+  --blue: #a9b5ef;
+  --coral: #f3b1a8;
+  --acid: #d6ecaa;
+  --lavender: #d2c9f0;
+  --yellow: #f6dc84;
+  --pink: #f2c0d6;
+  --mint: #aee3c6;
+  --orange: #f4c79a;
+  --tan: #e0c7aa;
+  --rose: #f1b3cb;
+  --cyan: #a8dde3;
+  --magenta: #e2b1ec;
+  --sky: #7fd8ff;
+
+  --cat: var(--yellow);
+  --cat-tint: color-mix(in srgb, var(--cat) 14%, var(--surface));
+  --cat-soft: color-mix(in srgb, var(--cat) 22%, transparent);
+  --cat-border: color-mix(in srgb, var(--cat) 45%, var(--edge));
+
+  /* Compatibility aliases for all 562 internal tool suites */
+  --bg-base: var(--paper);
+  --surface-plate: var(--surface);
+  --surface-plate-hover: var(--surface-2);
+  --surface-well: var(--surface-2);
+  --surface-chrome: var(--paper-2);
+  --text-primary: var(--ink);
+  --text-secondary: var(--ink-2);
+  --text-muted: var(--ink-3);
+  --border-plate: var(--edge);
+  --border-strong: var(--edge-strong);
+  --hairline: var(--line-soft);
+  --led-green: var(--success);
 }
 
 .dark {
-  --bg-base: #131312;
-  --surface-plate: #1c1c1a;
-  --surface-plate-hover: #242421;
-  --surface-well: #10100f;
-  --surface-chrome: #181816;
+  /* Warm Charcoal Paper Palette (jellykit.site dark mode) */
+  --paper: #161513;
+  --paper-2: #121110;
+  --surface: #1e1d1b;
+  --surface-2: #272523;
+  --field: #1a1917;
 
-  --text-primary: #f2f0ea;
-  --text-secondary: #a8a59c;
-  --text-muted: #737068;
-
-  --border-plate: #2d2c28;
-  --border-strong: #3d3c37;
-  --hairline: rgba(242, 240, 234, 0.09);
-
-  --accent: #ff5e24;
-  --accent-hover: #ff703d;
-  --led-green: #38b86d;
-
-  --cat: #f6dc84;
+  --ink: #e6e2da;
+  --ink-2: #c2bdb3;
+  --ink-3: #9a958b;
+  --ink-4: #6f6a62;
   --on-cat: #111110;
-  --cat-tint: color-mix(in srgb, var(--cat) 14%, var(--surface-plate));
-  --cat-soft: color-mix(in srgb, var(--cat) 20%, transparent);
-  --cat-border: color-mix(in srgb, var(--cat) 45%, var(--border-plate));
 
-  --plate-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    0 2px 6px rgba(0, 0, 0, 0.35);
-  --key-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 1px 0 rgba(0, 0, 0, 0.65),
-    0 2px 4px rgba(0, 0, 0, 0.3);
-  --well-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65);
+  --edge: #ffffff17;
+  --edge-strong: #ffffff33;
+  --line-soft: #ffffff0f;
+  --line-mid: #ffffff1f;
+  --hover: #ffffff0b;
+  --active: #f5f2ea1f;
+
+  --shadow-color: #00000059;
+  --sh-sm: 0 1px 2px #0000004d;
+  --sh: 0 1px 2px #00000040, 0 6px 18px #00000047;
+  --sh-lg: 0 2px 6px #0000004d, 0 14px 32px #00000059;
+
+  --accent: #8ea2ff;
+  --accent-hover: #a5b5ff;
+  --accent-fg: #111110;
+  --focus: #8ea2ff;
+
+  --success: #5fd99a;
+  --success-soft: #5fd99a1f;
+
+  /* Muted Dark Category Pastels */
+  --blue: #7f8fd0;
+  --coral: #d08f86;
+  --acid: #a9c27f;
+  --lavender: #a99fcb;
+  --yellow: #d9c06a;
+  --pink: #c99ab0;
+  --mint: #86bfa1;
+  --orange: #cfa074;
+  --tan: #b9a084;
+  --rose: #c98ca6;
+  --cyan: #83b9bf;
+  --magenta: #b98ec4;
+  --sky: #6cb8dc;
+
+  --cat: var(--yellow);
+  --cat-tint: color-mix(in srgb, var(--cat) 14%, var(--surface));
+  --cat-soft: color-mix(in srgb, var(--cat) 18%, transparent);
+  --cat-border: color-mix(in srgb, var(--cat) 38%, var(--edge));
 }
 
 @layer base {
   html,
   body {
-    background-color: var(--bg-base);
-    color: var(--text-primary);
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    font-feature-settings: "cv11", "ss01", "ss03";
+    text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background: var(--yellow);
+    color: #111110;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
   }
 
   code,
   kbd,
   pre,
   .font-mono {
-    font-family: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+    font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   }
 
   h1,
   h2,
   h3 {
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
 }
 
-/* Braun Industrial Hardware Surfaces (Zero blur, tactile depth) */
+/* Per-Module Palette Scoping */
+[data-cat="images"]    { --cat: var(--blue); }
+[data-cat="pdf"]       { --cat: var(--coral); }
+[data-cat="data"]      { --cat: var(--acid); }
+[data-cat="developer"] { --cat: var(--lavender); }
+[data-cat="text"]      { --cat: var(--yellow); }
+[data-cat="design"]    { --cat: var(--pink); }
+[data-cat="career"]    { --cat: var(--sky); }
+[data-cat="files"]     { --cat: var(--mint); }
+[data-cat="utilities"] { --cat: var(--orange); }
+[data-cat="business"]  { --cat: var(--tan); }
+[data-cat="social"]    { --cat: var(--rose); }
+[data-cat="security"]  { --cat: var(--cyan); }
+[data-cat="media"]     { --cat: var(--magenta); }
+
+[data-cat] {
+  --cat-tint: color-mix(in srgb, var(--cat) 14%, var(--surface));
+  --cat-soft: color-mix(in srgb, var(--cat) 22%, transparent);
+  --cat-border: color-mix(in srgb, var(--cat) 45%, var(--edge));
+}
+
+.dark [data-cat] {
+  --cat-tint: color-mix(in srgb, var(--cat) 14%, var(--surface));
+  --cat-soft: color-mix(in srgb, var(--cat) 18%, transparent);
+  --cat-border: color-mix(in srgb, var(--cat) 38%, var(--edge));
+}
+
+/* Warm Tactile Paper Surfaces (matching jellykit.site) */
 .glass-panel {
-  background-color: var(--surface-plate);
-  border: 1px solid var(--border-plate);
-  box-shadow: var(--plate-shadow);
+  background-color: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: var(--sh);
 }
 
 .glass-elevated {
-  background-color: var(--surface-plate);
-  border: 1px solid var(--border-strong);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 16px 36px -8px rgba(0, 0, 0, 0.28);
+  background-color: var(--surface);
+  border: 1px solid var(--edge-strong);
+  border-radius: 14px;
+  box-shadow: var(--sh-lg);
 }
 
 .glass-chrome {
-  background-color: var(--surface-chrome);
-  border-color: var(--border-plate);
+  background-color: var(--paper-2);
+  border-color: var(--edge);
 }
 
 .glass-recessed {
-  background-color: var(--surface-well);
-  border: 1px solid var(--border-plate);
-  box-shadow: var(--well-shadow);
+  background-color: var(--surface-2);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
 }
 
 .glass-interactive {
   transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    transform 100ms ease;
+    transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 120ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 120ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .glass-interactive:hover {
-  background-color: var(--surface-plate-hover);
-  border-color: var(--border-strong);
+  transform: translateY(-1px);
+  border-color: var(--edge-strong);
+  box-shadow: var(--sh-lg);
 }
 
 .glass-interactive:active {
-  transform: translateY(1px);
+  transform: translateY(0);
+  box-shadow: var(--sh-sm);
 }
 
 .glass-pill {
-  background-color: var(--surface-plate);
-  border: 1px solid var(--border-plate);
-  box-shadow: var(--key-shadow);
+  background-color: var(--surface);
+  border: 1px solid var(--edge);
+  box-shadow: var(--sh-sm);
   transition:
+    transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1),
     background-color 120ms ease,
-    border-color 120ms ease,
-    transform 80ms ease,
-    box-shadow 80ms ease;
+    border-color 120ms ease;
 }
 
 .glass-pill:hover {
-  background-color: var(--surface-plate-hover);
-  border-color: var(--border-strong);
+  background-color: var(--surface-2);
+  border-color: var(--edge-strong);
 }
 
 .glass-pill:active {
   transform: translateY(1px);
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.14);
 }
 
+/* Primary Ink Action Button (used across all 562 tools + dropzones) */
 .hw-primary {
-  background-color: var(--accent);
-  color: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.15);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 1px 0 rgba(0, 0, 0, 0.25);
+  background-color: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--edge);
+  box-shadow: var(--sh-sm);
   transition:
-    background-color 120ms ease,
-    transform 80ms ease;
+    transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 120ms ease,
+    box-shadow 120ms ease;
 }
 
 .hw-primary:hover {
-  background-color: var(--accent-hover);
+  opacity: 0.92;
 }
 
 .hw-primary:active {
   transform: translateY(1px);
 }
 
+.tactile-primary {
+  background-color: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--edge);
+  box-shadow: 2px 2px 0 0 var(--cat);
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.tactile-primary:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 0 var(--cat);
+}
+
+.tactile-primary:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 0 var(--cat);
+}
+
+.kbd-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  border: 1.5px solid var(--edge);
+  background-color: var(--surface);
+  padding: 1px 6px;
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  box-shadow: 1.5px 1.5px 0 var(--shadow-color);
+}
+
 .glass-obsidian {
-  background-color: #191917;
-  border: 1px solid #2f2e2a;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 4px 14px rgba(0, 0, 0, 0.22);
+  background-color: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: var(--sh-lg);
 }
 
-/* Iconic Braun speaker-grille dot perforation */
-.hw-grille {
-  background-image: radial-gradient(rgba(24, 24, 23, 0.22) 1.15px, transparent 1.15px);
-  background-size: 7px 7px;
+.hairline-divide > * + * {
+  border-top: 1px solid var(--line-soft);
 }
 
-.dark .hw-grille {
-  background-image: radial-gradient(rgba(242, 240, 234, 0.16) 1.15px, transparent 1.15px);
-}
-
-/* Per-Module Palette Tokens (matching jellykit.site) */
-[data-cat="images"]    { --cat: #a9b5ef; }
-[data-cat="pdf"]       { --cat: #f3b1a8; }
-[data-cat="data"]      { --cat: #d6ecaa; }
-[data-cat="developer"] { --cat: #d2c9f0; }
-[data-cat="text"]      { --cat: #f6dc84; }
-[data-cat="design"]    { --cat: #f2c0d6; }
-[data-cat="career"]    { --cat: #7fd8ff; }
-[data-cat="files"]     { --cat: #aee3c6; }
-[data-cat="utilities"] { --cat: #f4c79a; }
-[data-cat="business"]  { --cat: #e0c7aa; }
-[data-cat="social"]    { --cat: #f1b3cb; }
-[data-cat="security"]  { --cat: #a8dde3; }
-[data-cat="media"]     { --cat: #e2b1ec; }
-
-[data-cat] {
-  --cat-tint: color-mix(in srgb, var(--cat) 14%, var(--surface-plate));
-  --cat-soft: color-mix(in srgb, var(--cat) 22%, transparent);
-  --cat-border: color-mix(in srgb, var(--cat) 55%, var(--border-plate));
-}
-
-.dark [data-cat] {
-  --cat-tint: color-mix(in srgb, var(--cat) 14%, var(--surface-plate));
-  --cat-soft: color-mix(in srgb, var(--cat) 18%, transparent);
-  --cat-border: color-mix(in srgb, var(--cat) 42%, var(--border-plate));
-}
-
+/* Module-Scoped Theme Helpers */
 .cat-page-wash[data-cat] {
   background-image: radial-gradient(
-    ellipse 85% 36% at 50% 0%,
+    ellipse 85% 32% at 50% 0%,
     var(--cat-soft),
-    transparent 72%
+    transparent 70%
   );
 }
 
 .cat-badge {
   background-color: var(--cat);
   color: var(--on-cat);
-  border: 1px solid rgba(17, 17, 16, 0.16);
+  border: 1px solid var(--edge);
 }
 
 .cat-banner {
   background-color: var(--cat-tint);
-  border-color: var(--cat-border);
+  border: 1px solid var(--edge);
+  box-shadow: var(--sh);
 }
 
 [data-cat] .cat-dropzone {
   background-color: var(--cat-tint);
-  border-color: var(--cat-border);
+  border-color: var(--edge-strong);
+  box-shadow: var(--sh);
+}
+
+.universal-drop-surface {
+  background-color: color-mix(in srgb, var(--yellow) 16%, var(--surface));
+  border: 1px solid var(--edge-strong);
+  border-radius: 14px;
+  box-shadow: var(--sh);
 }
 
 .cat-featured-strip {
+  background-color: var(--cat-tint);
   background-image: repeating-linear-gradient(
     -45deg,
-    var(--cat-soft),
-    var(--cat-soft) 6px,
-    transparent 6px,
-    transparent 12px
+    transparent,
+    transparent 8px,
+    var(--cat-soft) 8px,
+    var(--cat-soft) 10px
   );
 }
 
-[data-cat] input[type="range"]::-webkit-slider-thumb {
-  background: var(--cat);
-  border-color: rgba(17, 17, 16, 0.35);
-}
-
-[data-cat] input[type="range"]::-moz-range-thumb {
-  background: var(--cat);
-  border-color: rgba(17, 17, 16, 0.35);
-}
-
-.hairline-divide > * + * {
-  border-top: 1px solid var(--hairline);
+.empty-dashed-card {
+  border: 1.5px dashed var(--edge-strong);
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 10px,
+    var(--line-soft) 10px,
+    var(--line-soft) 11px
+  );
 }
 
 /* Tactile Range Slider */
@@ -277,10 +382,9 @@ input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   height: 6px;
-  border-radius: 3px;
-  background: var(--surface-well);
-  border: 1px solid var(--border-plate);
-  box-shadow: var(--well-shadow);
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--edge);
 }
 
 input[type="range"]::-webkit-slider-thumb {
@@ -288,25 +392,33 @@ input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   width: 16px;
   height: 16px;
-  border-radius: 4px;
-  background: var(--accent);
-  border: 1px solid rgba(0, 0, 0, 0.25);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 1px 2px rgba(0, 0, 0, 0.25);
+  border-radius: 5px;
+  background: var(--ink);
+  border: 1.5px solid var(--surface);
+  box-shadow: var(--sh-sm);
   cursor: pointer;
 }
 
 input[type="range"]::-moz-range-thumb {
   width: 16px;
   height: 16px;
-  border-radius: 4px;
-  background: var(--accent);
-  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 5px;
+  background: var(--ink);
+  border: 1.5px solid var(--surface);
   cursor: pointer;
 }
 
-/* Hardware Scrollbar */
+[data-cat] input[type="range"]::-webkit-slider-thumb {
+  background: var(--cat);
+  border: 1.5px solid #111110;
+}
+
+[data-cat] input[type="range"]::-moz-range-thumb {
+  background: var(--cat);
+  border: 1.5px solid #111110;
+}
+
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -315,13 +427,13 @@ input[type="range"]::-moz-range-thumb {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(118, 115, 108, 0.35);
-  border-radius: 4px;
+  background: rgba(110, 106, 98, 0.32);
+  border-radius: 999px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(118, 115, 108, 0.55);
+  background: rgba(110, 106, 98, 0.52);
   border: 2px solid transparent;
   background-clip: content-box;
 }
