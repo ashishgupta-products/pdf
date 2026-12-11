@@ -9,21 +9,27 @@ import { ToolRunner } from './components/ToolRunner';
 import {
   RecentFilesPage,
   FavoritesPage,
+  BlogPage,
   PrivacyPage,
   SettingsPage,
   ContactPage,
 } from './components/StaticPages';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import { getToolById } from './data/catalog';
 import { getRouteTitle, pathToRoute, routeToPath } from './utils/router';
 import type {
   ActiveRoute,
   DroppedPayload,
   RecentFileEntry,
   ThemeMode,
+  ThemePreference,
 } from './types/jellykit';
 
 export function App() {
-  const [theme, setTheme] = useLocalStorage<ThemeMode>('jellykit-theme', 'light');
+  const [themePref, setThemePref] = useLocalStorage<ThemePreference>('jellykit-theme', 'light');
+  const [systemDark, setSystemDark] = useState<boolean>(() =>
+    typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
+  );
   const [language, setLanguage] = useLocalStorage<string>('jellykit-lang', 'EN');
   const [favorites, setFavorites] = useLocalStorage<string[]>('jellykit-favorites', [
     'photo-editor',
@@ -33,6 +39,9 @@ export function App() {
     'jellykit-recent',
     []
   );
+  const [trackRecent, setTrackRecent] = useLocalStorage<boolean>('jellykit-track-recent', true);
+  const [keepFileCopies, setKeepFileCopies] = useLocalStorage<boolean>('jellykit-keep-copies', false);
+  const [recentToolIds, setRecentToolIds] = useLocalStorage<string[]>('jellykit-recent-tools', []);
   const [sidebarCollapsed, setSidebarCollapsed] = useLocalStorage<boolean>(
     'jellykit-sidebar-collapsed',
     false
@@ -46,15 +55,26 @@ export function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
+  // Listen to OS color-scheme changes for 'system' theme preference
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const resolvedTheme: ThemeMode =
+    themePref === 'system' ? (systemDark ? 'dark' : 'light') : themePref;
+
   // Sync theme class on document root
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'dark') {
+    if (resolvedTheme === 'dark') {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
     }
-  }, [theme]);
+  }, [resolvedTheme]);
 
   // Sync document title & browser Back/Forward history
   useEffect(() => {
@@ -75,12 +95,27 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Global Ctrl+K / Cmd+K Spotlight shortcut
+  // Global Ctrl+K / Cmd+K and '/' Spotlight shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
+        return;
+      }
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName?.toLowerCase();
+        if (
+          tag === 'input' ||
+          tag === 'textarea' ||
+          tag === 'select' ||
+          target?.isContentEditable
+        ) {
+          return;
+        }
+        e.preventDefault();
+        setSearchOpen(true);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -88,8 +123,8 @@ export function App() {
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  }, [setTheme]);
+    setThemePref(resolvedTheme === 'dark' ? 'light' : 'dark');
+  }, [resolvedTheme, setThemePref]);
 
   const toggleFavorite = useCallback(
     (toolId: string) => {
@@ -102,6 +137,7 @@ export function App() {
 
   const recordFile = useCallback(
     (file: File, toolId: string, toolName: string) => {
+      if (!trackRecent) return;
       const entry: RecentFileEntry = {
         id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         name: file.name,
@@ -113,11 +149,12 @@ export function App() {
       };
       setRecentFiles((prev) => [entry, ...prev].slice(0, 20));
     },
-    [setRecentFiles]
+    [trackRecent, setRecentFiles]
   );
 
   const openTool = useCallback(
     (toolId: string, payload?: DroppedPayload) => {
+      setRecentToolIds((prev) => [toolId, ...prev.filter((id) => id !== toolId)].slice(0, 30));
       setToolPayload(payload);
       if (route.view !== 'tool') {
         setReturnRoute(route);
@@ -130,8 +167,28 @@ export function App() {
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [route]
+    [route, setRecentToolIds]
   );
+
+  const eraseAllLocalData = useCallback(() => {
+    setFavorites([]);
+    setRecentFiles([]);
+    setRecentToolIds([]);
+    setTrackRecent(true);
+    setKeepFileCopies(false);
+    setSidebarCollapsed(false);
+    setThemePref('light');
+    setLanguage('EN');
+  }, [
+    setFavorites,
+    setRecentFiles,
+    setRecentToolIds,
+    setTrackRecent,
+    setKeepFileCopies,
+    setSidebarCollapsed,
+    setThemePref,
+    setLanguage,
+  ]);
 
   const navigate = useCallback((next: ActiveRoute) => {
     setToolPayload(undefined);
@@ -145,6 +202,13 @@ export function App() {
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
+  const activeCategoryId =
+    route.view === 'category'
+      ? route.categoryId
+      : route.view === 'tool'
+        ? getToolById(route.toolId)?.category
+        : undefined;
 
   return (
     <div className="min-h-screen flex text-[var(--text-primary)]">
@@ -162,10 +226,13 @@ export function App() {
         onOpenSearch={() => setSearchOpen(true)}
       />
 
-      <div className="flex-1 min-w-0 flex flex-col min-h-screen">
+      <div
+        data-cat={activeCategoryId}
+        className="flex-1 min-w-0 flex flex-col min-h-screen cat-page-wash transition-colors duration-200"
+      >
         <TopBar
           route={route}
-          theme={theme}
+          theme={resolvedTheme}
           language={language}
           onToggleTheme={toggleTheme}
           onChangeLanguage={setLanguage}
@@ -192,6 +259,7 @@ export function App() {
               favorites={favorites}
               onToggleFavorite={toggleFavorite}
               onOpenTool={(id) => openTool(id)}
+              onNavigateCategory={(catId) => navigate({ view: 'category', categoryId: catId })}
               onBack={() => navigate(returnRoute)}
             />
           )}
@@ -205,6 +273,17 @@ export function App() {
               onRecordFile={recordFile}
               onOpenTool={(id) => openTool(id)}
               onBack={() => navigate(returnRoute)}
+            />
+          )}
+
+          {route.view === 'blog' && (
+            <BlogPage
+              slug={route.slug}
+              onNavigate={navigate}
+              onOpenTool={(id) => openTool(id)}
+              onBack={() =>
+                navigate(returnRoute.view === 'blog' ? { view: 'dashboard' } : returnRoute)
+              }
             />
           )}
 
@@ -227,33 +306,57 @@ export function App() {
           )}
 
           {route.view === 'privacy' && (
-            <PrivacyPage onBack={() => navigate({ view: 'dashboard' })} />
+            <PrivacyPage
+              recentCount={recentFiles.length}
+              favoritesCount={favorites.length}
+              trackRecent={trackRecent}
+              keepFileCopies={keepFileCopies}
+              onOpenSettings={() => navigate({ view: 'settings' })}
+              onOpenContact={() => navigate({ view: 'contact' })}
+              onEraseLocalData={eraseAllLocalData}
+              onBack={() => navigate({ view: 'dashboard' })}
+            />
           )}
 
           {route.view === 'settings' && (
             <SettingsPage
-              theme={theme}
+              themePref={themePref}
               language={language}
-              onToggleTheme={toggleTheme}
+              trackRecent={trackRecent}
+              keepFileCopies={keepFileCopies}
+              sidebarCollapsed={sidebarCollapsed}
+              recentCount={recentFiles.length}
+              recentToolsCount={recentToolIds.length}
+              onChangeThemePref={setThemePref}
               onChangeLanguage={setLanguage}
-              onResetWorkspace={() => {
-                setFavorites([]);
-                setRecentFiles([]);
-              }}
+              onToggleTrackRecent={() => setTrackRecent((v) => !v)}
+              onClearRecent={() => setRecentFiles([])}
+              onToggleKeepFileCopies={() => setKeepFileCopies((v) => !v)}
+              onToggleSidebar={() => setSidebarCollapsed((v) => !v)}
+              onClearToolHistory={() => setRecentToolIds([])}
+              onResetWorkspace={eraseAllLocalData}
+              onOpenRecent={() => navigate({ view: 'recent' })}
+              onOpenPrivacy={() => navigate({ view: 'privacy' })}
               onBack={() => navigate({ view: 'dashboard' })}
             />
           )}
 
           {route.view === 'contact' && (
-            <ContactPage onBack={() => navigate({ view: 'dashboard' })} />
+            <ContactPage
+              onNavigate={navigate}
+              onBack={() => navigate({ view: 'dashboard' })}
+            />
           )}
         </main>
       </div>
 
       <SpotlightModal
         open={searchOpen}
+        recentToolIds={recentToolIds}
+        favorites={favorites}
         onClose={() => setSearchOpen(false)}
         onSelectTool={(id) => openTool(id)}
+        onNavigate={navigate}
       />
     </div>
   );

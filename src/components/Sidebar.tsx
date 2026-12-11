@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Home,
   Clock,
@@ -10,9 +10,10 @@ import {
   Mail,
   Settings,
   Coffee,
+  BookOpen,
   X,
 } from 'lucide-react';
-import { CATEGORIES, TOOLS } from '../data/catalog';
+import { CATEGORIES, TOOLS, getToolById } from '../data/catalog';
 import { CategoryIcon } from './GlassUI';
 import type { ActiveRoute, CategoryId } from '../types/jellykit';
 
@@ -39,7 +40,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onNavigate,
   onOpenSearch,
 }) => {
-  const [expandedCat, setExpandedCat] = useState<CategoryId | null>(null);
+  const activeCategoryId: CategoryId | null =
+    route.view === 'category'
+      ? route.categoryId
+      : route.view === 'tool'
+        ? (getToolById(route.toolId)?.category ?? null)
+        : null;
+
+  const [expandedCat, setExpandedCat] = useState<CategoryId | null>(activeCategoryId);
+
+  useEffect(() => {
+    if (activeCategoryId) {
+      setExpandedCat(activeCategoryId);
+    }
+  }, [activeCategoryId]);
 
   const navigate = (next: ActiveRoute) => {
     onNavigate(next);
@@ -133,8 +147,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={() => navigate({ view: item.view })}
                 className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-[13px] font-medium transition ${
                   active
-                    ? 'bg-[var(--surface-plate)] border border-[var(--border-plate)] text-[var(--text-primary)] shadow-2xs'
-                    : 'border border-transparent text-[var(--text-secondary)] hover:bg-black/4 dark:hover:bg-white/5 hover:text-[var(--text-primary)]'
+                    ? 'bg-[var(--text-primary)] text-[var(--bg-base)] border border-transparent shadow-2xs'
+                    : 'border border-transparent text-[var(--text-secondary)] hover:bg-[var(--surface-plate)] hover:text-[var(--text-primary)]'
                 } ${collapsed ? 'justify-center px-0' : ''}`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
@@ -144,11 +158,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {!collapsed && (
                   <span className="flex items-center gap-2 shrink-0">
                     {item.count > 0 && (
-                      <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+                      <span
+                        className={`font-mono text-[11px] tabular-nums ${
+                          active ? 'opacity-80' : 'text-[var(--text-muted)]'
+                        }`}
+                      >
                         {item.count}
                       </span>
                     )}
-                    {active && <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />}
+                    {active && <span className="h-1.5 w-1.5 rounded-full bg-[var(--cat)]" />}
                   </span>
                 )}
               </button>
@@ -164,34 +182,42 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </div>
           )}
           {CATEGORIES.map((cat) => {
-            const isActiveCat =
-              route.view === 'category' && route.categoryId === cat.id;
+            const isActiveCat = activeCategoryId === cat.id;
             const isExpanded = expandedCat === cat.id && !collapsed;
             const catTools = TOOLS.filter((t) => t.category === cat.id);
             const hasSubmenu = catTools.length > 1;
 
             return (
-              <div key={cat.id}>
+              <div key={cat.id} data-cat={cat.id}>
                 <div className="flex items-center gap-0.5">
                   <button
                     type="button"
                     onClick={() => navigate({ view: 'category', categoryId: cat.id })}
                     title={collapsed ? `${cat.shortName} (${cat.count})` : undefined}
-                    className={`flex flex-1 min-w-0 items-center justify-between rounded-md px-2.5 py-1.5 text-[13px] font-medium transition ${
+                    className={`flex flex-1 min-w-0 items-center justify-between rounded-md px-2 py-1.5 text-[13px] font-medium transition ${
                       isActiveCat
-                        ? 'bg-[var(--surface-plate)] border border-[var(--border-plate)] text-[var(--text-primary)]'
-                        : 'border border-transparent text-[var(--text-secondary)] hover:bg-black/4 dark:hover:bg-white/5 hover:text-[var(--text-primary)]'
+                        ? 'bg-[var(--cat)] border border-black/15 text-[#111110] shadow-xs font-semibold'
+                        : 'border border-transparent text-[var(--text-secondary)] hover:bg-[var(--surface-plate)] hover:border-[var(--border-plate)] hover:text-[var(--text-primary)]'
                     } ${collapsed ? 'justify-center px-0' : ''}`}
                   >
-                    <span className="flex items-center gap-2.5 min-w-0">
-                      <CategoryIcon
-                        categoryId={cat.id}
-                        className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
-                      />
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded ${
+                          isActiveCat
+                            ? 'bg-black/10 text-[#111110]'
+                            : 'cat-badge'
+                        }`}
+                      >
+                        <CategoryIcon categoryId={cat.id} className="h-3 w-3" />
+                      </span>
                       {!collapsed && <span className="truncate">{cat.shortName}</span>}
                     </span>
                     {!collapsed && (
-                      <span className="ml-2 shrink-0 font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+                      <span
+                        className={`ml-2 shrink-0 font-mono text-[11px] tabular-nums ${
+                          isActiveCat ? 'text-[#111110]/75' : 'text-[var(--text-muted)]'
+                        }`}
+                      >
                         {String(cat.count).padStart(2, '0')}
                       </span>
                     )}
@@ -204,7 +230,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         setExpandedCat((prev) => (prev === cat.id ? null : cat.id))
                       }
                       aria-label={`Toggle ${cat.shortName} tools`}
-                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-black/5 dark:hover:bg-white/8 transition"
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition ${
+                        isActiveCat
+                          ? 'text-[var(--text-primary)] hover:bg-black/8 dark:hover:bg-white/10'
+                          : 'text-[var(--text-muted)] hover:bg-black/5 dark:hover:bg-white/8'
+                      }`}
                     >
                       <ChevronRight
                         className={`h-3 w-3 transition-transform duration-150 ${
@@ -216,21 +246,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 </div>
 
                 {isExpanded && (
-                  <div className="ml-4 border-l border-[var(--border-plate)] pl-2.5 py-1 space-y-0.5 max-h-64 overflow-y-auto">
-                    {catTools.map((tool) => (
-                      <button
-                        key={tool.id}
-                        type="button"
-                        onClick={() => navigate({ view: 'tool', toolId: tool.id })}
-                        className={`flex w-full items-center justify-between rounded px-2 py-1 text-xs transition ${
-                          route.view === 'tool' && route.toolId === tool.id
-                            ? 'font-semibold text-[var(--accent)]'
-                            : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
-                        }`}
-                      >
-                        <span className="truncate">{tool.name}</span>
-                      </button>
-                    ))}
+                  <div className="ml-3.5 border-l-2 border-[var(--cat)] pl-2.5 py-1 space-y-0.5 max-h-64 overflow-y-auto">
+                    {catTools.map((tool) => {
+                      const isActiveTool =
+                        route.view === 'tool' && route.toolId === tool.id;
+                      return (
+                        <button
+                          key={tool.id}
+                          type="button"
+                          onClick={() => navigate({ view: 'tool', toolId: tool.id })}
+                          className={`flex w-full items-center justify-between rounded px-2 py-1 text-xs transition ${
+                            isActiveTool
+                              ? 'bg-[var(--text-primary)] text-[var(--bg-base)] font-semibold'
+                              : 'text-[var(--text-muted)] hover:bg-[var(--surface-plate)] hover:text-[var(--text-primary)]'
+                          }`}
+                        >
+                          <span className="truncate">{tool.name}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -246,45 +280,46 @@ export const Sidebar: React.FC<SidebarProps> = ({
             href="https://buymeacoffee.com/abhinavxj"
             target="_blank"
             rel="noreferrer"
-            className="glass-pill flex w-full items-center justify-center gap-2 rounded-md px-3 py-2 text-xs font-medium text-[var(--text-primary)]"
+            className="flex w-full items-center justify-center gap-2 rounded-md bg-[#f6dc84] border border-black/15 px-3 py-2 text-xs font-semibold text-[#111110] hover:brightness-95 transition"
           >
-            <Coffee className="h-3.5 w-3.5 text-[var(--accent)]" />
+            <Coffee className="h-3.5 w-3.5" />
             <span>Buy me a coffee</span>
           </a>
         )}
 
-        <div
+        <nav
+          aria-label="Footer"
           className={`flex items-center ${
-            collapsed ? 'flex-col gap-1' : 'justify-between px-1'
+            collapsed ? 'flex-col gap-1' : 'justify-between px-0.5'
           }`}
         >
-          <button
-            type="button"
-            onClick={() => navigate({ view: 'privacy' })}
-            title="Privacy"
-            className="flex items-center gap-1.5 rounded px-2 py-1 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition"
-          >
-            <ShieldCheck className="h-3.5 w-3.5" />
-            {!collapsed && <span>Privacy</span>}
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate({ view: 'contact' })}
-            title="Contact"
-            className="flex items-center gap-1.5 rounded px-2 py-1 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition"
-          >
-            <Mail className="h-3.5 w-3.5" />
-            {!collapsed && <span>Contact</span>}
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate({ view: 'settings' })}
-            title="Settings"
-            className="flex items-center gap-1.5 rounded px-2 py-1 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition"
-          >
-            <Settings className="h-3.5 w-3.5" />
-          </button>
-        </div>
+          {(
+            [
+              { view: 'blog' as const, label: 'Blog', icon: BookOpen },
+              { view: 'contact' as const, label: 'Contact', icon: Mail },
+              { view: 'privacy' as const, label: 'Privacy', icon: ShieldCheck },
+              { view: 'settings' as const, label: 'Settings', icon: Settings },
+            ]
+          ).map((item) => {
+            const active = route.view === item.view;
+            return (
+              <button
+                key={item.view}
+                type="button"
+                onClick={() => navigate({ view: item.view })}
+                title={item.label}
+                className={`flex items-center gap-1 rounded px-1.5 py-1 text-[11px] transition ${
+                  active
+                    ? 'font-semibold text-[var(--accent)]'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                <item.icon className="h-3.5 w-3.5 shrink-0" />
+                {!collapsed && <span>{item.label}</span>}
+              </button>
+            );
+          })}
+        </nav>
       </div>
     </aside>
   );

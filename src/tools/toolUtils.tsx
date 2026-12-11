@@ -69,9 +69,9 @@ export const ToolFileDrop: React.FC<{
         if (files.length > 0) onFiles(files);
       }}
       onClick={() => inputRef.current?.click()}
-      className={`glass-recessed rounded-lg border border-dashed p-7 text-center cursor-pointer transition ${
+      className={`glass-recessed cat-dropzone rounded-lg border border-dashed p-7 text-center cursor-pointer transition ${
         dragging
-          ? 'border-[var(--accent)]'
+          ? 'border-[var(--cat)] ring-2 ring-[var(--cat-soft)]'
           : 'border-[var(--border-strong)] hover:border-[var(--text-secondary)]'
       }`}
     >
@@ -87,7 +87,7 @@ export const ToolFileDrop: React.FC<{
           e.target.value = '';
         }}
       />
-      <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-md bg-[var(--surface-plate)] border border-[var(--border-plate)] text-[var(--text-secondary)]">
+      <div className="cat-badge mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-md">
         <Upload className="h-4 w-4" />
       </div>
       <div className="text-sm font-semibold text-[var(--text-primary)]">{label}</div>

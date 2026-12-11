@@ -11,6 +11,7 @@ import {
   Check,
 } from 'lucide-react';
 import { LANGUAGES, getCategoryMeta, getToolById } from '../data/catalog';
+import { getBlogPostBySlug } from '../data/blogPosts';
 import type { ActiveRoute, ThemeMode } from '../types/jellykit';
 
 interface TopBarProps {
@@ -60,12 +61,16 @@ export const TopBar: React.FC<TopBarProps> = ({
         return getCategoryMeta(route.categoryId).name.toUpperCase();
       case 'tool':
         return (getToolById(route.toolId)?.name ?? 'TOOL').toUpperCase();
+      case 'blog':
+        return route.slug
+          ? (getBlogPostBySlug(route.slug)?.title ?? 'BLOG').toUpperCase()
+          : 'BLOG';
       case 'recent':
         return 'RECENT FILES';
       case 'favorites':
         return 'YOUR TOOLS';
       case 'privacy':
-        return 'PRIVACY SPEC';
+        return 'PRIVACY';
       case 'settings':
         return 'SETTINGS';
       case 'contact':
@@ -75,6 +80,12 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <header className="sticky top-0 z-20 glass-chrome border-b px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
+      {(route.view === 'category' || route.view === 'tool') && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[var(--cat)]"
+        />
+      )}
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
@@ -98,6 +109,11 @@ export const TopBar: React.FC<TopBarProps> = ({
               <span className="text-[var(--text-muted)] hidden sm:inline">/</span>
             </>
           )}
+          {route.view === 'category' && (
+            <span className="cat-badge rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide">
+              {getCategoryMeta(route.categoryId).shortName}
+            </span>
+          )}
           {route.view === 'tool' && (() => {
             const t = getToolById(route.toolId);
             if (!t) return null;
@@ -107,14 +123,26 @@ export const TopBar: React.FC<TopBarProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate({ view: 'category', categoryId: cat.id })}
-                  className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition hidden sm:inline"
+                  className="cat-badge rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide hover:brightness-95 transition hidden sm:inline-flex"
                 >
-                  {cat.shortName.toUpperCase()}
+                  {cat.shortName}
                 </button>
                 <span className="text-[var(--text-muted)] hidden sm:inline">/</span>
               </>
             );
           })()}
+          {route.view === 'blog' && route.slug && (
+            <>
+              <button
+                type="button"
+                onClick={() => onNavigate({ view: 'blog' })}
+                className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition hidden sm:inline"
+              >
+                BLOG
+              </button>
+              <span className="text-[var(--text-muted)] hidden sm:inline">/</span>
+            </>
+          )}
           <span className="truncate font-semibold tracking-wide text-[var(--text-primary)]">
             {breadcrumbLabel}
           </span>

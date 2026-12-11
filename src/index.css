@@ -21,6 +21,12 @@
   --accent-hover: #d84712;
   --led-green: #248a4f;
 
+  --cat: #f6dc84;
+  --on-cat: #111110;
+  --cat-tint: color-mix(in srgb, var(--cat) 14%, var(--surface-plate));
+  --cat-soft: color-mix(in srgb, var(--cat) 22%, transparent);
+  --cat-border: color-mix(in srgb, var(--cat) 55%, var(--border-plate));
+
   --plate-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
     0 1px 2px rgba(24, 24, 23, 0.06);
@@ -49,6 +55,12 @@
   --accent: #ff5e24;
   --accent-hover: #ff703d;
   --led-green: #38b86d;
+
+  --cat: #f6dc84;
+  --on-cat: #111110;
+  --cat-tint: color-mix(in srgb, var(--cat) 14%, var(--surface-plate));
+  --cat-soft: color-mix(in srgb, var(--cat) 20%, transparent);
+  --cat-border: color-mix(in srgb, var(--cat) 45%, var(--border-plate));
 
   --plate-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.05),
@@ -183,6 +195,77 @@
 
 .dark .hw-grille {
   background-image: radial-gradient(rgba(242, 240, 234, 0.16) 1.15px, transparent 1.15px);
+}
+
+/* Per-Module Palette Tokens (matching jellykit.site) */
+[data-cat="images"]    { --cat: #a9b5ef; }
+[data-cat="pdf"]       { --cat: #f3b1a8; }
+[data-cat="data"]      { --cat: #d6ecaa; }
+[data-cat="developer"] { --cat: #d2c9f0; }
+[data-cat="text"]      { --cat: #f6dc84; }
+[data-cat="design"]    { --cat: #f2c0d6; }
+[data-cat="career"]    { --cat: #7fd8ff; }
+[data-cat="files"]     { --cat: #aee3c6; }
+[data-cat="utilities"] { --cat: #f4c79a; }
+[data-cat="business"]  { --cat: #e0c7aa; }
+[data-cat="social"]    { --cat: #f1b3cb; }
+[data-cat="security"]  { --cat: #a8dde3; }
+[data-cat="media"]     { --cat: #e2b1ec; }
+
+[data-cat] {
+  --cat-tint: color-mix(in srgb, var(--cat) 14%, var(--surface-plate));
+  --cat-soft: color-mix(in srgb, var(--cat) 22%, transparent);
+  --cat-border: color-mix(in srgb, var(--cat) 55%, var(--border-plate));
+}
+
+.dark [data-cat] {
+  --cat-tint: color-mix(in srgb, var(--cat) 14%, var(--surface-plate));
+  --cat-soft: color-mix(in srgb, var(--cat) 18%, transparent);
+  --cat-border: color-mix(in srgb, var(--cat) 42%, var(--border-plate));
+}
+
+.cat-page-wash[data-cat] {
+  background-image: radial-gradient(
+    ellipse 85% 36% at 50% 0%,
+    var(--cat-soft),
+    transparent 72%
+  );
+}
+
+.cat-badge {
+  background-color: var(--cat);
+  color: var(--on-cat);
+  border: 1px solid rgba(17, 17, 16, 0.16);
+}
+
+.cat-banner {
+  background-color: var(--cat-tint);
+  border-color: var(--cat-border);
+}
+
+[data-cat] .cat-dropzone {
+  background-color: var(--cat-tint);
+  border-color: var(--cat-border);
+}
+
+.cat-featured-strip {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--cat-soft),
+    var(--cat-soft) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
+[data-cat] input[type="range"]::-webkit-slider-thumb {
+  background: var(--cat);
+  border-color: rgba(17, 17, 16, 0.35);
+}
+
+[data-cat] input[type="range"]::-moz-range-thumb {
+  background: var(--cat);
+  border-color: rgba(17, 17, 16, 0.35);
 }
 
 .hairline-divide > * + * {

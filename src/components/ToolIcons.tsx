@@ -69,6 +69,17 @@ import {
   QrCode,
   Clock,
   Receipt,
+  Globe,
+  Network,
+  GitBranch,
+  Keyboard,
+  Link2,
+  Binary,
+  Sparkles,
+  Mic,
+  Volume2,
+  VolumeX,
+  AudioLines,
 } from 'lucide-react';
 import type { CategoryId } from '../types/jellykit';
 import { CategoryIcon } from './GlassUI';
@@ -246,7 +257,236 @@ export const ToolIcon: React.FC<{
       return <Type className={className} />;
     case 'image-to-ascii':
     case 'regex-tester':
+    case 'regex-library':
+    case 'regex-escape':
+    case 'regex-splitter':
+    case 'regex-match-extractor':
+    case 'javascript-playground':
       return <Terminal className={className} />;
+    case 'diff-checker':
+    case 'text-diff':
+    case 'markdown-diff':
+      return <GitCompare className={className} />;
+    case 'encrypt-text':
+      return <Lock className={className} />;
+    case 'decrypt-text':
+      return <Unlock className={className} />;
+    case 'text-redactor':
+      return <ShieldAlert className={className} />;
+    case 'markdown-editor':
+    case 'markdown-preview':
+    case 'markdown-to-html':
+    case 'html-to-markdown':
+    case 'markdown-toc':
+    case 'markdown-link-extractor':
+    case 'markdown-formatter':
+      return <FileCode2 className={className} />;
+    case 'text-cleaner':
+    case 'remove-duplicate-lines':
+    case 'remove-empty-lines':
+    case 'trim-whitespace':
+    case 'remove-extra-spaces':
+    case 'strip-html-tags':
+    case 'smart-quotes':
+      return <Eraser className={className} />;
+    case 'sort-lines':
+    case 'reverse-lines':
+    case 'shuffle-lines':
+      return <ArrowUpDown className={className} />;
+    case 'find-replace':
+    case 'extract-urls':
+    case 'extract-emails':
+    case 'extract-hashtags':
+    case 'extract-mentions':
+    case 'extract-numbers':
+    case 'extract-phone-numbers':
+    case 'duplicate-word-finder':
+    case 'repeated-phrase-finder':
+      return <Search className={className} />;
+    case 'text-analyzer':
+    case 'character-counter':
+    case 'reading-time':
+    case 'sentence-counter':
+    case 'paragraph-counter':
+    case 'line-counter':
+    case 'line-numbers':
+    case 'lorem-ipsum':
+    case 'case-converter':
+      return <Type className={className} />;
+    case 'fancy-text-generator':
+    case 'bold-text-generator':
+    case 'italic-text-generator':
+    case 'cursive-text-generator':
+    case 'strikethrough-text':
+    case 'small-caps-text':
+    case 'bubble-text':
+    case 'fancy-to-plain-text':
+      return <Sparkles className={className} />;
+    case 'jwt-decoder':
+    case 'jwt-generator':
+    case 'totp-generator':
+    case 'key-pair-generator':
+    case 'ssh-key-generator':
+    case 'rsa-key-generator':
+    case 'secret-generator':
+    case 'chmod-calculator':
+      return <KeyRound className={className} />;
+    case 'hash-generator':
+    case 'file-hash':
+    case 'uuid-generator':
+    case 'nanoid-generator':
+    case 'random-string':
+      return <Hash className={className} />;
+    case 'base64':
+    case 'base64-decode':
+    case 'base32-encoder':
+    case 'hex-encoder':
+    case 'hex-decoder':
+    case 'binary-converter':
+    case 'ascii-converter':
+    case 'octal-converter':
+    case 'hex-viewer':
+    case 'number-base-converter':
+      return <Binary className={className} />;
+    case 'url-encoder':
+    case 'url-decoder':
+    case 'url-parser':
+    case 'url-cleaner':
+    case 'utm-cleaner':
+    case 'query-string-builder':
+    case 'query-string-parser':
+    case 'utm-builder':
+    case 'github-url-parser':
+      return <Link2 className={className} />;
+    case 'http-client':
+    case 'http-status':
+    case 'http-headers-reference':
+    case 'mime-lookup':
+    case 'user-agent':
+      return <Globe className={className} />;
+    case 'browser-info':
+      return <Monitor className={className} />;
+    case 'keyboard-tester':
+      return <Keyboard className={className} />;
+    case 'curl-converter':
+    case 'curl-generator':
+    case 'fetch-generator':
+    case 'axios-generator':
+    case 'httpie-generator':
+    case 'html-formatter':
+    case 'html-minifier':
+    case 'css-formatter':
+    case 'css-minifier':
+    case 'html-playground':
+    case 'css-playground':
+    case 'xml-formatter':
+    case 'xml-validator':
+    case 'yaml-formatter':
+    case 'html-entities':
+    case 'html-decode':
+      return <Code2 className={className} />;
+    case 'sql-formatter':
+    case 'sql-minifier':
+    case 'sql-insert-generator':
+    case 'sql-in-clause':
+      return <Database className={className} />;
+    case 'git-commands':
+    case 'gitignore-generator':
+    case 'conventional-commit':
+    case 'git-branch-name':
+    case 'semver-calculator':
+    case 'semver-parser':
+      return <GitBranch className={className} />;
+    case 'subnet-calculator':
+    case 'cidr-splitter':
+    case 'ip-range-to-cidr':
+    case 'ipv6-calculator':
+    case 'ip-converter':
+      return <Network className={className} />;
+    case 'cron-helper':
+    case 'unix-timestamp':
+      return <Clock className={className} />;
+    case 'contrast-checker':
+      return <Contrast className={className} />;
+    case 'gradient-generator':
+    case 'palette-generator':
+      return <Palette className={className} />;
+    case 'css-shadow':
+    case 'text-shadow-generator':
+    case 'glassmorphism-generator':
+    case 'neumorphism-generator':
+    case 'neo-brutalism-generator':
+      return <Layers className={className} />;
+    case 'border-radius':
+    case 'css-blob-generator':
+    case 'css-button-generator':
+    case 'css-noise-generator':
+      return <Wand2 className={className} />;
+    case 'svg-tools':
+      return <Eye className={className} />;
+    case 'svg-optimizer':
+      return <Minimize2 className={className} />;
+    case 'svg-inspector':
+      return <Scan className={className} />;
+    case 'font-inspector':
+    case 'type-scale':
+    case 'font-pairing':
+      return <Type className={className} />;
+    case 'spacing-calculator':
+    case 'responsive-font-calculator':
+    case 'dpi-calculator':
+      return <Ruler className={className} />;
+    case 'aspect-ratio':
+      return <Scaling className={className} />;
+    case 'clamp-generator':
+    case 'px-to-rem':
+    case 'viewport-calculator':
+    case 'grid-calculator':
+    case 'golden-ratio':
+      return <Ruler className={className} />;
+    case 'code-to-image':
+    case 'og-image-maker':
+    case 'social-image-maker':
+    case 'social-image-resizer':
+    case 'instagram-post-image':
+    case 'instagram-story-image':
+    case 'x-post-image':
+    case 'x-header-image':
+    case 'linkedin-post-image':
+    case 'linkedin-banner-image':
+    case 'youtube-thumbnail-image':
+    case 'youtube-banner-image':
+    case 'profile-picture-maker':
+      return <Camera className={className} />;
+    case 'social-char-counter':
+    case 'caption-formatter':
+    case 'line-break-formatter':
+    case 'hashtag-formatter':
+      return <Type className={className} />;
+    case 'thread-splitter':
+      return <Scissors className={className} />;
+    case 'mock-json':
+      return <Sparkles className={className} />;
+    case 'camel-case':
+    case 'pascal-case':
+    case 'snake-case':
+    case 'kebab-case':
+    case 'slug-generator':
+    case 'whitespace-visualizer':
+    case 'constant-case':
+    case 'dot-case':
+    case 'path-case':
+    case 'lowercase':
+    case 'uppercase':
+    case 'title-case':
+    case 'sentence-case':
+    case 'unicode-converter':
+    case 'code-point-converter':
+    case 'unicode-inspector':
+    case 'rot13':
+    case 'morse-code':
+    case 'ascii-table':
+      return <Type className={className} />;
     case 'image-to-base64':
     case 'base64-hash':
     case 'html-to-pdf':
@@ -285,7 +525,16 @@ export const ToolIcon: React.FC<{
     case 'pdf-restrict':
       return <ShieldAlert className={className} />;
     case 'password-generator':
+    case 'passphrase-generator':
+    case 'token-inspector':
+    case 'pin-generator':
       return <KeyRound className={className} />;
+    case 'random-hex':
+    case 'random-base64':
+      return <Binary className={className} />;
+    case 'exif-viewer':
+    case 'exif-remover':
+      return <Info className={className} />;
     case 'page-numbers-pdf':
     case 'bates-numbering-pdf':
     case 'pdf-page-counter':
@@ -369,14 +618,180 @@ export const ToolIcon: React.FC<{
     // Files / Utilities / Business
     case 'zip-creator':
     case 'zip-extractor':
+    case 'zip-browser':
       return <FolderArchive className={className} />;
+    case 'file-inspector':
+    case 'file-type-detector':
+      return <Scan className={className} />;
+    case 'file-size-analyzer':
+    case 'folder-inspector':
+      return <BarChart3 className={className} />;
+    case 'batch-rename':
+    case 'duplicate-files':
+      return <Files className={className} />;
+    case 'file-compare':
+      return <GitCompare className={className} />;
+    case 'encrypt-file':
+      return <Lock className={className} />;
+    case 'decrypt-file':
+      return <Unlock className={className} />;
     case 'timestamp-converter':
       return <Clock className={className} />;
     case 'invoice-generator':
+    case 'receipt-generator':
+    case 'quote-generator':
+    case 'bill-generator':
+    case 'expense-report':
+    case 'packing-slip':
+    case 'invoice-hours':
+    case 'purchase-order':
+    case 'proforma-invoice':
+    case 'credit-note':
       return <Receipt className={className} />;
+    case 'profit-margin':
+    case 'markup-calculator':
+    case 'break-even-calculator':
+    case 'revenue-calculator':
+    case 'commission-calculator':
+    case 'roas-calculator':
+    case 'conversion-rate':
+    case 'ctr-calculator':
+    case 'cpm-calculator':
+    case 'cpc-calculator':
+      return <BarChart3 className={className} />;
     case 'scientific-calculator':
+    case 'scientific-calculator-pro':
     case 'compound-interest':
+    case 'cagr-calculator':
+    case 'loan-calculator':
+    case 'emi-calculator':
+    case 'mortgage-calculator':
+    case 'simple-interest':
+    case 'sip-calculator':
+    case 'inflation-calculator':
+    case 'savings-goal':
+    case 'rule-of-72':
+    case 'roi-calculator':
+    case 'salary-calculator':
+    case 'freelance-rate-calculator':
+    case 'discount-calculator':
+    case 'tip-calculator':
+    case 'split-bill':
+    case 'unit-price':
+    case 'vat-calculator':
+    case 'percentage-calculator':
+    case 'percentage-change':
+    case 'ratio-calculator':
+    case 'proportion-calculator':
+    case 'average-calculator':
+    case 'weighted-average':
+    case 'prime-checker':
+    case 'gcd-lcm':
+    case 'factorial-calculator':
+    case 'exponent-calculator':
+    case 'logarithm-calculator':
+    case 'modulo-calculator':
+    case 'quadratic-solver':
+    case 'fraction-calculator':
+    case 'bmi-calculator':
+    case 'calorie-calculator':
+    case 'fuel-cost-calculator':
+    case 'electricity-cost-calculator':
+    case 'pace-calculator':
+    case 'resolution-calculator':
       return <Calculator className={className} />;
+    case 'length-converter':
+    case 'weight-converter':
+    case 'temperature-converter':
+    case 'speed-converter':
+    case 'area-converter':
+    case 'volume-converter':
+    case 'bytes-converter':
+    case 'roman-numerals':
+    case 'number-to-words':
+    case 'amount-in-words':
+      return <ArrowLeftRight className={className} />;
+    case 'time-calculator':
+    case 'duration-calculator':
+    case 'timezone-converter':
+    case 'world-clock':
+    case 'stopwatch':
+    case 'timer':
+    case 'pomodoro-timer':
+    case 'countdown-timer':
+    case 'relative-time':
+      return <Clock className={className} />;
+    case 'date-difference':
+    case 'working-days':
+    case 'add-days':
+    case 'age-calculator':
+    case 'week-number':
+    case 'iso-8601-formatter':
+      return <Calendar className={className} />;
+    case 'wifi-qr':
+    case 'vcard-qr':
+    case 'qr-scanner':
+    case 'barcode-generator':
+    case 'ean-barcode':
+    case 'upc-barcode':
+      return <QrCode className={className} />;
+    case 'random-number':
+    case 'random-color':
+    case 'random-name':
+    case 'random-picker':
+    case 'dice-roller':
+      return <Dices className={className} />;
+    case 'tone-generator':
+    case 'noise-generator':
+    case 'metronome':
+    case 'frequency-sweep':
+    case 'binaural-beats':
+    case 'dtmf-generator':
+    case 'audio-volume':
+    case 'audio-fade':
+    case 'audio-speed':
+    case 'audio-tempo':
+    case 'audio-pitch':
+    case 'normalize-audio':
+    case 'remove-silence':
+      return <SlidersHorizontal className={className} />;
+    case 'audio-inspector':
+    case 'audio-waveform':
+    case 'audio-spectrogram':
+    case 'reverse-audio':
+    case 'stereo-to-mono':
+    case 'audio-joiner':
+      return <AudioLines className={className} />;
+    case 'audio-trimmer':
+    case 'video-trim':
+      return <Scissors className={className} />;
+    case 'audio-converter':
+    case 'video-converter':
+      return <ArrowLeftRight className={className} />;
+    case 'extract-audio':
+      return <Volume2 className={className} />;
+    case 'mute-video':
+      return <VolumeX className={className} />;
+    case 'voice-recorder':
+      return <Mic className={className} />;
+    case 'screen-recorder':
+      return <Monitor className={className} />;
+    case 'webcam-recorder':
+      return <Video className={className} />;
+    case 'video-inspector':
+    case 'video-frame-extractor':
+    case 'video-thumbnails':
+    case 'video-to-gif':
+    case 'gif-maker-media':
+      return <Film className={className} />;
+    case 'video-crop':
+      return <Crop className={className} />;
+    case 'video-compress':
+      return <Minimize2 className={className} />;
+    case 'video-resize':
+      return <Scaling className={className} />;
+    case 'video-rotate':
+      return <RotateCw className={className} />;
     case 'batch-images':
     case 'image-transform':
       return <Files className={className} />;

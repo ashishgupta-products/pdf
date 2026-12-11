@@ -30,6 +30,18 @@ function detectFiles(files: File[]): DetectedMatch {
     };
   }
 
+  if (
+    files.length > 1 &&
+    files.every((f) => f.type.startsWith('audio/') || /\.(mp3|wav|flac|ogg|m4a|aac|opus)$/i.test(f.name))
+  ) {
+    return {
+      toolId: 'audio-joiner',
+      label: 'Audio Joiner',
+      note: `${files.length} audio tracks ready to join`,
+      payload: { files, file: first, detectedNote: `${files.length} audio files queued` },
+    };
+  }
+
   if (files.length > 1) {
     return {
       toolId: 'zip-creator',
@@ -53,6 +65,24 @@ function detectFiles(files: File[]): DetectedMatch {
       toolId: 'split-pdf',
       label: 'Split PDF',
       note: `PDF detected (${first.name})`,
+      payload: { file: first, files, detectedNote: `Loaded ${first.name}` },
+    };
+  }
+
+  if (type.startsWith('audio/') || ['mp3', 'wav', 'flac', 'ogg', 'm4a', 'aac', 'opus'].includes(ext)) {
+    return {
+      toolId: 'audio-inspector',
+      label: 'Audio Inspector',
+      note: `Audio detected (${first.name})`,
+      payload: { file: first, files, detectedNote: `Loaded ${first.name}` },
+    };
+  }
+
+  if (type.startsWith('video/') || ['mp4', 'webm', 'mov', 'mkv', 'avi', 'm4v', 'ogv'].includes(ext)) {
+    return {
+      toolId: 'video-inspector',
+      label: 'Video Metadata',
+      note: `Video detected (${first.name})`,
       payload: { file: first, files, detectedNote: `Loaded ${first.name}` },
     };
   }

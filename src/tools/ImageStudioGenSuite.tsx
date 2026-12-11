@@ -554,7 +554,7 @@ export const FaviconAppIconTool: React.FC<{
 };
 
 /* ---------------- 4. GIF MAKER (PURE-JS GIF89a) & GIF FRAME EXTRACTOR ---------------- */
-function encodeGif89a(frames: ImageData[], delayCs: number): Blob {
+export function encodeGif89a(frames: ImageData[], delayCs: number): Blob {
   const width = frames[0].width;
   const height = frames[0].height;
   const bytes: number[] = [];

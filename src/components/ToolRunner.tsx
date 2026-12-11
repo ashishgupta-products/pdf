@@ -92,6 +92,172 @@ import {
   InvoiceGeneratorTool,
   UpsideDownTextTool,
 } from '../tools/UtilityTools';
+import {
+  RegexLibraryTool,
+  RegexUtilTool,
+  DiffCheckerTool,
+  JwtDecoderTool,
+  JwtGeneratorTool,
+  HashGeneratorTool,
+  FileHashTool,
+  IdGeneratorTool,
+  TotpGeneratorTool,
+  CryptoKeyGenTool,
+} from '../tools/DevDiffRegexJwtSuite';
+import {
+  Base64EncoderTool,
+  Base64DecoderTool,
+  TextEncodingTool,
+  UnicodeInspectorTool,
+  WhitespaceVisualizerTool,
+  HexViewerTool,
+  NumberBaseConverterTool,
+  AsciiTableTool,
+  CaseConverterTool,
+} from '../tools/DevEncodingSuite';
+import {
+  SqlFormatterTool,
+  SqlInsertInGeneratorTool,
+  YamlFormatterTool,
+  XmlFormatterTool,
+  HtmlCssFormatTool,
+  WebPlaygroundTool,
+  JsPlaygroundTool,
+  MockJsonTool,
+  CronHelperTool,
+  UnixTimestampMiniTool,
+  CodeToImageTool,
+  OgImageMakerTool,
+} from '../tools/DevCodeFormatSuite';
+import {
+  UrlSuiteTool,
+  HttpClientTool,
+  RequestCodeGenTool,
+  HttpReferenceTool,
+  BrowserUaKeyboardTool,
+  GitSuiteTool,
+  NetworkChmodTool,
+  CssDesignMathTool,
+} from '../tools/DevWebNetGitSuite';
+import {
+  MarkdownEditorPreviewTool,
+  MarkdownHtmlConvertTool,
+  MarkdownUtilityTool,
+  MarkdownDiffTool,
+} from '../tools/TextMarkdownSuite';
+import {
+  TextAnalysisTool,
+  DuplicateAnalysisTool,
+  LoremIpsumTool,
+  AllCaseConverterTool,
+} from '../tools/TextAnalysisSuite';
+import {
+  TextCleanerTool,
+  LineTransformTool,
+  FindReplaceTool,
+  TextExtractorTool,
+  TextDiffTool,
+} from '../tools/TextTransformSuite';
+import {
+  FancyTextGeneratorTool,
+  TextRedactorTool,
+  TextCryptoTool,
+} from '../tools/TextFancyCryptoSuite';
+import {
+  GradientGeneratorTool,
+  PaletteGeneratorTool,
+  ShadowGeneratorTool,
+  BorderRadiusTool,
+  TextShadowGeneratorTool,
+  GlassmorphismGeneratorTool,
+  NeumorphismGeneratorTool,
+  NeoBrutalismGeneratorTool,
+  CssButtonGeneratorTool,
+  CssBlobGeneratorTool,
+  CssNoiseGeneratorTool,
+} from '../tools/DesignColorGradientSuite';
+import {
+  SvgToolsSuite,
+  FontInspectorTool,
+  TypeScaleTool,
+  FontPairingTool,
+  SpacingCalculatorTool,
+  ResponsiveFontCalculatorTool,
+  AspectRatioTool,
+  DpiCalculatorTool,
+} from '../tools/DesignSvgTypeLayoutSuite';
+import {
+  FileInspectorTool,
+  FolderSizeAnalyzerTool,
+  BatchRenameTool,
+  DuplicateFilesTool,
+  FileCompareTool,
+  ArchiveBrowserTool,
+  FileCryptoTool,
+} from '../tools/FilesSuite';
+import {
+  ScientificCalculatorTool,
+  DedicatedUnitConverterTool,
+  PercentRatioTool,
+  MathToolkit,
+  NumberWordsRomanTool,
+} from '../tools/UtilCalcMathSuite';
+import {
+  CompoundInterestTool,
+  InvestmentCalcSuite,
+  LoanCalcSuite,
+  ShoppingTaxSuite,
+  SalaryFreelanceSuite,
+  HealthEverydaySuite,
+} from '../tools/UtilFinanceLifestyleSuite';
+import {
+  TimeDurationTool,
+  DateDiffWorkingAgeSuite,
+  DateFormatWeekRelativeSuite,
+  WorldClockTimezoneSuite,
+  StopwatchTimerPomodoroSuite,
+  WebAudioToolsSuite,
+} from '../tools/UtilDateTimeAudioSuite';
+import {
+  WifiVcardQrTool,
+  QrScannerTool,
+  BarcodeGeneratorSuite,
+  RandomGeneratorsSuite,
+} from '../tools/UtilQrBarcodeRandomSuite';
+import {
+  BusinessDocumentStudio,
+  BusinessMathSuite,
+} from '../tools/BusinessSuite';
+import {
+  SocialImageStudioTool,
+  SocialCharCounterTool,
+  CaptionFormatterTool,
+  HashtagFormatterTool,
+  ThreadSplitterTool,
+} from '../tools/SocialSuite';
+import {
+  PassphraseGeneratorTool,
+  TokenInspectorTool,
+  RandomHexTool,
+  RandomBase64KeyTool,
+  PinGeneratorTool,
+} from '../tools/SecuritySuite';
+import {
+  AudioInspectorWaveformTool,
+  AudioSpectrogramTool,
+  AudioDspSuiteTool,
+  AudioJoinerTool,
+  AudioSynthSuiteTool,
+} from '../tools/MediaAudioSuite';
+import {
+  VideoInspectorTool,
+  VideoFrameExtractorTool,
+  VideoThumbnailsTool,
+  VideoToGifTool,
+  VideoProcessorTool,
+  ScreenWebcamRecorderTool,
+  VoiceRecorderTool,
+} from '../tools/MediaVideoSuite';
 import type { DroppedPayload } from '../types/jellykit';
 
 interface ToolRunnerProps {
@@ -469,6 +635,26 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
         return <ZipCreatorTool initialPayload={payload} onRecordFile={record} />;
       case 'zip-extractor':
         return <ZipExtractorTool initialPayload={payload} onRecordFile={record} />;
+      case 'file-inspector':
+        return <FileInspectorTool mode="inspector" initialPayload={payload} onRecordFile={record} />;
+      case 'file-type-detector':
+        return <FileInspectorTool mode="type-detector" initialPayload={payload} onRecordFile={record} />;
+      case 'file-size-analyzer':
+        return <FolderSizeAnalyzerTool mode="size" />;
+      case 'folder-inspector':
+        return <FolderSizeAnalyzerTool mode="folder" />;
+      case 'batch-rename':
+        return <BatchRenameTool onRecordFile={record} />;
+      case 'duplicate-files':
+        return <DuplicateFilesTool />;
+      case 'file-compare':
+        return <FileCompareTool />;
+      case 'zip-browser':
+        return <ArchiveBrowserTool onRecordFile={record} />;
+      case 'encrypt-file':
+        return <FileCryptoTool mode="encrypt" onRecordFile={record} />;
+      case 'decrypt-file':
+        return <FileCryptoTool mode="decrypt" onRecordFile={record} />;
       case 'json-formatter':
         return <JsonFormatterTool initialPayload={payload} onRecordFile={record} />;
       case 'csv-studio':
@@ -541,24 +727,686 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
         return <MockDataGeneratorTool defaultFormat="csv" />;
       case 'regex-tester':
         return <RegexTesterTool />;
+      case 'regex-library':
+        return <RegexLibraryTool />;
+      case 'regex-escape':
+        return <RegexUtilTool mode="escape" />;
+      case 'regex-splitter':
+        return <RegexUtilTool mode="splitter" />;
+      case 'regex-match-extractor':
+        return <RegexUtilTool mode="extractor" />;
+      case 'diff-checker':
+        return <DiffCheckerTool />;
+      case 'jwt-decoder':
+        return <JwtDecoderTool />;
+      case 'jwt-generator':
+        return <JwtGeneratorTool />;
+      case 'hash-generator':
+        return <HashGeneratorTool />;
+      case 'file-hash':
+        return <FileHashTool onRecordFile={record} />;
+      case 'uuid-generator':
+        return <IdGeneratorTool mode="uuid" />;
+      case 'nanoid-generator':
+        return <IdGeneratorTool mode="nanoid" />;
+      case 'random-string':
+        return <IdGeneratorTool mode="random-string" />;
+      case 'secret-generator':
+        return <IdGeneratorTool mode="secret" />;
+      case 'totp-generator':
+        return <TotpGeneratorTool />;
+      case 'key-pair-generator':
+        return <CryptoKeyGenTool mode="key-pair" />;
+      case 'ssh-key-generator':
+        return <CryptoKeyGenTool mode="ssh-key" />;
+      case 'rsa-key-generator':
+        return <CryptoKeyGenTool mode="rsa-key" />;
+      case 'base64':
+        return <Base64EncoderTool initialPayload={payload} onRecordFile={record} />;
+      case 'base64-decode':
+        return <Base64DecoderTool />;
+      case 'base32-encoder':
+        return <TextEncodingTool mode="base32" />;
+      case 'url-encoder':
+        return <TextEncodingTool mode="url-encode" />;
+      case 'url-decoder':
+        return <TextEncodingTool mode="url-decode" />;
+      case 'html-entities':
+        return <TextEncodingTool mode="html-encode" />;
+      case 'html-decode':
+        return <TextEncodingTool mode="html-decode" />;
+      case 'hex-encoder':
+        return <TextEncodingTool mode="hex-encode" />;
+      case 'hex-decoder':
+        return <TextEncodingTool mode="hex-decode" />;
+      case 'binary-converter':
+        return <TextEncodingTool mode="binary" />;
+      case 'ascii-converter':
+        return <TextEncodingTool mode="ascii" />;
+      case 'octal-converter':
+        return <TextEncodingTool mode="octal" />;
+      case 'unicode-converter':
+        return <TextEncodingTool mode="unicode-escape" />;
+      case 'code-point-converter':
+        return <TextEncodingTool mode="code-point" />;
+      case 'rot13':
+        return <TextEncodingTool mode="rot13" />;
+      case 'morse-code':
+        return <TextEncodingTool mode="morse" />;
+      case 'unicode-inspector':
+        return <UnicodeInspectorTool />;
+      case 'whitespace-visualizer':
+        return <WhitespaceVisualizerTool />;
+      case 'hex-viewer':
+        return <HexViewerTool onRecordFile={record} />;
+      case 'number-base-converter':
+        return <NumberBaseConverterTool />;
+      case 'ascii-table':
+        return <AsciiTableTool />;
+      case 'camel-case':
+        return <CaseConverterTool mode="camel" />;
+      case 'pascal-case':
+        return <CaseConverterTool mode="pascal" />;
+      case 'snake-case':
+        return <CaseConverterTool mode="snake" />;
+      case 'kebab-case':
+        return <CaseConverterTool mode="kebab" />;
+      case 'slug-generator':
+        return <CaseConverterTool mode="slug" />;
+      case 'constant-case':
+        return <CaseConverterTool mode="constant" />;
+      case 'dot-case':
+        return <CaseConverterTool mode="dot" />;
+      case 'path-case':
+        return <CaseConverterTool mode="path" />;
+      case 'lowercase':
+        return <CaseConverterTool mode="lower" />;
+      case 'uppercase':
+        return <CaseConverterTool mode="upper" />;
+      case 'title-case':
+        return <CaseConverterTool mode="title" />;
+      case 'sentence-case':
+        return <CaseConverterTool mode="sentence" />;
+      case 'sql-formatter':
+        return <SqlFormatterTool mode="format" />;
+      case 'sql-minifier':
+        return <SqlFormatterTool mode="minify" />;
+      case 'sql-insert-generator':
+        return <SqlInsertInGeneratorTool mode="insert" />;
+      case 'sql-in-clause':
+        return <SqlInsertInGeneratorTool mode="in-clause" />;
+      case 'yaml-formatter':
+        return <YamlFormatterTool />;
+      case 'xml-formatter':
+        return <XmlFormatterTool mode="format" />;
+      case 'xml-validator':
+        return <XmlFormatterTool mode="validate" />;
+      case 'html-formatter':
+        return <HtmlCssFormatTool lang="html" mode="format" />;
+      case 'html-minifier':
+        return <HtmlCssFormatTool lang="html" mode="minify" />;
+      case 'css-formatter':
+        return <HtmlCssFormatTool lang="css" mode="format" />;
+      case 'css-minifier':
+        return <HtmlCssFormatTool lang="css" mode="minify" />;
+      case 'html-playground':
+        return <WebPlaygroundTool mode="html" />;
+      case 'css-playground':
+        return <WebPlaygroundTool mode="css" />;
+      case 'javascript-playground':
+        return <JsPlaygroundTool />;
+      case 'mock-json':
+        return <MockJsonTool />;
+      case 'cron-helper':
+        return <CronHelperTool />;
+      case 'unix-timestamp':
+        return <UnixTimestampMiniTool />;
+      case 'code-to-image':
+        return <CodeToImageTool />;
+      case 'og-image-maker':
+        return <OgImageMakerTool />;
+      case 'url-parser':
+        return <UrlSuiteTool mode="parser" />;
+      case 'url-cleaner':
+        return <UrlSuiteTool mode="url-cleaner" />;
+      case 'utm-cleaner':
+        return <UrlSuiteTool mode="utm-cleaner" />;
+      case 'query-string-builder':
+        return <UrlSuiteTool mode="query-builder" />;
+      case 'query-string-parser':
+        return <UrlSuiteTool mode="query-parser" />;
+      case 'utm-builder':
+        return <UrlSuiteTool mode="utm-builder" />;
+      case 'http-client':
+        return <HttpClientTool />;
+      case 'curl-converter':
+        return <RequestCodeGenTool mode="curl-converter" />;
+      case 'curl-generator':
+        return <RequestCodeGenTool mode="curl" />;
+      case 'fetch-generator':
+        return <RequestCodeGenTool mode="fetch" />;
+      case 'axios-generator':
+        return <RequestCodeGenTool mode="axios" />;
+      case 'httpie-generator':
+        return <RequestCodeGenTool mode="httpie" />;
+      case 'http-status':
+        return <HttpReferenceTool mode="status" />;
+      case 'http-headers-reference':
+        return <HttpReferenceTool mode="headers" />;
+      case 'mime-lookup':
+        return <HttpReferenceTool mode="mime" />;
+      case 'user-agent':
+        return <BrowserUaKeyboardTool mode="ua" />;
+      case 'browser-info':
+        return <BrowserUaKeyboardTool mode="browser" />;
+      case 'keyboard-tester':
+        return <BrowserUaKeyboardTool mode="keyboard" />;
+      case 'git-commands':
+        return <GitSuiteTool mode="commands" />;
+      case 'gitignore-generator':
+        return <GitSuiteTool mode="gitignore" />;
+      case 'conventional-commit':
+        return <GitSuiteTool mode="commit" />;
+      case 'git-branch-name':
+        return <GitSuiteTool mode="branch" />;
+      case 'semver-calculator':
+        return <GitSuiteTool mode="semver-calc" />;
+      case 'semver-parser':
+        return <GitSuiteTool mode="semver-parse" />;
+      case 'github-url-parser':
+        return <GitSuiteTool mode="github-url" />;
+      case 'subnet-calculator':
+        return <NetworkChmodTool mode="subnet" />;
+      case 'cidr-splitter':
+        return <NetworkChmodTool mode="splitter" />;
+      case 'ip-range-to-cidr':
+        return <NetworkChmodTool mode="range-to-cidr" />;
+      case 'ipv6-calculator':
+        return <NetworkChmodTool mode="ipv6" />;
+      case 'ip-converter':
+        return <NetworkChmodTool mode="ip-convert" />;
+      case 'chmod-calculator':
+        return <NetworkChmodTool mode="chmod" />;
+      case 'contrast-checker':
+        return <CssDesignMathTool mode="contrast" />;
+      case 'clamp-generator':
+        return <CssDesignMathTool mode="clamp" />;
+      case 'px-to-rem':
+        return <CssDesignMathTool mode="px-rem" />;
+      case 'viewport-calculator':
+        return <CssDesignMathTool mode="viewport" />;
+      case 'grid-calculator':
+        return <CssDesignMathTool mode="grid" />;
+      case 'golden-ratio':
+        return <CssDesignMathTool mode="golden" />;
       case 'timestamp-converter':
         return <TimestampConverterTool initialPayload={payload} />;
       case 'base64-hash':
         return <Base64HashTool />;
       case 'password-generator':
         return <PasswordGeneratorTool />;
+      case 'passphrase-generator':
+        return <PassphraseGeneratorTool />;
+      case 'token-inspector':
+        return <TokenInspectorTool />;
+      case 'random-hex':
+        return <RandomHexTool />;
+      case 'random-base64':
+        return <RandomBase64KeyTool />;
+      case 'pin-generator':
+        return <PinGeneratorTool />;
+      case 'exif-viewer':
+        return <ImageMetadataTool initialPayload={payload} onRecordFile={record} />;
+      case 'exif-remover':
+        return <ImageMetadataTool stripDefault initialPayload={payload} onRecordFile={record} />;
       case 'unit-converter':
         return <UnitConverterTool />;
+      case 'scientific-calculator-pro':
+        return <ScientificCalculatorTool pro />;
+      case 'scientific-calculator':
+        return <ScientificCalculatorTool pro={false} />;
+      case 'length-converter':
+        return <DedicatedUnitConverterTool category="length" />;
+      case 'weight-converter':
+        return <DedicatedUnitConverterTool category="weight" />;
+      case 'temperature-converter':
+        return <DedicatedUnitConverterTool category="temperature" />;
+      case 'speed-converter':
+        return <DedicatedUnitConverterTool category="speed" />;
+      case 'area-converter':
+        return <DedicatedUnitConverterTool category="area" />;
+      case 'volume-converter':
+        return <DedicatedUnitConverterTool category="volume" />;
+      case 'bytes-converter':
+        return <DedicatedUnitConverterTool category="bytes" />;
+      case 'percentage-calculator':
+        return <PercentRatioTool mode="percentage" />;
+      case 'percentage-change':
+        return <PercentRatioTool mode="change" />;
+      case 'ratio-calculator':
+        return <PercentRatioTool mode="ratio" />;
+      case 'proportion-calculator':
+        return <PercentRatioTool mode="proportion" />;
+      case 'average-calculator':
+        return <PercentRatioTool mode="average" />;
+      case 'weighted-average':
+        return <PercentRatioTool mode="weighted" />;
+      case 'prime-checker':
+        return <MathToolkit mode="prime" />;
+      case 'gcd-lcm':
+        return <MathToolkit mode="gcd-lcm" />;
+      case 'factorial-calculator':
+        return <MathToolkit mode="factorial" />;
+      case 'exponent-calculator':
+        return <MathToolkit mode="exponent" />;
+      case 'logarithm-calculator':
+        return <MathToolkit mode="log" />;
+      case 'modulo-calculator':
+        return <MathToolkit mode="modulo" />;
+      case 'quadratic-solver':
+        return <MathToolkit mode="quadratic" />;
+      case 'fraction-calculator':
+        return <MathToolkit mode="fraction" />;
+      case 'resolution-calculator':
+        return <MathToolkit mode="resolution" />;
+      case 'roman-numerals':
+        return <NumberWordsRomanTool mode="roman" />;
+      case 'number-to-words':
+        return <NumberWordsRomanTool mode="words" />;
+      case 'amount-in-words':
+        return <NumberWordsRomanTool mode="amount" />;
+      case 'compound-interest':
+        return <CompoundInterestTool />;
+      case 'simple-interest':
+        return <InvestmentCalcSuite mode="simple" />;
+      case 'cagr-calculator':
+        return <InvestmentCalcSuite mode="cagr" />;
+      case 'sip-calculator':
+        return <InvestmentCalcSuite mode="sip" />;
+      case 'inflation-calculator':
+        return <InvestmentCalcSuite mode="inflation" />;
+      case 'savings-goal':
+        return <InvestmentCalcSuite mode="savings" />;
+      case 'rule-of-72':
+        return <InvestmentCalcSuite mode="rule72" />;
+      case 'roi-calculator':
+        return <InvestmentCalcSuite mode="roi" />;
+      case 'loan-calculator':
+        return <LoanCalcSuite mode="loan" />;
+      case 'emi-calculator':
+        return <LoanCalcSuite mode="emi" />;
+      case 'mortgage-calculator':
+        return <LoanCalcSuite mode="mortgage" />;
+      case 'discount-calculator':
+        return <ShoppingTaxSuite mode="discount" />;
+      case 'tip-calculator':
+        return <ShoppingTaxSuite mode="tip" />;
+      case 'split-bill':
+        return <ShoppingTaxSuite mode="split" />;
+      case 'unit-price':
+        return <ShoppingTaxSuite mode="unit-price" />;
+      case 'vat-calculator':
+        return <ShoppingTaxSuite mode="vat" />;
+      case 'salary-calculator':
+        return <SalaryFreelanceSuite mode="salary" />;
+      case 'freelance-rate-calculator':
+        return <SalaryFreelanceSuite mode="freelance" />;
+      case 'bmi-calculator':
+        return <HealthEverydaySuite mode="bmi" />;
+      case 'calorie-calculator':
+        return <HealthEverydaySuite mode="calorie" />;
+      case 'pace-calculator':
+        return <HealthEverydaySuite mode="pace" />;
+      case 'fuel-cost-calculator':
+        return <HealthEverydaySuite mode="fuel" />;
+      case 'electricity-cost-calculator':
+        return <HealthEverydaySuite mode="electricity" />;
+      case 'time-calculator':
+        return <TimeDurationTool mode="time" />;
+      case 'duration-calculator':
+        return <TimeDurationTool mode="duration" />;
+      case 'date-difference':
+        return <DateDiffWorkingAgeSuite mode="diff" />;
+      case 'working-days':
+        return <DateDiffWorkingAgeSuite mode="working" />;
+      case 'add-days':
+        return <DateDiffWorkingAgeSuite mode="add" />;
+      case 'age-calculator':
+        return <DateDiffWorkingAgeSuite mode="age" />;
+      case 'week-number':
+        return <DateFormatWeekRelativeSuite mode="week" />;
+      case 'iso-8601-formatter':
+        return <DateFormatWeekRelativeSuite mode="iso" />;
+      case 'relative-time':
+        return <DateFormatWeekRelativeSuite mode="relative" />;
+      case 'countdown-timer':
+        return <DateFormatWeekRelativeSuite mode="countdown" />;
+      case 'timezone-converter':
+        return <WorldClockTimezoneSuite mode="timezone" />;
+      case 'world-clock':
+        return <WorldClockTimezoneSuite mode="world-clock" />;
+      case 'stopwatch':
+        return <StopwatchTimerPomodoroSuite mode="stopwatch" />;
+      case 'timer':
+        return <StopwatchTimerPomodoroSuite mode="timer" />;
+      case 'pomodoro-timer':
+        return <StopwatchTimerPomodoroSuite mode="pomodoro" />;
+      case 'tone-generator':
+        return <WebAudioToolsSuite mode="tone" />;
+      case 'noise-generator':
+        return <WebAudioToolsSuite mode="noise" />;
+      case 'metronome':
+        return <WebAudioToolsSuite mode="metronome" />;
+      case 'wifi-qr':
+        return <WifiVcardQrTool mode="wifi" />;
+      case 'vcard-qr':
+        return <WifiVcardQrTool mode="vcard" />;
+      case 'qr-scanner':
+        return <QrScannerTool />;
+      case 'barcode-generator':
+        return <BarcodeGeneratorSuite defaultFmt="CODE39" />;
+      case 'ean-barcode':
+        return <BarcodeGeneratorSuite defaultFmt="EAN13" />;
+      case 'upc-barcode':
+        return <BarcodeGeneratorSuite defaultFmt="UPCA" />;
+      case 'random-number':
+        return <RandomGeneratorsSuite mode="number" />;
+      case 'random-color':
+        return <RandomGeneratorsSuite mode="color" />;
+      case 'random-name':
+        return <RandomGeneratorsSuite mode="name" />;
+      case 'random-picker':
+        return <RandomGeneratorsSuite mode="picker" />;
+      case 'dice-roller':
+        return <RandomGeneratorsSuite mode="dice" />;
       case 'word-counter':
         return <WordCounterTool initialPayload={payload} />;
       case 'upside-down-text':
         return <UpsideDownTextTool initialPayload={payload} />;
+      case 'markdown-editor':
+        return <MarkdownEditorPreviewTool mode="editor" initialPayload={payload} onRecordFile={record} />;
+      case 'markdown-preview':
+        return <MarkdownEditorPreviewTool mode="preview" initialPayload={payload} onRecordFile={record} />;
+      case 'markdown-to-html':
+        return <MarkdownHtmlConvertTool mode="md-to-html" />;
+      case 'html-to-markdown':
+        return <MarkdownHtmlConvertTool mode="html-to-md" />;
+      case 'markdown-toc':
+        return <MarkdownUtilityTool mode="toc" />;
+      case 'markdown-link-extractor':
+        return <MarkdownUtilityTool mode="links" />;
+      case 'markdown-formatter':
+        return <MarkdownUtilityTool mode="formatter" />;
+      case 'markdown-diff':
+        return <MarkdownDiffTool />;
+      case 'text-analyzer':
+        return <TextAnalysisTool mode="analyzer" />;
+      case 'character-counter':
+        return <TextAnalysisTool mode="characters" />;
+      case 'reading-time':
+        return <TextAnalysisTool mode="reading-time" />;
+      case 'sentence-counter':
+        return <TextAnalysisTool mode="sentences" />;
+      case 'paragraph-counter':
+        return <TextAnalysisTool mode="paragraphs" />;
+      case 'line-counter':
+        return <TextAnalysisTool mode="lines" />;
+      case 'duplicate-word-finder':
+        return <DuplicateAnalysisTool mode="words" />;
+      case 'repeated-phrase-finder':
+        return <DuplicateAnalysisTool mode="phrases" />;
+      case 'lorem-ipsum':
+        return <LoremIpsumTool />;
+      case 'case-converter':
+        return <AllCaseConverterTool />;
+      case 'text-cleaner':
+        return <TextCleanerTool />;
+      case 'remove-duplicate-lines':
+        return <LineTransformTool mode="dedupe" />;
+      case 'sort-lines':
+        return <LineTransformTool mode="sort" />;
+      case 'reverse-lines':
+        return <LineTransformTool mode="reverse" />;
+      case 'remove-empty-lines':
+        return <LineTransformTool mode="remove-empty" />;
+      case 'shuffle-lines':
+        return <LineTransformTool mode="shuffle" />;
+      case 'trim-whitespace':
+        return <LineTransformTool mode="trim" />;
+      case 'remove-extra-spaces':
+        return <LineTransformTool mode="collapse-spaces" />;
+      case 'line-numbers':
+        return <LineTransformTool mode="line-numbers" />;
+      case 'strip-html-tags':
+        return <LineTransformTool mode="strip-html" />;
+      case 'smart-quotes':
+        return <LineTransformTool mode="smart-quotes" />;
+      case 'text-diff':
+        return <TextDiffTool />;
+      case 'find-replace':
+        return <FindReplaceTool />;
+      case 'extract-urls':
+        return <TextExtractorTool mode="urls" />;
+      case 'extract-emails':
+        return <TextExtractorTool mode="emails" />;
+      case 'extract-hashtags':
+        return <TextExtractorTool mode="hashtags" />;
+      case 'extract-mentions':
+        return <TextExtractorTool mode="mentions" />;
+      case 'extract-numbers':
+        return <TextExtractorTool mode="numbers" />;
+      case 'extract-phone-numbers':
+        return <TextExtractorTool mode="phones" />;
+      case 'fancy-text-generator':
+        return <FancyTextGeneratorTool mode="all" />;
+      case 'bold-text-generator':
+        return <FancyTextGeneratorTool mode="bold" />;
+      case 'italic-text-generator':
+        return <FancyTextGeneratorTool mode="italic" />;
+      case 'cursive-text-generator':
+        return <FancyTextGeneratorTool mode="cursive" />;
+      case 'strikethrough-text':
+        return <FancyTextGeneratorTool mode="strike" />;
+      case 'small-caps-text':
+        return <FancyTextGeneratorTool mode="small-caps" />;
+      case 'bubble-text':
+        return <FancyTextGeneratorTool mode="bubble" />;
+      case 'fancy-to-plain-text':
+        return <FancyTextGeneratorTool mode="to-plain" />;
+      case 'text-redactor':
+        return <TextRedactorTool />;
+      case 'encrypt-text':
+        return <TextCryptoTool mode="encrypt" />;
+      case 'decrypt-text':
+        return <TextCryptoTool mode="decrypt" />;
       case 'qr-generator':
         return <QrCodeTool initialPayload={payload} />;
       case 'color-picker':
         return <ColorPickerTool initialPayload={payload} />;
+      case 'gradient-generator':
+        return <GradientGeneratorTool />;
+      case 'palette-generator':
+        return <PaletteGeneratorTool />;
+      case 'css-shadow':
+        return <ShadowGeneratorTool />;
+      case 'border-radius':
+        return <BorderRadiusTool />;
+      case 'text-shadow-generator':
+        return <TextShadowGeneratorTool />;
+      case 'glassmorphism-generator':
+        return <GlassmorphismGeneratorTool />;
+      case 'neumorphism-generator':
+        return <NeumorphismGeneratorTool />;
+      case 'neo-brutalism-generator':
+        return <NeoBrutalismGeneratorTool />;
+      case 'css-button-generator':
+        return <CssButtonGeneratorTool />;
+      case 'css-blob-generator':
+        return <CssBlobGeneratorTool />;
+      case 'css-noise-generator':
+        return <CssNoiseGeneratorTool />;
+      case 'svg-tools':
+        return <SvgToolsSuite mode="viewer" />;
+      case 'svg-optimizer':
+        return <SvgToolsSuite mode="optimizer" />;
+      case 'svg-inspector':
+        return <SvgToolsSuite mode="inspector" />;
+      case 'font-inspector':
+        return <FontInspectorTool />;
+      case 'type-scale':
+        return <TypeScaleTool />;
+      case 'font-pairing':
+        return <FontPairingTool />;
+      case 'spacing-calculator':
+        return <SpacingCalculatorTool />;
+      case 'responsive-font-calculator':
+        return <ResponsiveFontCalculatorTool />;
+      case 'aspect-ratio':
+        return <AspectRatioTool />;
+      case 'dpi-calculator':
+        return <DpiCalculatorTool />;
       case 'invoice-generator':
         return <InvoiceGeneratorTool />;
+      case 'receipt-generator':
+        return <BusinessDocumentStudio kind="receipt" />;
+      case 'quote-generator':
+        return <BusinessDocumentStudio kind="quote" />;
+      case 'bill-generator':
+        return <BusinessDocumentStudio kind="bill" />;
+      case 'expense-report':
+        return <BusinessDocumentStudio kind="expense" />;
+      case 'packing-slip':
+        return <BusinessDocumentStudio kind="packing-slip" />;
+      case 'invoice-hours':
+        return <BusinessDocumentStudio kind="timesheet" />;
+      case 'purchase-order':
+        return <BusinessDocumentStudio kind="purchase-order" />;
+      case 'proforma-invoice':
+        return <BusinessDocumentStudio kind="proforma" />;
+      case 'credit-note':
+        return <BusinessDocumentStudio kind="credit-note" />;
+      case 'profit-margin':
+        return <BusinessMathSuite mode="profit-margin" />;
+      case 'markup-calculator':
+        return <BusinessMathSuite mode="markup" />;
+      case 'break-even-calculator':
+        return <BusinessMathSuite mode="break-even" />;
+      case 'revenue-calculator':
+        return <BusinessMathSuite mode="revenue" />;
+      case 'commission-calculator':
+        return <BusinessMathSuite mode="commission" />;
+      case 'roas-calculator':
+        return <BusinessMathSuite mode="roas" />;
+      case 'conversion-rate':
+        return <BusinessMathSuite mode="conversion" />;
+      case 'ctr-calculator':
+        return <BusinessMathSuite mode="ctr" />;
+      case 'cpm-calculator':
+        return <BusinessMathSuite mode="cpm" />;
+      case 'cpc-calculator':
+        return <BusinessMathSuite mode="cpc" />;
+      case 'social-image-maker':
+        return <SocialImageStudioTool defaultPreset="ig-post" initialPayload={payload} onRecordFile={record} />;
+      case 'social-image-resizer':
+        return <SocialImageStudioTool defaultPreset="ig-post" initialPayload={payload} onRecordFile={record} />;
+      case 'instagram-post-image':
+        return <SocialImageStudioTool defaultPreset="ig-post" initialPayload={payload} onRecordFile={record} />;
+      case 'instagram-story-image':
+        return <SocialImageStudioTool defaultPreset="ig-story" initialPayload={payload} onRecordFile={record} />;
+      case 'x-post-image':
+        return <SocialImageStudioTool defaultPreset="x-post" initialPayload={payload} onRecordFile={record} />;
+      case 'x-header-image':
+        return <SocialImageStudioTool defaultPreset="x-header" initialPayload={payload} onRecordFile={record} />;
+      case 'linkedin-post-image':
+        return <SocialImageStudioTool defaultPreset="li-post" initialPayload={payload} onRecordFile={record} />;
+      case 'linkedin-banner-image':
+        return <SocialImageStudioTool defaultPreset="li-banner" initialPayload={payload} onRecordFile={record} />;
+      case 'youtube-thumbnail-image':
+        return <SocialImageStudioTool defaultPreset="yt-thumb" initialPayload={payload} onRecordFile={record} />;
+      case 'youtube-banner-image':
+        return <SocialImageStudioTool defaultPreset="yt-banner" initialPayload={payload} onRecordFile={record} />;
+      case 'profile-picture-maker':
+        return <SocialImageStudioTool defaultPreset="pfp" defaultRound initialPayload={payload} onRecordFile={record} />;
+      case 'social-char-counter':
+        return <SocialCharCounterTool />;
+      case 'caption-formatter':
+        return <CaptionFormatterTool />;
+      case 'line-break-formatter':
+        return <CaptionFormatterTool lineBreakOnly />;
+      case 'hashtag-formatter':
+        return <HashtagFormatterTool />;
+      case 'thread-splitter':
+        return <ThreadSplitterTool />;
+      case 'audio-inspector':
+        return <AudioInspectorWaveformTool mode="inspector" initialPayload={payload} onRecordFile={record} />;
+      case 'audio-waveform':
+        return <AudioInspectorWaveformTool mode="waveform" initialPayload={payload} onRecordFile={record} />;
+      case 'audio-spectrogram':
+        return <AudioSpectrogramTool initialPayload={payload} onRecordFile={record} />;
+      case 'extract-audio':
+        return <AudioDspSuiteTool mode="extract-audio" initialPayload={payload} onRecordFile={record} />;
+      case 'audio-trimmer':
+        return <AudioDspSuiteTool mode="trim" initialPayload={payload} onRecordFile={record} />;
+      case 'audio-volume':
+        return <AudioDspSuiteTool mode="volume" initialPayload={payload} onRecordFile={record} />;
+      case 'audio-fade':
+        return <AudioDspSuiteTool mode="fade" initialPayload={payload} onRecordFile={record} />;
+      case 'audio-speed':
+        return <AudioDspSuiteTool mode="speed" initialPayload={payload} onRecordFile={record} />;
+      case 'audio-tempo':
+        return <AudioDspSuiteTool mode="tempo" initialPayload={payload} onRecordFile={record} />;
+      case 'audio-pitch':
+        return <AudioDspSuiteTool mode="pitch" initialPayload={payload} onRecordFile={record} />;
+      case 'reverse-audio':
+        return <AudioDspSuiteTool mode="reverse" initialPayload={payload} onRecordFile={record} />;
+      case 'normalize-audio':
+        return <AudioDspSuiteTool mode="normalize" initialPayload={payload} onRecordFile={record} />;
+      case 'remove-silence':
+        return <AudioDspSuiteTool mode="remove-silence" initialPayload={payload} onRecordFile={record} />;
+      case 'stereo-to-mono':
+        return <AudioDspSuiteTool mode="stereo-mono" initialPayload={payload} onRecordFile={record} />;
+      case 'audio-converter':
+        return <AudioDspSuiteTool mode="convert" initialPayload={payload} onRecordFile={record} />;
+      case 'audio-joiner':
+        return <AudioJoinerTool initialPayload={payload} onRecordFile={record} />;
+      case 'frequency-sweep':
+        return <AudioSynthSuiteTool mode="sweep" />;
+      case 'binaural-beats':
+        return <AudioSynthSuiteTool mode="binaural" />;
+      case 'dtmf-generator':
+        return <AudioSynthSuiteTool mode="dtmf" />;
+      case 'video-inspector':
+        return <VideoInspectorTool initialPayload={payload} onRecordFile={record} />;
+      case 'video-frame-extractor':
+        return <VideoFrameExtractorTool initialPayload={payload} onRecordFile={record} />;
+      case 'video-thumbnails':
+        return <VideoThumbnailsTool initialPayload={payload} onRecordFile={record} />;
+      case 'video-to-gif':
+        return <VideoToGifTool initialPayload={payload} onRecordFile={record} />;
+      case 'video-trim':
+        return <VideoProcessorTool mode="trim" initialPayload={payload} onRecordFile={record} />;
+      case 'video-crop':
+        return <VideoProcessorTool mode="crop" initialPayload={payload} onRecordFile={record} />;
+      case 'video-compress':
+        return <VideoProcessorTool mode="compress" initialPayload={payload} onRecordFile={record} />;
+      case 'video-resize':
+        return <VideoProcessorTool mode="resize" initialPayload={payload} onRecordFile={record} />;
+      case 'mute-video':
+        return <VideoProcessorTool mode="mute" initialPayload={payload} onRecordFile={record} />;
+      case 'video-rotate':
+        return <VideoProcessorTool mode="rotate" initialPayload={payload} onRecordFile={record} />;
+      case 'video-speed':
+        return <VideoProcessorTool mode="speed" initialPayload={payload} onRecordFile={record} />;
+      case 'video-converter':
+        return <VideoProcessorTool mode="convert" initialPayload={payload} onRecordFile={record} />;
+      case 'gif-maker-media':
+        return <GifTools mode="maker" initialPayload={payload} onRecordFile={record} />;
+      case 'screen-recorder':
+        return <ScreenWebcamRecorderTool mode="screen" />;
+      case 'webcam-recorder':
+        return <ScreenWebcamRecorderTool mode="webcam" />;
+      case 'voice-recorder':
+        return <VoiceRecorderTool />;
       default: {
         const alternatives = TOOLS.filter((t) => t.implemented).slice(0, 6);
         return (
@@ -645,10 +1493,10 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
         </div>
       </div>
 
-      <div className="glass-panel rounded-lg p-5 sm:p-7 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border-plate)] pb-5">
+      <div className="glass-panel rounded-lg overflow-hidden">
+        <div className="cat-banner flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--cat-border)] px-5 sm:px-7 py-5">
           <div className="flex items-center gap-3.5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[var(--surface-well)] border border-[var(--border-plate)] text-[var(--text-secondary)]">
+            <span className="cat-badge flex h-10 w-10 shrink-0 items-center justify-center rounded-md">
               <ToolIcon toolId={tool.id} category={tool.category} className="h-5 w-5" />
             </span>
             <div>
@@ -660,13 +1508,15 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
           </div>
 
           {payload?.detectedNote && (
-            <span className="rounded bg-[var(--surface-well)] border border-[var(--border-plate)] px-3 py-1 font-mono text-[11px] font-medium text-[var(--text-secondary)] shrink-0">
+            <span className="rounded bg-[var(--surface-plate)] border border-[var(--cat-border)] px-3 py-1 font-mono text-[11px] font-medium text-[var(--text-primary)] shrink-0">
               {payload.detectedNote}
             </span>
           )}
         </div>
 
-        {renderToolBody()}
+        <div className="p-5 sm:p-7">
+          {renderToolBody()}
+        </div>
       </div>
 
       {/* Related Tools in Category */}
@@ -688,11 +1538,11 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
                   onClick={() => onOpenTool(rel.id)}
                   className="glass-pill rounded-md p-3 text-left flex items-center gap-2.5 group"
                 >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-[var(--surface-well)] border border-[var(--border-plate)] text-[var(--text-secondary)] group-hover:text-[var(--accent)]">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-[var(--cat-tint)] border border-[var(--cat-border)] text-[var(--text-primary)] group-hover:bg-[var(--cat)] group-hover:text-[#111110] transition">
                     <ToolIcon toolId={rel.id} category={rel.category} className="h-3.5 w-3.5" />
                   </span>
                   <div className="min-w-0">
-                    <div className="truncate text-xs font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)]">
+                    <div className="truncate text-xs font-semibold text-[var(--text-primary)] group-hover:underline">
                       {rel.name}
                     </div>
                     <div className="truncate font-mono text-[10px] text-[var(--text-muted)]">

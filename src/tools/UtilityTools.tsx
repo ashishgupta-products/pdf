@@ -434,6 +434,23 @@ function rgbToHsl(r: number, g: number, b: number) {
   return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
 }
 
+function rgbToHsv(r: number, g: number, b: number) {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const d = max - min;
+  let h = 0;
+  if (d !== 0) {
+    if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) / 6;
+    else if (max === gn) h = ((bn - rn) / d + 2) / 6;
+    else h = ((rn - gn) / d + 4) / 6;
+  }
+  const s = max === 0 ? 0 : d / max;
+  return { h: Math.round(h * 360), s: Math.round(s * 100), v: Math.round(max * 100) };
+}
+
 function relativeLuminance(r: number, g: number, b: number) {
   const [rs, gs, bs] = [r, g, b].map((c) => {
     const s = c / 255;
@@ -451,18 +468,22 @@ export const ColorPickerTool: React.FC<{ initialPayload?: DroppedPayload }> = ({
   initialPayload,
 }) => {
   const [c1, setC1] = useState('#007AFF');
+  const [c1Draft, setC1Draft] = useState('#007AFF');
   const [c2, setC2] = useState('#5E5CE6');
   const [angle, setAngle] = useState(135);
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (initialPayload?.text && /^#[0-9a-fA-F]{3,6}$/.test(initialPayload.text.trim())) {
-      setC1(initialPayload.text.trim());
+      const next = initialPayload.text.trim().toUpperCase();
+      setC1(next);
+      setC1Draft(next);
     }
   }, [initialPayload?.text]);
 
   const rgb = hexToRgb(c1);
   const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+  const hsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
   const lum = relativeLuminance(rgb.r, rgb.g, rgb.b);
   const onWhite = contrastRatio(lum, 1);
   const onDark = contrastRatio(lum, relativeLuminance(17, 19, 24));
@@ -471,33 +492,54 @@ export const ColorPickerTool: React.FC<{ initialPayload?: DroppedPayload }> = ({
   return (
     <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
       <div
-        className="md:col-span-6 rounded-3xl min-h-[240px] shadow-inner border border-white/30 flex items-end p-5"
+        className="md:col-span-6 rounded-2xl min-h-[240px] shadow-inner border border-white/30 flex items-end p-5"
         style={{ background: css }}
       >
-        <div className="glass-panel rounded-2xl px-3.5 py-2 text-xs font-mono font-semibold text-[var(--text-primary)]">
+        <div className="glass-panel rounded-xl px-3.5 py-2 text-xs font-mono font-semibold text-[var(--text-primary)]">
           background: {css};
         </div>
       </div>
 
       <div className="md:col-span-6 space-y-4">
         <div className="grid grid-cols-2 gap-3">
-          <label className="glass-recessed rounded-2xl p-3.5 flex items-center justify-between">
-            <div>
-              <div className="text-[11px] text-[var(--text-muted)]">Start</div>
-              <div className="font-mono text-xs font-bold">{c1.toUpperCase()}</div>
+          <div className="glass-recessed rounded-xl p-3 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-[11px] text-[var(--text-muted)]">Primary Color</div>
+              <input
+                type="text"
+                value={c1Draft}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  setC1Draft(raw);
+                  const norm = raw.trim().startsWith('#') ? raw.trim() : `#${raw.trim()}`;
+                  if (/^#[0-9a-fA-F]{6}$/.test(norm)) setC1(norm.toUpperCase());
+                }}
+                onBlur={() => setC1Draft(c1.toUpperCase())}
+                className="w-20 bg-transparent font-mono text-xs font-bold focus:outline-none"
+              />
             </div>
-            <input id="color-start" name="color-start" type="color" value={c1} onChange={(e) => setC1(e.target.value)} />
-          </label>
-          <label className="glass-recessed rounded-2xl p-3.5 flex items-center justify-between">
-            <div>
-              <div className="text-[11px] text-[var(--text-muted)]">End</div>
+            <input
+              id="color-start"
+              name="color-start"
+              type="color"
+              value={c1}
+              onChange={(e) => {
+                const v = e.target.value.toUpperCase();
+                setC1(v);
+                setC1Draft(v);
+              }}
+            />
+          </div>
+          <div className="glass-recessed rounded-xl p-3 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-[11px] text-[var(--text-muted)]">Gradient End</div>
               <div className="font-mono text-xs font-bold">{c2.toUpperCase()}</div>
             </div>
             <input id="color-end" name="color-end" type="color" value={c2} onChange={(e) => setC2(e.target.value)} />
-          </label>
+          </div>
         </div>
 
-        <label className="block glass-recessed rounded-2xl p-3.5 space-y-1">
+        <label className="block glass-recessed rounded-xl p-3.5 space-y-1">
           <div className="flex justify-between text-xs">
             <span className="font-semibold">Gradient Angle</span>
             <span className="tabular-nums">{angle}°</span>
@@ -514,10 +556,24 @@ export const ColorPickerTool: React.FC<{ initialPayload?: DroppedPayload }> = ({
           />
         </label>
 
-        <div className="glass-recessed rounded-2xl p-3.5 font-mono text-xs space-y-1.5">
-          <div>HEX: {c1.toUpperCase()}</div>
-          <div>RGB: rgb({rgb.r}, {rgb.g}, {rgb.b})</div>
-          <div>HSL: hsl({hsl.h}, {hsl.s}%, {hsl.l}%)</div>
+        <div className="glass-recessed rounded-xl p-3.5 font-mono text-xs space-y-1.5">
+          {[
+            ['HEX', c1.toUpperCase()],
+            ['RGB', `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`],
+            ['HSL', `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)`],
+            ['HSV', `hsv(${hsv.h}, ${hsv.s}%, ${hsv.v}%)`],
+          ].map(([lbl, val]) => (
+            <div key={lbl} className="flex items-center justify-between">
+              <span>{lbl}: {val}</span>
+              <button
+                type="button"
+                onClick={() => void navigator.clipboard.writeText(val)}
+                className="text-[11px] font-semibold text-[var(--accent)] hover:underline"
+              >
+                Copy
+              </button>
+            </div>
+          ))}
           <div className="pt-1 border-t border-black/8 dark:border-white/10 flex flex-wrap gap-3 text-[11px]">
             <span>
               WCAG on White: <strong>{onWhite.toFixed(2)}:1</strong>{' '}

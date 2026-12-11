@@ -1,4 +1,5 @@
 import { CATEGORIES, getCategoryMeta, getToolById } from '../data/catalog';
+import { getBlogPostBySlug } from '../data/blogPosts';
 import type { ActiveRoute, CategoryId } from '../types/jellykit';
 
 /**
@@ -41,6 +42,14 @@ const SLUG_ALIASES: Record<string, string> = {
   'pdf-interleave': 'alternate-mix-pdf',
   'text-to-pdf': 'txt-to-pdf',
   'pdf-search': 'pdf-search',
+  'color-tools': 'color-picker',
+  'base64-hash': 'base64',
+  'svg-viewer': 'svg-tools',
+  'zip-tool': 'zip-extractor',
+  'zip-create': 'zip-creator',
+  'social-character-counter': 'social-char-counter',
+  'jwt-inspect': 'token-inspector',
+  'video-frames': 'video-frame-extractor',
 };
 
 /**
@@ -100,6 +109,8 @@ export function routeToPath(route: ActiveRoute): string {
       return `/${route.categoryId}/`;
     case 'tool':
       return `/tools/${getCanonicalToolSlug(route.toolId)}/`;
+    case 'blog':
+      return route.slug ? `/blog/${route.slug}/` : '/blog/';
     case 'recent':
       return '/recent/';
     case 'favorites':
@@ -124,6 +135,13 @@ export function pathToRoute(pathname: string): ActiveRoute {
   }
 
   const first = segments[0];
+  if (first === 'blog') {
+    const slug = segments[1];
+    if (slug && getBlogPostBySlug(slug)) {
+      return { view: 'blog', slug };
+    }
+    return { view: 'blog' };
+  }
   if (first === 'recent') return { view: 'recent' };
   if (first === 'favorites') return { view: 'favorites' };
   if (first === 'privacy') return { view: 'privacy' };
@@ -147,12 +165,19 @@ export function getRouteTitle(route: ActiveRoute): string {
       const tool = getToolById(route.toolId);
       return tool ? `${tool.name} | Free, No Upload | Jellykit` : 'Tool | Jellykit';
     }
+    case 'blog': {
+      if (route.slug) {
+        const post = getBlogPostBySlug(route.slug);
+        if (post) return `${post.title} | Jellykit`;
+      }
+      return 'Jellykit Blog: Private, Free Online Tools';
+    }
     case 'recent':
       return 'Recent Files | Jellykit';
     case 'favorites':
       return 'Your Tools | Jellykit';
     case 'privacy':
-      return 'Privacy & Local Processing | Jellykit';
+      return 'Privacy | Jellykit';
     case 'settings':
       return 'Settings | Jellykit';
     case 'contact':

@@ -333,7 +333,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <section className="space-y-3.5">
         <div className="flex items-baseline justify-between border-b border-[var(--border-plate)] pb-2">
           <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-            Browse 547 tools
+            Browse {TOOLS.length} tools
           </h2>
           <span className="font-mono text-[11px] text-[var(--text-muted)]">12 CATEGORIES</span>
         </div>
@@ -342,12 +342,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           {directoryCategories.map((cat) => (
             <button
               key={cat.id}
+              data-cat={cat.id}
               type="button"
               onClick={() => onNavigate({ view: 'category', categoryId: cat.id })}
-              className="glass-panel glass-interactive rounded-lg p-3.5 text-left space-y-2.5 group"
+              className="glass-panel glass-interactive rounded-lg p-3.5 text-left space-y-2.5 group hover:border-[var(--cat-border)]"
             >
               <div className="flex items-center justify-between">
-                <span className="flex h-8 w-8 items-center justify-center rounded bg-[var(--surface-well)] border border-[var(--border-plate)] text-[var(--text-secondary)] group-hover:text-[var(--accent)] transition">
+                <span className="cat-badge flex h-8 w-8 items-center justify-center rounded">
                   <CategoryIcon categoryId={cat.id} className="h-4 w-4" />
                 </span>
                 <span className="font-mono text-[11px] font-semibold tabular-nums text-[var(--text-muted)]">
@@ -375,10 +376,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           if (catTools.length === 0) return null;
 
           return (
-            <div key={id} className="space-y-3">
+            <div key={id} data-cat={id} className="space-y-3">
               <div className="flex items-center justify-between gap-3 border-b border-[var(--border-plate)] pb-2">
                 <div className="flex items-baseline gap-2.5">
-                  <span className="font-mono text-xs font-semibold tabular-nums text-[var(--accent)]">
+                  <span className="cat-badge rounded px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums">
                     {num}
                   </span>
                   <h2 className="text-sm sm:text-base font-semibold text-[var(--text-primary)]">
@@ -408,10 +409,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-[var(--surface-well)] border border-[var(--border-plate)] text-[var(--text-secondary)] group-hover:text-[var(--accent)] transition">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-[var(--cat-tint)] border border-[var(--cat-border)] text-[var(--text-primary)] group-hover:bg-[var(--cat)] group-hover:text-[#111110] transition">
                             <ToolIcon toolId={tool.id} category={tool.category} className="h-3.5 w-3.5" />
                           </span>
-                          <span className="text-[13px] font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent)] transition">
+                          <span className="text-[13px] font-semibold text-[var(--text-primary)] group-hover:underline transition">
                             {tool.name}
                           </span>
                         </div>
@@ -548,10 +549,31 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </a>
             <button
               type="button"
+              onClick={() => onNavigate({ view: 'blog' })}
+              className="glass-pill rounded-md px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >
+              Blog
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate({ view: 'privacy' })}
+              className="glass-pill rounded-md px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >
+              Privacy
+            </button>
+            <button
+              type="button"
               onClick={() => onNavigate({ view: 'contact' })}
-              className="glass-pill rounded-md px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)]"
+              className="glass-pill rounded-md px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
               Contact
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate({ view: 'settings' })}
+              className="glass-pill rounded-md px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >
+              Settings
             </button>
           </div>
         </div>

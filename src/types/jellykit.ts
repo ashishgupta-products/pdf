@@ -37,7 +37,7 @@ export interface ToolItem {
   mostUsedRank?: number;
   featured?: boolean;
   popular?: boolean;
-  inputTag?: 'PDF' | 'Image' | 'SVG' | 'Text' | 'Markdown' | 'HTML' | 'CSV' | 'JSON' | 'YAML';
+  inputTag?: 'PDF' | 'Image' | 'SVG' | 'Text' | 'Markdown' | 'HTML' | 'CSV' | 'JSON' | 'YAML' | 'SQL' | 'XML' | 'Font' | 'ZIP archive' | 'Audio' | 'Video';
 }
 
 export interface RecentFileEntry {
@@ -61,6 +61,7 @@ export type ActiveRoute =
   | { view: 'dashboard' }
   | { view: 'category'; categoryId: CategoryId }
   | { view: 'tool'; toolId: string }
+  | { view: 'blog'; slug?: string }
   | { view: 'recent' }
   | { view: 'favorites' }
   | { view: 'privacy' }
@@ -68,6 +69,7 @@ export type ActiveRoute =
   | { view: 'contact' };
 
 export type ThemeMode = 'light' | 'dark';
+export type ThemePreference = 'light' | 'dark' | 'system';
 
 export interface LanguageOption {
   code: string;
