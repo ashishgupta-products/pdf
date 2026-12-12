@@ -9,8 +9,10 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  Coffee,
 } from 'lucide-react';
 import { CATEGORIES, LANGUAGES, getCategoryMeta, getToolById } from '../data/catalog';
+import { BUY_ME_A_COFFEE_URL } from '../config/support';
 import { getBlogPostBySlug } from '../data/blogPosts';
 import { CategoryIcon } from './GlassUI';
 import { ToolIcon } from './ToolIcons';
@@ -233,6 +235,18 @@ export const TopBar: React.FC<TopBarProps> = ({
             </div>
           )}
         </div>
+
+        <a
+          href={BUY_ME_A_COFFEE_URL}
+          target="_blank"
+          rel="noreferrer"
+          title="Buy me a coffee"
+          aria-label="Buy me a coffee"
+          className="flex h-8 items-center gap-1.5 rounded-[8px] bg-[var(--yellow)] border border-[var(--edge)] shadow-[var(--sh-sm)] px-2.5 text-[12px] font-bold text-[#111110] hover:brightness-95 transition"
+        >
+          <Coffee className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Support</span>
+        </a>
 
         {/* Mint Local Pill (matching jellykit.site) */}
         <div className="relative" ref={localRef}>

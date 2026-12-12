@@ -217,7 +217,7 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         heading: 'The official domain and creator',
         paragraphs: [
-          'Jellykit is independently created and maintained by Abhinav Jha at jellykit.site. Official updates and announcements are posted on X (@AbhinavXJ), and support links point directly to buymeacoffee.com/abhinavxj.',
+          'Jellykit is independently created and maintained at jellykit.site. Support links point directly to buymeacoffee.com/aashishgupta.',
         ],
       },
       {

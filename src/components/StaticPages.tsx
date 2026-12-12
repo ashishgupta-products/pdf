@@ -23,6 +23,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { LANGUAGES, TOOLS, formatBytes, getCategoryMeta, getToolById } from '../data/catalog';
+import { BUY_ME_A_COFFEE_URL } from '../config/support';
 import { BLOG_POSTS, getBlogPostBySlug } from '../data/blogPosts';
 import { CategoryIcon } from './GlassUI';
 import { ToolIcon } from './ToolIcons';
@@ -745,7 +746,7 @@ export const PrivacyPage: React.FC<{
           </p>
           <div className="flex flex-wrap gap-2 pt-1">
             <a
-              href="https://buymeacoffee.com/abhinavxj"
+              href={BUY_ME_A_COFFEE_URL}
               target="_blank"
               rel="noreferrer"
               className="glass-pill inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-medium text-[var(--text-primary)]"
@@ -1089,7 +1090,7 @@ export const SettingsPage: React.FC<{
               </p>
             </div>
             <a
-              href="https://buymeacoffee.com/abhinavxj"
+              href={BUY_ME_A_COFFEE_URL}
               target="_blank"
               rel="noreferrer"
               className="hw-primary shrink-0 inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-semibold"
@@ -1200,7 +1201,7 @@ export const ContactPage: React.FC<{
       <div className="border-t border-[var(--border-plate)] pt-4 text-xs text-[var(--text-muted)] flex flex-wrap items-center gap-1.5">
         <span>Jellykit is free. If it helps you, you can</span>
         <a
-          href="https://buymeacoffee.com/abhinavxj"
+          href={BUY_ME_A_COFFEE_URL}
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-1 font-medium text-[var(--accent)] hover:underline"

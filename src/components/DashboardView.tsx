@@ -9,9 +9,11 @@ import {
   Lock,
   Cpu,
   Trash2,
-  Users,
+  Sparkles,
+  Mail,
 } from 'lucide-react';
 import { CATEGORIES, TOOLS, formatBytes, getCategoryMeta } from '../data/catalog';
+import { BUY_ME_A_COFFEE_URL } from '../config/support';
 import { CategoryIcon } from './GlassUI';
 import { ToolIcon } from './ToolIcons';
 import { UniversalDrop } from './UniversalDrop';
@@ -62,87 +64,150 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const securityTools = TOOLS.filter((t) => t.category === 'security');
 
   return (
-    <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8 py-8 space-y-14">
-      {/* HERO: Left Editorial Copy + Right Universal Drop */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
-        <div className="lg:col-span-7 space-y-5">
-          <div className="flex flex-wrap items-center gap-2.5 text-[12px]">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--ink-2)]">
-              <span className="h-2 w-2 rounded-full bg-[var(--success)]" />
-              <span>Runs in your browser</span>
-            </span>
+    <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8 py-6 space-y-10">
+      {/* COMPACT HERO HEADER */}
+      <section className="space-y-5">
+        <div className="space-y-2.5 max-w-3xl">
+          <div className="flex flex-wrap items-center gap-2 text-[12px]">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--edge)] bg-[var(--surface)] px-2.5 py-0.5 font-semibold text-[var(--ink-2)] shadow-[var(--sh-sm)]">
-              <Users className="h-3 w-3" />
-              <span>4,000,000+ users</span>
+              <span className="h-2 w-2 rounded-full bg-[var(--success)]" />
+              <span>Runs locally · Zero uploads</span>
+            </span>
+            <span className="inline-flex items-center rounded-full border border-[var(--edge)] bg-[var(--surface-2)] px-2.5 py-0.5 font-semibold text-[var(--ink-2)]">
+              {TOOLS.length} free tools
             </span>
           </div>
 
-          <div className="flex items-start gap-2 text-[12.5px] text-[var(--ink-2)] leading-snug max-w-xl">
-            <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-[var(--ink-2)]" />
-            <span>
-              All tools run locally in this tab. Your files never leave your device, with zero
-              sign-ups or uploads.
-            </span>
-          </div>
-
-          <h1 className="text-[40px] sm:text-[54px] lg:text-[62px] font-extrabold leading-[0.95] tracking-[-0.04em] text-[var(--ink)]">
-            <span className="inline-flex flex-wrap items-center gap-2.5">
-              <span>Jellykit.</span>
-              <span className="inline-flex items-center rounded-full bg-[var(--yellow)] border border-[var(--edge)] px-3 py-1 text-[13px] font-extrabold tracking-normal text-[#111110] shadow-[var(--sh-sm)]">
-                The original
-              </span>
-            </span>
-            <span className="block mt-1">Everything you need.</span>
-            <span className="block mt-1">
-              Right in your{' '}
-              <span className="inline-block rounded-[10px] bg-[var(--yellow)] border border-[var(--edge)] px-3 py-0.5 text-[#111110] shadow-[var(--sh-sm)]">
-                browser.
-              </span>
+          <h1 className="text-[32px] sm:text-[42px] font-extrabold leading-[1.02] tracking-[-0.035em] text-[var(--ink)]">
+            Jellykit. Everything you need, right in your{' '}
+            <span className="inline-block rounded-[9px] bg-[var(--yellow)] border border-[var(--edge)] px-2.5 py-0.5 text-[#111110] shadow-[var(--sh-sm)]">
+              browser.
             </span>
           </h1>
 
-          <div className="space-y-1.5 max-w-xl">
-            <p className="text-[15px] leading-snug text-[var(--ink)] font-bold">
-              Images. PDFs. Data. Code. Media. Files. All processed directly inside your browser, your
-              files never leave this device.
-            </p>
-            <p className="text-[13.5px] leading-relaxed text-[var(--ink-3)]">
-              {TOOLS.length} free tools to edit photos, compress images, merge and sign PDFs, clean
-              up data, format code, edit audio &amp; video, and convert files. No sign-up, no
-              install.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 pt-1">
-            <a
-              href="https://buymeacoffee.com/abhinavxj"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-[var(--yellow)] border border-[var(--edge)] px-4 text-[14px] font-black text-[#111110] shadow-[var(--sh-sm)] hover:brightness-95 transition"
-            >
-              <Coffee className="h-4 w-4" />
-              <span>Buy me a coffee</span>
-            </a>
-            <button
-              type="button"
-              onClick={() => onOpenTool('photo-editor')}
-              className="glass-pill inline-flex h-11 items-center gap-2 rounded-[10px] px-4 text-[14px] font-bold text-[var(--ink)]"
-            >
-              <span>Open Photo Editor</span>
-              <ArrowRight className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate({ view: 'contact' })}
-              className="glass-pill inline-flex h-11 items-center gap-2 rounded-[10px] px-4 text-[14px] font-bold text-[var(--ink)]"
-            >
-              <span>Contact</span>
-            </button>
-          </div>
+          <p className="text-[14px] leading-snug text-[var(--ink-2)]">
+            Edit images, PDFs, audio, video, code &amp; data privately on your device — no
+            sign-up, no install.
+          </p>
         </div>
 
-        <div className="lg:col-span-5">
-          <UniversalDrop onDetectAndLaunch={(toolId, payload) => onOpenTool(toolId, payload)} />
+        {/* DROP ANYTHING (LEFT) + COMBINED POWERED BY & SPONSORED BY (RIGHT) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div className="lg:col-span-7">
+            <UniversalDrop onDetectAndLaunch={(toolId, payload) => onOpenTool(toolId, payload)} />
+          </div>
+
+          <aside className="lg:col-span-5 glass-panel p-4 sm:p-5 flex flex-col justify-between gap-4">
+            {/* POWERED BY */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-2)] border border-[var(--edge)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--ink-2)]">
+                  <Cpu className="h-3 w-3 text-[var(--ink-2)]" />
+                  <span>Powered by</span>
+                </span>
+                <span className="text-[11px] font-semibold text-[var(--ink-3)]">Partner</span>
+              </div>
+
+              <div className="rounded-[10px] border border-dashed border-[var(--edge-strong)] bg-[var(--paper)] px-3.5 py-2.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[var(--surface)] border border-[var(--edge)] text-[var(--ink)] shadow-[var(--sh-sm)]">
+                    <Cpu className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="truncate text-[13px] font-extrabold text-[var(--ink)] leading-tight">
+                      Your brand here
+                    </div>
+                    <div className="truncate text-[11px] text-[var(--ink-3)]">
+                      Featured platform partner
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ view: 'contact' })}
+                  className="glass-pill shrink-0 rounded-[8px] px-2.5 py-1.5 text-[11.5px] font-bold text-[var(--ink)]"
+                >
+                  Partner
+                </button>
+              </div>
+            </div>
+
+            <div className="border-t border-[var(--line-soft)]" />
+
+            {/* SPONSORED BY — 2 CARDS SIDE BY SIDE */}
+            <div className="space-y-2.5 flex-1 flex flex-col justify-between">
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-2)] border border-[var(--edge)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--ink-2)]">
+                    <Sparkles className="h-3 w-3 text-[var(--ink-2)]" />
+                    <span>Sponsored by</span>
+                  </span>
+                  <span className="text-[11px] font-semibold text-[var(--ink-3)]">Ad-free</span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {[
+                    {
+                      title: 'Your brand here',
+                      subtitle: 'Sponsor slot 01',
+                      accentBg: 'bg-[var(--yellow)] text-[#111110]',
+                    },
+                    {
+                      title: 'Your brand here',
+                      subtitle: 'Sponsor slot 02',
+                      accentBg: 'bg-[var(--blue)] text-[#111110]',
+                    },
+                  ].map((slot) => (
+                    <button
+                      key={slot.subtitle}
+                      type="button"
+                      onClick={() => onNavigate({ view: 'contact' })}
+                      className="rounded-[10px] border border-dashed border-[var(--edge-strong)] bg-[var(--paper)] hover:bg-[var(--surface-2)] p-3 text-left transition space-y-2 group"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] border border-[var(--edge)] shadow-[var(--sh-sm)] ${slot.accentBg}`}
+                        >
+                          <Sparkles className="h-3.5 w-3.5" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="truncate text-[12.5px] font-extrabold text-[var(--ink)] leading-tight group-hover:underline">
+                            {slot.title}
+                          </div>
+                          <div className="truncate text-[11px] font-medium text-[var(--ink-3)]">
+                            {slot.subtitle}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-[11px] leading-snug text-[var(--ink-2)]">
+                        Reach 4M+ privacy-first users.
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ view: 'contact' })}
+                  className="hw-primary flex-1 inline-flex h-9 items-center justify-center gap-1.5 rounded-[9px] px-3 text-[12.5px] font-extrabold"
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  <span>Sponsor Jellykit</span>
+                </button>
+                <a
+                  href={BUY_ME_A_COFFEE_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="glass-pill inline-flex h-9 items-center justify-center gap-1.5 rounded-[9px] px-3 text-[12.5px] font-bold text-[var(--ink)]"
+                >
+                  <Coffee className="h-3.5 w-3.5" />
+                  <span>Support</span>
+                </a>
+              </div>
+            </div>
+          </aside>
         </div>
       </section>
 
@@ -489,9 +554,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                               className="p-0.5 text-[var(--ink-3)] hover:text-[var(--ink)] transition"
                             >
                               <Star
-                                className={`h-3.5 w-3.5 ${
-                                  isFav ? 'fill-[var(--yellow)] text-[var(--ink)]' : ''
-                                }`}
+                                className={`h-3.5 w-3.5 ${isFav ? 'fill-[var(--yellow)] text-[var(--ink)]' : ''
+                                  }`}
                               />
                             </button>
                           </div>
@@ -642,7 +706,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <a
-              href="https://buymeacoffee.com/abhinavxj"
+              href={BUY_ME_A_COFFEE_URL}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--yellow)] border border-[var(--edge)] shadow-[var(--sh-sm)] px-3.5 py-2 text-xs font-bold text-[#111110] hover:brightness-95 transition"

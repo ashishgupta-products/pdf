@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { CATEGORIES, TOOLS, getToolById } from '../data/catalog';
+import { BUY_ME_A_COFFEE_URL } from '../config/support';
 import { CategoryIcon, JellykitLogo } from './GlassUI';
 import type { ActiveRoute, CategoryId } from '../types/jellykit';
 
@@ -273,7 +274,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="shrink-0 border-t border-[var(--edge)] p-3 space-y-2.5">
         {!collapsed && (
           <a
-            href="https://buymeacoffee.com/abhinavxj"
+            href={BUY_ME_A_COFFEE_URL}
             target="_blank"
             rel="noreferrer"
             className="flex w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--yellow)] border border-[var(--edge)] shadow-[var(--sh-sm)] px-3 py-2 text-[13px] font-bold text-[#111110] hover:brightness-95 transition"

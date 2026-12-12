@@ -1,5 +1,14 @@
 import React, { useState, useRef } from 'react';
-import { Plus, ArrowRight } from 'lucide-react';
+import {
+  UploadCloud,
+  ArrowRight,
+  Image as ImageIcon,
+  FileText,
+  Music,
+  Code2,
+  Archive,
+  ClipboardPaste,
+} from 'lucide-react';
 import type { DroppedPayload } from '../types/jellykit';
 
 interface UniversalDropProps {
@@ -187,6 +196,14 @@ function detectText(text: string): DetectedMatch {
   };
 }
 
+const SUPPORTED_HINTS = [
+  { icon: ImageIcon, label: 'Images', hint: 'Photo Editor' },
+  { icon: FileText, label: 'PDFs', hint: 'Split / Merge' },
+  { icon: Music, label: 'Audio & Video', hint: 'Inspect / Join' },
+  { icon: Code2, label: 'JSON / CSV / URL', hint: 'Format / Studio' },
+  { icon: Archive, label: 'ZIP', hint: 'Extract / Archive' },
+];
+
 export const UniversalDrop: React.FC<UniversalDropProps> = ({ onDetectAndLaunch }) => {
   const [dragging, setDragging] = useState(false);
   const [lastMatch, setLastMatch] = useState<DetectedMatch | null>(null);
@@ -214,9 +231,9 @@ export const UniversalDrop: React.FC<UniversalDropProps> = ({ onDetectAndLaunch 
           return;
         }
       }
-      setPasteError('Clipboard is empty — press Ctrl+V here or drop a file.');
+      setPasteError('Clipboard is empty — drop a file or press Ctrl+V here.');
     } catch {
-      setPasteError('Click this box and press Ctrl+V directly to paste.');
+      setPasteError('Click anywhere in this box and press Ctrl+V to paste.');
     }
   };
 
@@ -244,66 +261,101 @@ export const UniversalDrop: React.FC<UniversalDropProps> = ({ onDetectAndLaunch 
         e.preventDefault();
         setDragging(true);
       }}
-      onDragLeave={() => setDragging(false)}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+          setDragging(false);
+        }
+      }}
       onDrop={(e) => {
         e.preventDefault();
         setDragging(false);
         handleFiles(e.dataTransfer.files);
       }}
-      className={`universal-drop-surface p-5 sm:p-6 flex flex-col justify-between gap-5 outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] transition ${
+      className={`universal-drop-surface h-full p-4 sm:p-5 flex flex-col justify-between gap-4 outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus)] transition ${
         dragging ? 'ring-2 ring-[var(--ink)] scale-[1.005]' : ''
       }`}
     >
-      <div className="flex items-center justify-between">
-        <div
-          onClick={() => fileInputRef.current?.click()}
-          className="flex h-10 w-10 -rotate-6 cursor-pointer items-center justify-center rounded-[10px] bg-[var(--surface)] border border-[var(--edge)] shadow-[var(--sh-sm)] text-[var(--ink)] hover:rotate-0 transition"
-        >
-          <Plus className="h-5 w-5" />
-        </div>
-        <span className="rounded-full bg-[var(--surface)] border border-[var(--edge)] px-3 py-1 text-[11px] font-semibold text-[var(--ink-2)] shadow-[var(--sh-sm)]">
-          Universal drop
-        </span>
-      </div>
+      <input
+        ref={fileInputRef}
+        id="universal-drop-input"
+        name="universal-drop-input"
+        type="file"
+        multiple
+        className="hidden"
+        onChange={(e) => {
+          handleFiles(e.target.files);
+          e.target.value = '';
+        }}
+      />
 
-      <div
+      {/* Interactive dashed drop target */}
+      <button
+        type="button"
         onClick={() => fileInputRef.current?.click()}
-        className="cursor-pointer space-y-1.5 py-2"
+        className={`group flex-1 w-full rounded-[11px] border-2 border-dashed px-5 py-6 text-left transition flex flex-col justify-between gap-4 cursor-pointer ${
+          dragging
+            ? 'border-[var(--ink)] bg-[var(--surface)]'
+            : 'border-[var(--edge-strong)] bg-[var(--surface)]/75 hover:bg-[var(--surface)] hover:border-[var(--ink-2)]'
+        }`}
       >
-        <div className="text-[26px] sm:text-[30px] font-extrabold leading-none tracking-[-0.03em] text-[var(--ink)]">
-          Drop anything
+        <div className="flex items-start justify-between gap-3 w-full">
+          <div className="flex items-center gap-3.5">
+            <div
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-[11px] border border-[var(--edge)] bg-[var(--yellow)] text-[#111110] shadow-[var(--sh-sm)] transition ${
+                dragging ? 'scale-105 rotate-0' : '-rotate-3 group-hover:rotate-0'
+              }`}
+            >
+              <UploadCloud className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-[22px] sm:text-[26px] font-extrabold leading-tight tracking-[-0.03em] text-[var(--ink)]">
+                {dragging ? 'Drop to open tool' : 'Drop anything here'}
+              </div>
+              <p className="text-[13px] text-[var(--ink-2)] mt-0.5">
+                Drag files, click to browse, or paste text, links &amp; screenshots — we&rsquo;ll
+                auto-pick the right tool.
+              </p>
+            </div>
+          </div>
+          <span className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--surface-2)] border border-[var(--edge)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink-2)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
+            <span>Auto-detect</span>
+          </span>
         </div>
-        <p className="text-[13px] text-[var(--ink-2)]">
-          Images, PDFs, audio, video, ZIPs, CSV, JSON, URLs, or text — we&rsquo;ll open the right tool.
-        </p>
-      </div>
 
+        <div className="flex flex-wrap gap-1.5">
+          {SUPPORTED_HINTS.map((item) => (
+            <span
+              key={item.label}
+              className="inline-flex items-center gap-1.5 rounded-[7px] border border-[var(--edge)] bg-[var(--paper)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--ink-2)]"
+            >
+              <item.icon className="h-3.5 w-3.5 text-[var(--ink-3)]" />
+              <span>{item.label}</span>
+            </span>
+          ))}
+        </div>
+      </button>
+
+      {/* Action bar */}
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <input
-              ref={fileInputRef}
-              id="universal-drop-input"
-              name="universal-drop-input"
-              type="file"
-              multiple
-              className="hidden"
-              onChange={(e) => handleFiles(e.target.files)}
-            />
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="hw-primary rounded-[10px] px-4 py-2.5 text-[14px] font-extrabold"
+              className="hw-primary inline-flex items-center gap-2 rounded-[10px] px-4 py-2 text-[13.5px] font-extrabold"
             >
-              Choose file
+              <UploadCloud className="h-4 w-4" />
+              <span>Choose files</span>
             </button>
             <button
               type="button"
               onClick={handlePasteAction}
-              className="glass-pill inline-flex items-center gap-2 rounded-[10px] px-3.5 py-2.5 text-[13px] font-bold text-[var(--ink)]"
+              className="glass-pill inline-flex items-center gap-2 rounded-[10px] px-3.5 py-2 text-[13px] font-bold text-[var(--ink)]"
             >
+              <ClipboardPaste className="h-3.5 w-3.5 text-[var(--ink-2)]" />
               <span>Paste</span>
-              <span className="inline-flex items-center gap-1">
+              <span className="inline-flex items-center gap-0.5">
                 <kbd className="kbd-chip">Ctrl</kbd>
                 <kbd className="kbd-chip">V</kbd>
               </span>
@@ -312,7 +364,7 @@ export const UniversalDrop: React.FC<UniversalDropProps> = ({ onDetectAndLaunch 
 
           <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink-2)]">
             <span className="h-2 w-2 rounded-full bg-[var(--success)]" />
-            <span>Nothing leaves this device</span>
+            <span>Processed locally on this device</span>
           </span>
         </div>
 
