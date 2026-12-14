@@ -4,6 +4,7 @@ import { CATEGORIES, TOOLS, getCategoryMeta } from '../data/catalog';
 import { matchesToolTokens, scoreToolMatch } from '../utils/toolSearch';
 import { CategoryIcon } from './GlassUI';
 import { ToolIcon } from './ToolIcons';
+import { useI18n } from '../i18n/I18nContext';
 import type { CategoryId } from '../types/jellykit';
 
 interface CategoryViewProps {
@@ -42,6 +43,7 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
   onNavigateCategory,
   onBack,
 }) => {
+  const { t, tCat } = useI18n();
   const [filter, setFilter] = useState('');
   const [onlyInteractive, setOnlyInteractive] = useState(false);
   const [sortMode, setSortMode] = useState<SortMode>('recommended');
@@ -346,7 +348,7 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
         className="glass-pill inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-xs font-semibold text-[var(--ink-2)] hover:text-[var(--ink)] lg:hidden"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        <span>Back</span>
+        <span>{t('common.back')}</span>
       </button>
 
       {/* Category Hero Banner (jellykit.site style) */}
@@ -376,11 +378,11 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
         <div className="relative flex flex-wrap items-center justify-between gap-4 pt-1">
           <div className="flex flex-wrap items-center gap-3">
             <span className="rounded-[8px] bg-[var(--ink)] px-3 py-1.5 text-[12.5px] font-extrabold text-[var(--paper)] shadow-[var(--sh-sm)]">
-              {meta.count} tools
+              {t('dash.toolsCountLabel', { count: meta.count })}
             </span>
             <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--ink-2)]">
               <span className="h-2 w-2 rounded-full bg-[var(--success)]" />
-              <span>Everything runs locally</span>
+              <span>{t('hero.localBadge')}</span>
             </span>
           </div>
 
@@ -393,7 +395,9 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
                 type="text"
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
-                placeholder={`Filter ${categoryTools.length} tools...`}
+                placeholder={t('common.filterInCategory', {
+                  name: tCat(meta.id, meta.shortName),
+                })}
                 className="w-40 bg-transparent text-xs text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:outline-none"
               />
             </div>
@@ -406,7 +410,7 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
                   : 'glass-pill text-[var(--ink-2)]'
               }`}
             >
-              Live
+              {t('common.live')}
             </button>
           </div>
         </div>
@@ -417,7 +421,7 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
         <section className="space-y-4">
           <div className="flex items-center gap-4">
             <h2 className="text-[22px] sm:text-[24px] font-extrabold leading-none tracking-[-0.03em] text-[var(--ink)] shrink-0">
-              Featured
+              {t('dash.featured')}
             </h2>
             <div className="h-px flex-1 bg-[var(--line-soft)]" />
           </div>
@@ -465,7 +469,7 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
         <section className="space-y-4">
           <div className="flex items-center gap-4">
             <h2 className="text-[22px] sm:text-[24px] font-extrabold leading-none tracking-[-0.03em] text-[var(--ink)] shrink-0">
-              Popular
+              {t('common.popular')}
             </h2>
             <div className="h-px flex-1 bg-[var(--line-soft)]" />
           </div>
@@ -507,7 +511,7 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line-soft)] pb-3">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-[20px] font-extrabold tracking-[-0.025em] text-[var(--ink)] mr-3">
-            All {meta.shortName} tools ({tools.length})
+            {tCat(meta.id, meta.shortName)} ({tools.length})
           </span>
           {availableFormats.length > 0 && (
             <>
@@ -520,7 +524,7 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
                     : 'glass-pill text-[var(--text-secondary)]'
                 }`}
               >
-                All
+                {t('common.all')}
               </button>
               {availableFormats.map((fmt) => {
                 const count = categoryTools.filter((t) => t.inputTag === fmt).length;
@@ -546,9 +550,9 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
         <div className="flex items-center gap-1.5">
           {(
             [
-              { id: 'recommended', label: 'Recommended' },
-              { id: 'popular', label: 'Popular' },
-              { id: 'az', label: 'A–Z' },
+              { id: 'recommended', label: t('common.recommended') },
+              { id: 'popular', label: t('common.popular') },
+              { id: 'az', label: t('common.az') },
             ] as const
           ).map((s) => (
             <button
@@ -570,7 +574,7 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
       {/* Main Grid with Relevant Icons */}
       {tools.length === 0 ? (
         <div className="glass-panel rounded-lg p-10 text-center font-mono text-xs text-[var(--text-muted)]">
-          NO TOOLS MATCHED IN {meta.name.toUpperCase()}
+          {t('common.noToolsMatched', { name: tCat(meta.id, meta.name) })}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -631,7 +635,7 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
       {onNavigateCategory && (
         <section className="pt-4 border-t border-[var(--border-plate)] space-y-3">
           <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-            Other categories
+            {t('common.otherCategories')}
           </h2>
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.filter((c) => c.showInDirectory && c.id !== categoryId).map((cat) => (
@@ -645,7 +649,7 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
                 <span className="cat-badge flex h-4 w-4 items-center justify-center rounded">
                   <CategoryIcon categoryId={cat.id} className="h-2.5 w-2.5" />
                 </span>
-                <span>{cat.shortName}</span>
+                <span>{tCat(cat.id, cat.shortName)}</span>
               </button>
             ))}
           </div>

@@ -5609,6 +5609,7 @@ export const LANGUAGES: LanguageOption[] = [
   { code: 'AR', label: 'Arabic', nativeName: 'العربية' },
   { code: 'BHO', label: 'Bhojpuri', nativeName: 'भोजपुरी' },
   { code: 'MAI', label: 'Maithili', nativeName: 'मैथिली' },
+  { code: 'HNE', label: 'Chhattisgarhi', nativeName: 'छत्तीसगढ़ी' },
 ];
 
 export function getCategoryMeta(id: CategoryId): CategoryMeta {

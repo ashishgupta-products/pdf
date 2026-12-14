@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { CATEGORIES, TOOLS, getToolById } from '../data/catalog';
 import { BUY_ME_A_COFFEE_URL } from '../config/support';
+import { useI18n } from '../i18n/I18nContext';
 import { CategoryIcon, JellykitLogo } from './GlassUI';
 import type { ActiveRoute, CategoryId } from '../types/jellykit';
 
@@ -42,6 +43,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onNavigate,
   onOpenSearch,
 }) => {
+  const { t, tCat } = useI18n();
   const activeCategoryId: CategoryId | null =
     route.view === 'category'
       ? route.categoryId
@@ -118,7 +120,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         >
           <span className="flex items-center gap-2 min-w-0">
             <Search className="h-3.5 w-3.5 shrink-0" />
-            {!collapsed && <span className="truncate">Search everything</span>}
+            {!collapsed && <span className="truncate">{t('nav.searchEverything')}</span>}
           </span>
           {!collapsed && (
             <span className="flex items-center gap-1 shrink-0">
@@ -133,9 +135,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="flex-1 overflow-y-auto px-3 pb-4 space-y-4">
         <div className="space-y-0.5">
           {[
-            { view: 'dashboard' as const, label: 'Home', icon: Home, count: 0 },
-            { view: 'recent' as const, label: 'Recent', icon: Clock, count: recentCount },
-            { view: 'favorites' as const, label: 'Favorites', icon: Star, count: favoritesCount },
+            { view: 'dashboard' as const, label: t('nav.home'), icon: Home, count: 0 },
+            { view: 'recent' as const, label: t('nav.recent'), icon: Clock, count: recentCount },
+            { view: 'favorites' as const, label: t('nav.favorites'), icon: Star, count: favoritesCount },
           ].map((item) => {
             const active = isNavActive(item.view);
             return (
@@ -171,7 +173,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="space-y-1 pb-4">
           {!collapsed && (
             <div className="px-2 pb-1 text-[11px] font-bold text-[var(--ink-3)]">
-              Tools
+              {t('nav.tools')}
             </div>
           )}
           {CATEGORIES.map((cat) => {
@@ -207,7 +209,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       >
                         <CategoryIcon categoryId={cat.id} className="h-3.5 w-3.5" />
                       </span>
-                      {!collapsed && <span className="truncate">{cat.shortName}</span>}
+                      {!collapsed && (
+                        <span className="truncate">{tCat(cat.id, cat.shortName)}</span>
+                      )}
                     </span>
                     {!collapsed && (
                       <span
@@ -280,7 +284,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             className="flex w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--yellow)] border border-[var(--edge)] shadow-[var(--sh-sm)] px-3 py-2 text-[13px] font-bold text-[#111110] hover:brightness-95 transition"
           >
             <Coffee className="h-3.5 w-3.5" />
-            <span>Buy me a coffee</span>
+            <span>{t('dash.buyCoffee')}</span>
           </a>
         )}
 
@@ -292,10 +296,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
         >
           {(
             [
-              { view: 'blog' as const, label: 'Blog', icon: BookOpen },
-              { view: 'contact' as const, label: 'Contact', icon: Mail },
-              { view: 'privacy' as const, label: 'Privacy', icon: ShieldCheck },
-              { view: 'settings' as const, label: 'Settings', icon: Settings },
+              { view: 'blog' as const, label: t('nav.blog'), icon: BookOpen },
+              { view: 'contact' as const, label: t('nav.contact'), icon: Mail },
+              { view: 'privacy' as const, label: t('nav.privacy'), icon: ShieldCheck },
+              { view: 'settings' as const, label: t('nav.settings'), icon: Settings },
             ]
           ).map((item) => {
             const active = route.view === item.view;

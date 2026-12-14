@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { LANGUAGES, TOOLS, formatBytes, getCategoryMeta, getToolById } from '../data/catalog';
 import { BUY_ME_A_COFFEE_URL } from '../config/support';
+import { useI18n } from '../i18n/I18nContext';
 import { BLOG_POSTS, getBlogPostBySlug } from '../data/blogPosts';
 import { CategoryIcon } from './GlassUI';
 import { ToolIcon } from './ToolIcons';
@@ -823,6 +824,7 @@ export const SettingsPage: React.FC<{
   onOpenPrivacy,
   onBack,
 }) => {
+  const { t } = useI18n();
   const { usedBytes } = useBrowserStorageStats([
     themePref,
     language,
@@ -848,14 +850,16 @@ export const SettingsPage: React.FC<{
         className="glass-pill inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        <span>Back</span>
+        <span>{t('common.back')}</span>
       </button>
 
       <div className="glass-panel rounded-lg p-6 space-y-6">
         <div className="space-y-1 border-b border-[var(--border-plate)] pb-4">
-          <h1 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">Settings</h1>
+          <h1 className="text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">
+            {t('settings.title')}
+          </h1>
           <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-            Everything here is stored in this browser only. Nothing is synced or sent anywhere.
+            {t('settings.subtitle')}
           </p>
         </div>
 
@@ -863,7 +867,7 @@ export const SettingsPage: React.FC<{
         <section className="space-y-3">
           <div>
             <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-              Theme
+              {t('settings.appearance')}
             </h2>
             <p className="text-xs text-[var(--text-muted)] mt-0.5">
               Light is the default. Dark keeps the same bold borders and colors. System follows your
@@ -875,21 +879,21 @@ export const SettingsPage: React.FC<{
               [
                 {
                   id: 'light' as const,
-                  label: 'LIGHT',
+                  label: t('settings.light'),
                   icon: Sun,
                   bgClass: 'bg-[#f4f2ec] text-[#181817] border-black/15',
                   barClass: 'bg-black/10',
                 },
                 {
                   id: 'dark' as const,
-                  label: 'DARK',
+                  label: t('settings.dark'),
                   icon: Moon,
                   bgClass: 'bg-[#181817] text-[#f2f0ea] border-white/15',
                   barClass: 'bg-white/15',
                 },
                 {
                   id: 'system' as const,
-                  label: 'SYSTEM',
+                  label: t('settings.system'),
                   icon: Monitor,
                   bgClass: 'bg-gradient-to-br from-[#f4f2ec] via-[#f4f2ec] to-[#181817] text-[#181817] border-black/15',
                   barClass: 'bg-black/20',
@@ -1030,10 +1034,10 @@ export const SettingsPage: React.FC<{
           <div className="flex items-center justify-between gap-4 p-4">
             <div className="space-y-0.5">
               <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
-                Language
+                {t('settings.language')}
               </div>
               <div className="text-xs text-[var(--text-muted)]">
-                Interface locale preference saved locally.
+                {t('settings.languageDesc')}
               </div>
             </div>
             <select

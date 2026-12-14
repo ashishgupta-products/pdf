@@ -4,6 +4,7 @@ import { CATEGORIES, TOOLS, getCategoryMeta } from '../data/catalog';
 import { BLOG_POSTS } from '../data/blogPosts';
 import { searchCategories, searchTools } from '../utils/toolSearch';
 import { ToolIcon } from './ToolIcons';
+import { useI18n } from '../i18n/I18nContext';
 import type { ActiveRoute, CategoryId } from '../types/jellykit';
 
 interface SpotlightModalProps {
@@ -34,6 +35,7 @@ export const SpotlightModal: React.FC<SpotlightModalProps> = ({
   onSelectTool,
   onNavigate,
 }) => {
+  const { t, tCat } = useI18n();
   const [query, setQuery] = useState('');
   const [onlyLive, setOnlyLive] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<CategoryId | 'all'>('all');
@@ -156,7 +158,7 @@ export const SpotlightModal: React.FC<SpotlightModalProps> = ({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search all ${TOOLS.length} tools by name, format, or keyword...`}
+            placeholder={t('common.searchToolsPlaceholder', { count: TOOLS.length })}
             className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
           />
           {query && (
@@ -169,7 +171,7 @@ export const SpotlightModal: React.FC<SpotlightModalProps> = ({
               aria-label="Clear query"
               className="rounded px-1.5 py-0.5 font-mono text-[10px] uppercase text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             >
-              Clear
+              {t('common.clear')}
             </button>
           )}
           <button
@@ -181,7 +183,7 @@ export const SpotlightModal: React.FC<SpotlightModalProps> = ({
                 : 'glass-pill text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
-            Live
+            {t('common.live')}
           </button>
           <button
             type="button"
@@ -204,7 +206,7 @@ export const SpotlightModal: React.FC<SpotlightModalProps> = ({
                 : 'glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
-            All ({TOOLS.length})
+            {t('common.all')} ({TOOLS.length})
           </button>
           {CATEGORIES.filter((c) => c.showInDirectory).map((cat) => (
             <button
@@ -217,7 +219,7 @@ export const SpotlightModal: React.FC<SpotlightModalProps> = ({
                   : 'glass-pill text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
-              {cat.shortName}
+              {tCat(cat.id, cat.shortName)}
             </button>
           ))}
         </div>

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { CATEGORIES, TOOLS, formatBytes, getCategoryMeta } from '../data/catalog';
 import { BUY_ME_A_COFFEE_URL } from '../config/support';
+import { useI18n } from '../i18n/I18nContext';
 import { CategoryIcon } from './GlassUI';
 import { ToolIcon } from './ToolIcons';
 import { UniversalDrop } from './UniversalDrop';
@@ -55,7 +56,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   onOpenTool,
   onNavigate,
 }) => {
-  const quickActions = TOOLS.filter((t) => t.quickAction);
+  const { t, tCat } = useI18n();
+  const quickActions = TOOLS.filter((tItem) => tItem.quickAction);
   const mostUsed = TOOLS.filter((t) => t.mostUsedRank !== undefined).sort(
     (a, b) => (a.mostUsedRank ?? 99) - (b.mostUsedRank ?? 99)
   );
@@ -71,23 +73,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <div className="flex flex-wrap items-center gap-2 text-[12px]">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--edge)] bg-[var(--surface)] px-2.5 py-0.5 font-semibold text-[var(--ink-2)] shadow-[var(--sh-sm)]">
               <span className="h-2 w-2 rounded-full bg-[var(--success)]" />
-              <span>Runs locally · Zero uploads</span>
+              <span>{t('hero.localBadge')}</span>
             </span>
             <span className="inline-flex items-center rounded-full border border-[var(--edge)] bg-[var(--surface-2)] px-2.5 py-0.5 font-semibold text-[var(--ink-2)]">
-              {TOOLS.length} free tools
+              {t('hero.toolsCount', { count: TOOLS.length })}
             </span>
           </div>
 
           <h1 className="text-[32px] sm:text-[42px] font-extrabold leading-[1.02] tracking-[-0.035em] text-[var(--ink)]">
-            Jellykit. Everything you need, right in your{' '}
+            {t('hero.titlePrefix')}{' '}
             <span className="inline-block rounded-[9px] bg-[var(--yellow)] border border-[var(--edge)] px-2.5 py-0.5 text-[#111110] shadow-[var(--sh-sm)]">
-              browser.
+              {t('hero.titleHighlight')}
             </span>
           </h1>
 
           <p className="text-[14px] leading-snug text-[var(--ink-2)]">
-            Edit images, PDFs, audio, video, code &amp; data privately on your device — no
-            sign-up, no install.
+            {t('hero.subtitle')}
           </p>
         </div>
 
@@ -103,9 +104,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-2)] border border-[var(--edge)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--ink-2)]">
                   <Cpu className="h-3 w-3 text-[var(--ink-2)]" />
-                  <span>Powered by</span>
+                  <span>{t('partner.poweredBy')}</span>
                 </span>
-                <span className="text-[11px] font-semibold text-[var(--ink-3)]">Partner</span>
+                <span className="text-[11px] font-semibold text-[var(--ink-3)]">
+                  {t('partner.partnerBadge')}
+                </span>
               </div>
 
               <div className="rounded-[10px] border border-dashed border-[var(--edge-strong)] bg-[var(--paper)] px-3.5 py-2.5 flex items-center justify-between gap-3">
@@ -115,10 +118,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </div>
                   <div className="min-w-0">
                     <div className="truncate text-[13px] font-extrabold text-[var(--ink)] leading-tight">
-                      Your brand here
+                      {t('partner.yourBrand')}
                     </div>
                     <div className="truncate text-[11px] text-[var(--ink-3)]">
-                      Featured platform partner
+                      {t('partner.featuredPartner')}
                     </div>
                   </div>
                 </div>
@@ -127,7 +130,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   onClick={() => onNavigate({ view: 'contact' })}
                   className="glass-pill shrink-0 rounded-[8px] px-2.5 py-1.5 text-[11.5px] font-bold text-[var(--ink)]"
                 >
-                  Partner
+                  {t('partner.partnerBtn')}
                 </button>
               </div>
             </div>
@@ -140,21 +143,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface-2)] border border-[var(--edge)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--ink-2)]">
                     <Sparkles className="h-3 w-3 text-[var(--ink-2)]" />
-                    <span>Sponsored by</span>
+                    <span>{t('partner.sponsoredBy')}</span>
                   </span>
-                  <span className="text-[11px] font-semibold text-[var(--ink-3)]">Ad-free</span>
+                  <span className="text-[11px] font-semibold text-[var(--ink-3)]">
+                    {t('partner.adFree')}
+                  </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {[
                     {
-                      title: 'Your brand here',
-                      subtitle: 'Sponsor slot 01',
+                      title: t('partner.yourBrand'),
+                      subtitle: t('partner.slot1'),
                       accentBg: 'bg-[var(--yellow)] text-[#111110]',
                     },
                     {
-                      title: 'Your brand here',
-                      subtitle: 'Sponsor slot 02',
+                      title: t('partner.yourBrand'),
+                      subtitle: t('partner.slot2'),
                       accentBg: 'bg-[var(--blue)] text-[#111110]',
                     },
                   ].map((slot) => (
@@ -180,7 +185,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         </div>
                       </div>
                       <div className="text-[11px] leading-snug text-[var(--ink-2)]">
-                        Reach 4M+ privacy-first users.
+                        {t('partner.reachUsers')}
                       </div>
                     </button>
                   ))}
@@ -194,7 +199,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   className="hw-primary flex-1 inline-flex h-9 items-center justify-center gap-1.5 rounded-[9px] px-3 text-[12.5px] font-extrabold"
                 >
                   <Mail className="h-3.5 w-3.5" />
-                  <span>Sponsor Jellykit</span>
+                  <span>{t('partner.sponsorCta')}</span>
                 </button>
                 <a
                   href={BUY_ME_A_COFFEE_URL}
@@ -203,7 +208,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   className="glass-pill inline-flex h-9 items-center justify-center gap-1.5 rounded-[9px] px-3 text-[12.5px] font-bold text-[var(--ink)]"
                 >
                   <Coffee className="h-3.5 w-3.5" />
-                  <span>Support</span>
+                  <span>{t('partner.supportBtn')}</span>
                 </a>
               </div>
             </div>
@@ -215,7 +220,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <section className="space-y-4">
         <div className="flex items-center gap-4">
           <h2 className="text-[22px] sm:text-[24px] font-extrabold leading-none tracking-[-0.03em] text-[var(--ink)] shrink-0">
-            Quick actions
+            {t('dash.quickActions')}
           </h2>
           <div className="h-px flex-1 bg-[var(--line-soft)]" />
         </div>
@@ -247,7 +252,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="flex items-center gap-2">
               <Clock className="h-4 w-4 text-[var(--ink-3)]" />
               <h2 className="text-[20px] font-extrabold tracking-[-0.025em] text-[var(--ink)]">
-                Recent files
+                {t('dash.recentFiles')}
               </h2>
             </div>
             <div className="flex items-center gap-3">
@@ -258,7 +263,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--ink-3)] hover:text-[var(--ink)] transition"
                 >
                   <Trash2 className="h-3 w-3" />
-                  <span>Clear</span>
+                  <span>{t('dash.clear')}</span>
                 </button>
               )}
               <button
@@ -266,16 +271,16 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 onClick={() => onNavigate({ view: 'recent' })}
                 className="text-xs font-bold text-[var(--accent)] hover:underline"
               >
-                All →
+                {t('dash.all')} →
               </button>
             </div>
           </div>
 
           {recentFiles.length === 0 ? (
             <div className="empty-dashed-card rounded-[14px] p-6 text-center space-y-1">
-              <p className="text-[13px] font-bold text-[var(--ink-2)]">Nothing here yet</p>
+              <p className="text-[13px] font-bold text-[var(--ink-2)]">{t('dash.nothingHere')}</p>
               <p className="text-xs text-[var(--ink-3)]">
-                Files opened in any tool appear here and stay strictly on this device.
+                {t('dash.recentEmptyHint')}
               </p>
             </div>
           ) : (
@@ -307,7 +312,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <div className="flex items-center gap-2">
               <Star className="h-4 w-4 text-[var(--ink-3)]" />
               <h2 className="text-[20px] font-extrabold tracking-[-0.025em] text-[var(--ink)]">
-                Your tools
+                {t('dash.yourTools')}
               </h2>
             </div>
             <button
@@ -315,15 +320,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               onClick={() => onNavigate({ view: 'favorites' })}
               className="text-xs font-bold text-[var(--accent)] hover:underline"
             >
-              Manage →
+              {t('dash.manage')} →
             </button>
           </div>
 
           {favoriteTools.length === 0 ? (
             <div className="empty-dashed-card rounded-[14px] p-6 text-center space-y-1">
-              <p className="text-[13px] font-bold text-[var(--ink-2)]">Pin your favorites</p>
+              <p className="text-[13px] font-bold text-[var(--ink-2)]">{t('dash.pinFavorites')}</p>
               <p className="text-xs text-[var(--ink-3)]">
-                Star any tool to pin it here. Saved locally in browser storage.
+                {t('dash.pinFavoritesHint')}
               </p>
             </div>
           ) : (
@@ -371,13 +376,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-4 space-y-2 lg:sticky lg:top-20">
           <span className="inline-flex items-center rounded-full bg-[var(--surface)] border border-[var(--edge)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--ink-2)] shadow-[var(--sh-sm)]">
-            Top {mostUsed.length}
+            {t('dash.topCount', { count: mostUsed.length })}
           </span>
           <h2 className="text-[28px] sm:text-[32px] font-extrabold leading-none tracking-[-0.035em] text-[var(--ink)]">
-            Most used
+            {t('dash.mostUsed')}
           </h2>
           <p className="text-[13px] text-[var(--ink-3)] leading-relaxed">
-            Hand-picked daily tools — zero usage telemetry.
+            {t('dash.mostUsedDesc')}
           </p>
         </div>
 
@@ -416,11 +421,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       <section className="space-y-4">
         <div className="flex items-center gap-4">
           <h2 className="text-[22px] sm:text-[24px] font-extrabold leading-none tracking-[-0.03em] text-[var(--ink)] shrink-0">
-            Browse {TOOLS.length} tools
+            {t('dash.browseTools', { count: TOOLS.length })}
           </h2>
           <div className="h-px flex-1 bg-[var(--line-soft)]" />
           <span className="text-[12px] font-bold text-[var(--ink-3)] shrink-0">
-            {directoryCategories.length} categories
+            {t('dash.categoriesCount', { count: directoryCategories.length })}
           </span>
         </div>
 
@@ -443,7 +448,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </div>
               <div>
                 <div className="text-[14px] font-extrabold text-[var(--ink)] group-hover:underline">
-                  {cat.shortName}
+                  {tCat(cat.id, cat.shortName)}
                 </div>
                 <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-snug text-[var(--ink-3)]">
                   {cat.description}
@@ -472,7 +477,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       {num}
                     </span>
                     <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--ink-3)]">
-                      {cat.shortName}
+                      {tCat(cat.id, cat.shortName)}
                     </span>
                   </div>
                   <h2 className="text-[32px] sm:text-[42px] font-extrabold leading-[0.95] tracking-[-0.04em] text-[var(--ink)]">
@@ -485,7 +490,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   onClick={() => onNavigate({ view: 'category', categoryId: id })}
                   className="glass-pill inline-flex items-center gap-1.5 rounded-[10px] px-3.5 py-2 text-[13px] font-bold text-[var(--ink)] shrink-0 self-start sm:self-auto"
                 >
-                  <span>{cat.count} tools</span>
+                  <span>{t('dash.toolsCountLabel', { count: cat.count })}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
@@ -499,9 +504,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 >
                   <div className="cat-featured-strip px-4 pt-3 pb-4 border-b border-[var(--edge)] flex items-center justify-between">
                     <span className="text-[11px] font-bold text-[var(--ink-2)]">
-                      {cat.shortName}
+                      {tCat(cat.id, cat.shortName)}
                     </span>
-                    <span className="text-[11px] font-bold text-[var(--ink-2)]">Featured</span>
+                    <span className="text-[11px] font-bold text-[var(--ink-2)]">
+                      {t('dash.featured')}
+                    </span>
                   </div>
                   <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                     <div className="space-y-2.5">
@@ -517,7 +524,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     </div>
                     <div className="flex items-center justify-end text-[13px] font-bold text-[var(--ink)]">
                       <span className="inline-flex items-center gap-1 group-hover:underline">
-                        <span>Open</span>
+                        <span>{t('dash.open')}</span>
                         <ArrowRight className="h-3.5 w-3.5" />
                       </span>
                     </div>
@@ -587,20 +594,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 12
               </span>
               <span className="text-[12px] font-bold uppercase tracking-wider opacity-80">
-                Privacy
+                {t('dash.privacySection')}
               </span>
             </div>
 
             <h2 className="text-[36px] sm:text-[50px] font-extrabold leading-[0.94] tracking-[-0.04em]">
-              Your files are processed{' '}
+              {t('dash.privacyHeadlinePrefix')}{' '}
               <span className="inline-block -rotate-1 rounded-[10px] bg-[var(--cyan)] px-3 py-0.5 text-[#111110]">
-                locally.
+                {t('dash.privacyHeadlineHighlight')}
               </span>
             </h2>
 
             <p className="max-w-lg text-[14px] opacity-80 leading-relaxed">
-              Whether compressing photos, merging PDFs, trimming audio, or decoding tokens, all
-              computation stays inside your browser tab.
+              {t('dash.privacyLead')}
             </p>
           </div>
 
@@ -608,23 +614,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {[
               {
                 icon: ShieldCheck,
-                title: 'No uploads',
-                desc: 'Files are read by this tab and processed with browser APIs.',
+                title: t('dash.noUploads'),
+                desc: t('dash.noUploadsDesc'),
               },
               {
                 icon: Lock,
-                title: 'No account',
-                desc: 'Nothing to sign in to. No tracking of your files.',
+                title: t('dash.noAccount'),
+                desc: t('dash.noAccountDesc'),
               },
               {
                 icon: Cpu,
-                title: 'No cloud AI',
-                desc: 'No external processing services, ever.',
+                title: t('dash.noCloudAi'),
+                desc: t('dash.noCloudAiDesc'),
               },
               {
                 icon: WifiOff,
-                title: 'Works offline',
-                desc: 'Once loaded, tools keep working without a connection.',
+                title: t('dash.worksOffline'),
+                desc: t('dash.worksOfflineDesc'),
               },
             ].map((item) => (
               <div key={item.title} className="flex items-start gap-3">
@@ -645,7 +651,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               onClick={() => onNavigate({ view: 'privacy' })}
               className="inline-flex items-center gap-1.5 rounded-[10px] bg-[var(--cyan)] px-4 py-2.5 text-[13px] font-extrabold text-[#111110] hover:brightness-95 transition"
             >
-              <span>How it works</span>
+              <span>{t('dash.howItWorks')}</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
@@ -654,14 +660,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="lg:col-span-5 bg-[var(--surface)] p-5 sm:p-6 flex flex-col justify-between gap-4 border-t lg:border-t-0 lg:border-l border-[var(--edge)]">
           <div className="flex items-center justify-between">
             <span className="text-[13px] font-extrabold text-[var(--ink)]">
-              Privacy tools · 36
+              {t('dash.privacyTools')} · 36
             </span>
             <button
               type="button"
               onClick={() => onNavigate({ view: 'category', categoryId: 'security' })}
               className="text-xs font-bold text-[var(--accent)] hover:underline"
             >
-              All →
+              {t('dash.all')} →
             </button>
           </div>
           <div className="divide-y divide-[var(--line-soft)]">
@@ -698,10 +704,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <div className="text-[15px] font-extrabold text-[var(--ink)]">
-              Jellykit. Nothing leaves your device.
+              {t('dash.footerTitle')}
             </div>
             <div className="mt-0.5 text-[12px] text-[var(--ink-3)]">
-              {TOOLS.length} browser-local tools · Zero uploads · Zero telemetry
+              {t('dash.footerSub', { count: TOOLS.length })}
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -712,35 +718,35 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               className="inline-flex items-center gap-1.5 rounded-[8px] bg-[var(--yellow)] border border-[var(--edge)] shadow-[var(--sh-sm)] px-3.5 py-2 text-xs font-bold text-[#111110] hover:brightness-95 transition"
             >
               <Coffee className="h-3.5 w-3.5" />
-              <span>Buy me a coffee</span>
+              <span>{t('dash.buyCoffee')}</span>
             </a>
             <button
               type="button"
               onClick={() => onNavigate({ view: 'blog' })}
               className="glass-pill rounded-[8px] px-3 py-2 text-xs font-semibold text-[var(--ink-2)] hover:text-[var(--ink)]"
             >
-              Blog
+              {t('nav.blog')}
             </button>
             <button
               type="button"
               onClick={() => onNavigate({ view: 'privacy' })}
               className="glass-pill rounded-[8px] px-3 py-2 text-xs font-semibold text-[var(--ink-2)] hover:text-[var(--ink)]"
             >
-              Privacy
+              {t('nav.privacy')}
             </button>
             <button
               type="button"
               onClick={() => onNavigate({ view: 'contact' })}
               className="glass-pill rounded-[8px] px-3 py-2 text-xs font-semibold text-[var(--ink-2)] hover:text-[var(--ink)]"
             >
-              Contact
+              {t('nav.contact')}
             </button>
             <button
               type="button"
               onClick={() => onNavigate({ view: 'settings' })}
               className="glass-pill rounded-[8px] px-3 py-2 text-xs font-semibold text-[var(--ink-2)] hover:text-[var(--ink)]"
             >
-              Settings
+              {t('nav.settings')}
             </button>
           </div>
         </div>
@@ -753,7 +759,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               onClick={() => onNavigate({ view: 'category', categoryId: cat.id })}
               className="rounded-[6px] px-2.5 py-1 text-[12px] font-semibold text-[var(--ink-3)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)] transition"
             >
-              {cat.shortName}
+              {tCat(cat.id, cat.shortName)}
             </button>
           ))}
         </div>

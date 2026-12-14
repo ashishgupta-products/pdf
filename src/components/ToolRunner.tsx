@@ -3,6 +3,7 @@ import { ArrowLeft, Star, ArrowRight, Link2, Check } from 'lucide-react';
 import { TOOLS, getCategoryMeta, getToolById } from '../data/catalog';
 import { ToolIcon } from './ToolIcons';
 import { getCanonicalToolSlug } from '../utils/router';
+import { useI18n } from '../i18n/I18nContext';
 import { PhotoEditorTool } from '../tools/PhotoEditorTool';
 import { ImageProcessorTool } from '../tools/ImageTools';
 import {
@@ -279,6 +280,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
   onOpenTool,
   onBack,
 }) => {
+  const { t, tCat } = useI18n();
   const [linkCopied, setLinkCopied] = useState(false);
   const tool = getToolById(toolId);
   if (!tool) {
@@ -1451,7 +1453,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
           className="glass-pill inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Back</span>
+          <span>{t('common.back')}</span>
         </button>
 
         <div className="flex items-center gap-2">
@@ -1473,7 +1475,9 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
             ) : (
               <Link2 className="h-3.5 w-3.5 text-[var(--ink-3)]" />
             )}
-            <span className="hidden sm:inline">{linkCopied ? 'Copied' : 'Copy link'}</span>
+            <span className="hidden sm:inline">
+              {linkCopied ? t('common.copied') : t('common.copyLink')}
+            </span>
           </button>
           <button
             type="button"
@@ -1488,7 +1492,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
                   : 'text-[var(--ink-3)]'
               }`}
             />
-            <span>{isFavorite ? 'Starred' : 'Star'}</span>
+            <span>{isFavorite ? t('common.starred') : t('common.star')}</span>
           </button>
         </div>
       </div>
@@ -1521,9 +1525,11 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line-soft)] bg-[var(--surface-2)]/50 px-5 sm:px-7 py-2.5 text-[11.5px] text-[var(--ink-3)]">
           <span className="inline-flex items-center gap-1.5 font-medium">
             <span className="h-2 w-2 rounded-full bg-[var(--success)]" />
-            <span>{tool.name} · ready locally</span>
+            <span>
+              {tool.name} · {t('common.readyLocally')}
+            </span>
           </span>
-          <span>Runs in this browser · nothing uploaded</span>
+          <span>{t('common.runsInBrowser')}</span>
         </div>
       </div>
 
@@ -1536,7 +1542,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
         return (
           <section className="space-y-2.5 no-print">
             <h2 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-              More in {cat.name}
+              {t('common.moreIn', { name: tCat(cat.id, cat.shortName) })}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               {related.map((rel) => (

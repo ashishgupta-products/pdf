@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { CATEGORIES, LANGUAGES, getCategoryMeta, getToolById } from '../data/catalog';
 import { BUY_ME_A_COFFEE_URL } from '../config/support';
+import { useI18n } from '../i18n/I18nContext';
 import { getBlogPostBySlug } from '../data/blogPosts';
 import { CategoryIcon } from './GlassUI';
 import { ToolIcon } from './ToolIcons';
@@ -39,6 +40,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   onOpenMobileMenu,
   onNavigate,
 }) => {
+  const { t, tCat } = useI18n();
   const [localPopoverOpen, setLocalPopoverOpen] = useState(false);
   const [langPopoverOpen, setLangPopoverOpen] = useState(false);
   const localRef = useRef<HTMLDivElement>(null);
@@ -62,17 +64,17 @@ export const TopBar: React.FC<TopBarProps> = ({
   const staticPageTitle = (() => {
     switch (route.view) {
       case 'recent':
-        return 'Recent files';
+        return t('topbar.recentFiles');
       case 'favorites':
-        return 'Favorites';
+        return t('topbar.favorites');
       case 'privacy':
-        return 'Privacy';
+        return t('nav.privacy');
       case 'settings':
-        return 'Settings';
+        return t('nav.settings');
       case 'contact':
-        return 'Contact';
+        return t('nav.contact');
       case 'blog':
-        return route.slug ? (getBlogPostBySlug(route.slug)?.title ?? 'Blog') : 'Blog';
+        return route.slug ? (getBlogPostBySlug(route.slug)?.title ?? t('nav.blog')) : t('nav.blog');
       default:
         return '';
     }
@@ -92,7 +94,9 @@ export const TopBar: React.FC<TopBarProps> = ({
 
         {route.view === 'dashboard' && (
           <div className="flex items-center gap-3 min-w-0">
-            <span className="text-[13px] font-semibold text-[var(--ink-3)]">Dashboard</span>
+            <span className="text-[13px] font-semibold text-[var(--ink-3)]">
+              {t('topbar.dashboard')}
+            </span>
             <span className="hidden sm:inline-block h-4 w-px bg-[var(--edge)]" />
             <button
               type="button"
@@ -101,7 +105,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             >
               <kbd className="kbd-chip">Ctrl</kbd>
               <kbd className="kbd-chip">K</kbd>
-              <span className="ml-0.5">search</span>
+              <span className="ml-0.5">{t('nav.searchShort')}</span>
             </button>
           </div>
         )}
@@ -117,7 +121,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--ink-2)] hover:text-[var(--ink)] transition"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                <span>Home</span>
+                <span>{t('nav.home')}</span>
               </button>
               <span className="h-4 w-px bg-[var(--edge)]" />
               <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-[var(--ink-3)] truncate">
@@ -125,7 +129,8 @@ export const TopBar: React.FC<TopBarProps> = ({
                   <CategoryIcon categoryId={cat.id} className="h-3 w-3" />
                 </span>
                 <span>
-                  {String(idx).padStart(2, '0')} / {dirCategories.length} · {cat.shortName}
+                  {String(idx).padStart(2, '0')} / {dirCategories.length} ·{' '}
+                  {tCat(cat.id, cat.shortName)}
                 </span>
               </span>
             </div>
@@ -152,7 +157,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                   onClick={() => onNavigate({ view: 'category', categoryId: cat.id })}
                   className="block text-[10px] font-bold uppercase tracking-wider text-[var(--ink-3)] hover:text-[var(--ink)]"
                 >
-                  {cat.shortName}
+                  {tCat(cat.id, cat.shortName)}
                 </button>
                 <span className="block truncate text-[16px] font-bold tracking-[-0.02em] text-[var(--ink)]">
                   {t.name}
@@ -170,7 +175,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--ink-2)] hover:text-[var(--ink)] transition"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Home</span>
+              <span>{t('nav.home')}</span>
             </button>
             <span className="h-4 w-px bg-[var(--edge)]" />
             {route.view === 'blog' && route.slug && (
@@ -180,7 +185,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                   onClick={() => onNavigate({ view: 'blog' })}
                   className="text-[13px] font-semibold text-[var(--ink-3)] hover:text-[var(--ink)] transition hidden sm:inline"
                 >
-                  Blog
+                  {t('nav.blog')}
                 </button>
                 <span className="text-[var(--ink-4)] hidden sm:inline">/</span>
               </>
@@ -208,9 +213,9 @@ export const TopBar: React.FC<TopBarProps> = ({
           </button>
 
           {langPopoverOpen && (
-            <div className="glass-elevated absolute right-0 mt-2 w-60 p-2.5 z-40">
+            <div className="glass-elevated absolute end-0 mt-2 w-60 p-2.5 z-40">
               <div className="px-2 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--ink-3)]">
-                Locale
+                {t('settings.language')}
               </div>
               <div className="grid grid-cols-2 gap-1 max-h-60 overflow-y-auto">
                 {LANGUAGES.map((lang) => (
@@ -245,7 +250,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           className="flex h-8 items-center gap-1.5 rounded-[8px] bg-[var(--yellow)] border border-[var(--edge)] shadow-[var(--sh-sm)] px-2.5 text-[12px] font-bold text-[#111110] hover:brightness-95 transition"
         >
           <Coffee className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Support</span>
+          <span className="hidden sm:inline">{t('topbar.support')}</span>
         </a>
 
         {/* Mint Local Pill (matching jellykit.site) */}
@@ -259,18 +264,17 @@ export const TopBar: React.FC<TopBarProps> = ({
             className="flex h-8 items-center gap-1.5 rounded-[8px] bg-[var(--mint)] border border-[var(--edge)] shadow-[var(--sh-sm)] px-2.5 text-[12px] font-bold text-[#111110] hover:brightness-95 transition"
           >
             <span className="h-2 w-2 rounded-full border border-[#111110]/60 bg-[#38b86d]" />
-            <span>Local</span>
+            <span>{t('topbar.local')}</span>
           </button>
 
           {localPopoverOpen && (
-            <div className="glass-elevated absolute right-0 mt-2 w-72 p-4 z-40 space-y-2.5">
+            <div className="glass-elevated absolute end-0 mt-2 w-72 p-4 z-40 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-bold text-[var(--ink)]">
                 <ShieldCheck className="h-4 w-4 text-[var(--success)]" />
-                <span>Local execution active</span>
+                <span>{t('topbar.localTitle')}</span>
               </div>
               <p className="text-xs leading-relaxed text-[var(--ink-2)]">
-                All tools run directly in browser memory via Canvas, pdf-lib, JSZip, Web Audio,
-                and Web Crypto. Files never leave this device.
+                {t('topbar.localDesc')}
               </p>
               <button
                 type="button"
@@ -280,7 +284,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                 }}
                 className="inline-flex items-center gap-1 text-xs font-bold text-[var(--accent)] hover:underline"
               >
-                <span>Privacy Center</span>
+                <span>{t('topbar.privacyCenter')}</span>
                 <ArrowRight className="h-3 w-3" />
               </button>
             </div>

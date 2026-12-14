@@ -8,131 +8,301 @@ import {
   Code2,
   Archive,
   ClipboardPaste,
+  X,
 } from 'lucide-react';
 import type { DroppedPayload } from '../types/jellykit';
+import { useI18n } from '../i18n/I18nContext';
+import { DropActionModal, type StagedDropContext } from './DropActionModal';
 
 interface UniversalDropProps {
   onDetectAndLaunch: (toolId: string, payload: DroppedPayload) => void;
 }
 
-interface DetectedMatch {
-  toolId: string;
-  label: string;
-  note: string;
-  payload: DroppedPayload;
-}
+const TEXT_READABLE_EXTS = new Set([
+  'json',
+  'csv',
+  'tsv',
+  'txt',
+  'md',
+  'markdown',
+  'html',
+  'htm',
+  'xml',
+  'svg',
+  'yaml',
+  'yml',
+  'sql',
+  'log',
+  'js',
+  'jsx',
+  'ts',
+  'tsx',
+  'css',
+  'env',
+  'ini',
+  'toml',
+]);
 
-function detectFiles(files: File[]): DetectedMatch {
+async function buildFileContext(files: File[]): Promise<StagedDropContext> {
   const first = files[0];
   const ext = first.name.split('.').pop()?.toLowerCase() ?? '';
   const type = first.type.toLowerCase();
+  const isMulti = files.length > 1;
+  const title = isMulti ? `${files.length} files (${first.name}, ...)` : first.name;
 
+  let textContent: string | undefined;
   if (
-    files.length > 1 &&
-    files.every((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'))
+    !isMulti &&
+    first.size <= 5 * 1024 * 1024 &&
+    (TEXT_READABLE_EXTS.has(ext) || type.startsWith('text/'))
   ) {
+    try {
+      textContent = await first.text();
+    } catch {
+      // ignore read failure
+    }
+  }
+
+  const basePayload: DroppedPayload = {
+    files,
+    file: first,
+    ...(textContent !== undefined ? { text: textContent } : {}),
+    detectedNote: isMulti ? `${files.length} files loaded` : `Loaded ${first.name}`,
+  };
+
+  const allPdfs = files.every(
+    (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')
+  );
+  if (allPdfs) {
     return {
-      toolId: 'merge-pdf',
-      label: 'Merge PDF',
-      note: `${files.length} PDFs ready to merge`,
-      payload: { files, file: first, detectedNote: `${files.length} PDFs queued` },
+      title,
+      subtitle: isMulti ? 'Multiple PDF documents' : 'PDF document',
+      kindBadge: isMulti ? `${files.length} PDFs` : 'PDF',
+      payload: basePayload,
+      matchingTags: ['PDF'],
+      boostedIds: isMulti
+        ? ['merge-pdf', 'pdf-alternate-mix', 'pdf-compare', 'zip-creator']
+        : ['split-pdf', 'compress-pdf', 'pdf-to-images', 'merge-pdf'],
     };
   }
 
-  if (
-    files.length > 1 &&
-    files.every((f) => f.type.startsWith('audio/') || /\.(mp3|wav|flac|ogg|m4a|aac|opus)$/i.test(f.name))
-  ) {
+  const allSvgs = files.every(
+    (f) => f.type === 'image/svg+xml' || f.name.toLowerCase().endsWith('.svg')
+  );
+  if (allSvgs) {
     return {
-      toolId: 'audio-joiner',
-      label: 'Audio Joiner',
-      note: `${files.length} audio tracks ready to join`,
-      payload: { files, file: first, detectedNote: `${files.length} audio files queued` },
+      title,
+      subtitle: 'Scalable Vector Graphic',
+      kindBadge: isMulti ? `${files.length} SVGs` : 'SVG',
+      payload: basePayload,
+      matchingTags: ['SVG', 'Image'],
+      boostedIds: ['svg-to-png', 'photo-editor', 'image-converter', 'image-compressor'],
+      boostKeywords: ['svg'],
     };
   }
 
-  if (files.length > 1) {
+  const allImages = files.every(
+    (f) =>
+      f.type.startsWith('image/') ||
+      /\.(png|jpg|jpeg|webp|gif|bmp|avif|ico|tiff?)$/i.test(f.name)
+  );
+  if (allImages) {
     return {
-      toolId: 'zip-creator',
-      label: 'ZIP Creator',
-      note: `${files.length} files ready to archive`,
-      payload: { files, file: first, detectedNote: `${files.length} files queued` },
+      title,
+      subtitle: isMulti ? 'Multiple images' : 'Image file',
+      kindBadge: isMulti ? `${files.length} Images` : 'Image',
+      payload: basePayload,
+      matchingTags: ['Image'],
+      boostedIds: isMulti
+        ? ['images-to-pdf', 'batch-compress', 'batch-convert', 'batch-resize', 'image-combine', 'contact-sheet', 'zip-creator']
+        : ['photo-editor', 'image-compressor', 'image-resize', 'image-crop', 'image-converter', 'images-to-pdf', 'remove-metadata'],
     };
   }
 
-  if (type.startsWith('image/') || ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp'].includes(ext)) {
+  const allAudio = files.every(
+    (f) =>
+      f.type.startsWith('audio/') ||
+      /\.(mp3|wav|flac|ogg|m4a|aac|opus|wma)$/i.test(f.name)
+  );
+  if (allAudio) {
     return {
-      toolId: 'photo-editor',
-      label: 'Photo Editor',
-      note: `Image detected (${first.name})`,
-      payload: { file: first, files, detectedNote: `Loaded ${first.name}` },
+      title,
+      subtitle: isMulti ? 'Multiple audio tracks' : 'Audio file',
+      kindBadge: isMulti ? `${files.length} Audio` : 'Audio',
+      payload: basePayload,
+      matchingTags: ['Audio'],
+      boostedIds: isMulti
+        ? ['audio-joiner', 'audio-inspector', 'zip-creator']
+        : ['audio-inspector', 'audio-trimmer', 'audio-converter', 'audio-joiner'],
+      boostKeywords: ['audio'],
     };
   }
 
-  if (type === 'application/pdf' || ext === 'pdf') {
+  const allVideo = files.every(
+    (f) =>
+      f.type.startsWith('video/') ||
+      /\.(mp4|webm|mov|mkv|avi|m4v|ogv)$/i.test(f.name)
+  );
+  if (allVideo) {
     return {
-      toolId: 'split-pdf',
-      label: 'Split PDF',
-      note: `PDF detected (${first.name})`,
-      payload: { file: first, files, detectedNote: `Loaded ${first.name}` },
+      title,
+      subtitle: isMulti ? 'Multiple video files' : 'Video file',
+      kindBadge: isMulti ? `${files.length} Videos` : 'Video',
+      payload: basePayload,
+      matchingTags: ['Video'],
+      boostedIds: ['video-inspector', 'video-trimmer', 'video-to-gif', 'zip-creator'],
+      boostKeywords: ['video'],
     };
   }
 
-  if (type.startsWith('audio/') || ['mp3', 'wav', 'flac', 'ogg', 'm4a', 'aac', 'opus'].includes(ext)) {
+  if (!isMulti && (ext === 'zip' || type.includes('zip'))) {
     return {
-      toolId: 'audio-inspector',
-      label: 'Audio Inspector',
-      note: `Audio detected (${first.name})`,
-      payload: { file: first, files, detectedNote: `Loaded ${first.name}` },
+      title,
+      subtitle: 'Compressed archive',
+      kindBadge: 'ZIP',
+      payload: basePayload,
+      matchingTags: ['ZIP archive'],
+      boostedIds: ['zip-extractor', 'hash-generator'],
+      boostKeywords: ['zip', 'archive'],
     };
   }
 
-  if (type.startsWith('video/') || ['mp4', 'webm', 'mov', 'mkv', 'avi', 'm4v', 'ogv'].includes(ext)) {
+  if (!isMulti && (ext === 'json' || type === 'application/json')) {
     return {
-      toolId: 'video-inspector',
-      label: 'Video Metadata',
-      note: `Video detected (${first.name})`,
-      payload: { file: first, files, detectedNote: `Loaded ${first.name}` },
+      title,
+      subtitle: 'JSON data file',
+      kindBadge: 'JSON',
+      payload: basePayload,
+      matchingTags: ['JSON', 'Text'],
+      boostedIds: ['json-formatter', 'json-studio', 'json-validator', 'json-diff'],
+      boostKeywords: ['json'],
     };
   }
 
-  if (ext === 'zip' || type.includes('zip')) {
+  if (!isMulti && (ext === 'csv' || ext === 'tsv' || type === 'text/csv')) {
     return {
-      toolId: 'zip-extractor',
-      label: 'ZIP Extractor',
-      note: `ZIP archive detected (${first.name})`,
-      payload: { file: first, files, detectedNote: `Loaded ${first.name}` },
+      title,
+      subtitle: 'Tabular spreadsheet data',
+      kindBadge: ext.toUpperCase() || 'CSV',
+      payload: basePayload,
+      matchingTags: ['CSV', 'Text'],
+      boostedIds: ['csv-studio', 'csv-chart', 'json-formatter'],
+      boostKeywords: ['csv', 'tsv'],
     };
   }
 
-  if (ext === 'json' || type === 'application/json') {
+  if (!isMulti && (ext === 'md' || ext === 'markdown')) {
     return {
-      toolId: 'json-formatter',
-      label: 'JSON Formatter',
-      note: `JSON file detected (${first.name})`,
-      payload: { file: first, files, detectedNote: `Loaded ${first.name}` },
+      title,
+      subtitle: 'Markdown document',
+      kindBadge: 'Markdown',
+      payload: basePayload,
+      matchingTags: ['Markdown', 'Text'],
+      boostedIds: ['markdown-to-pdf', 'word-counter'],
+      boostKeywords: ['markdown'],
     };
   }
 
-  if (ext === 'csv' || ext === 'tsv' || type === 'text/csv') {
+  if (!isMulti && (ext === 'html' || ext === 'htm' || type === 'text/html')) {
     return {
-      toolId: 'csv-studio',
-      label: 'CSV Studio',
-      note: `Tabular data detected (${first.name})`,
-      payload: { file: first, files, detectedNote: `Loaded ${first.name}` },
+      title,
+      subtitle: 'HTML file',
+      kindBadge: 'HTML',
+      payload: basePayload,
+      matchingTags: ['HTML', 'Text'],
+      boostedIds: ['html-to-pdf', 'word-counter'],
+      boostKeywords: ['html'],
+    };
+  }
+
+  if (!isMulti && (ext === 'yaml' || ext === 'yml')) {
+    return {
+      title,
+      subtitle: 'YAML configuration',
+      kindBadge: 'YAML',
+      payload: basePayload,
+      matchingTags: ['YAML', 'JSON', 'Text'],
+      boostedIds: ['yaml-json'],
+      boostKeywords: ['yaml'],
+    };
+  }
+
+  if (!isMulti && ext === 'xml') {
+    return {
+      title,
+      subtitle: 'XML document',
+      kindBadge: 'XML',
+      payload: basePayload,
+      matchingTags: ['XML', 'Text'],
+      boostedIds: ['word-counter'],
+      boostKeywords: ['xml'],
+    };
+  }
+
+  if (!isMulti && ext === 'sql') {
+    return {
+      title,
+      subtitle: 'SQL query / dump',
+      kindBadge: 'SQL',
+      payload: basePayload,
+      matchingTags: ['SQL', 'Text'],
+      boostedIds: ['word-counter'],
+      boostKeywords: ['sql'],
+    };
+  }
+
+  if (!isMulti && ['ttf', 'otf', 'woff', 'woff2'].includes(ext)) {
+    return {
+      title,
+      subtitle: 'Font file',
+      kindBadge: ext.toUpperCase(),
+      payload: basePayload,
+      matchingTags: ['Font'],
+      boostedIds: ['zip-creator', 'hash-generator'],
+      boostKeywords: ['font'],
+    };
+  }
+
+  if (!isMulti && (textContent !== undefined || type.startsWith('text/'))) {
+    return {
+      title,
+      subtitle: 'Text / code file',
+      kindBadge: ext ? ext.toUpperCase() : 'Text',
+      payload: basePayload,
+      matchingTags: ['Text'],
+      boostedIds: ['word-counter', 'txt-to-pdf', 'diff-checker', 'base64', 'hash-generator', 'zip-creator'],
+    };
+  }
+
+  if (isMulti) {
+    const tags = new Set<string>(['ZIP archive']);
+    if (files.some((f) => f.type.startsWith('image/'))) tags.add('Image');
+    if (files.some((f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'))) tags.add('PDF');
+    if (files.some((f) => f.type.startsWith('audio/'))) tags.add('Audio');
+    return {
+      title,
+      subtitle: 'Mixed files',
+      kindBadge: `${files.length} files`,
+      payload: basePayload,
+      matchingTags: Array.from(tags),
+      boostedIds: ['zip-creator', 'merge-pdf', 'images-to-pdf', 'hash-generator'],
     };
   }
 
   return {
-    toolId: 'zip-creator',
-    label: 'ZIP Creator',
-    note: `Ready to archive ${first.name}`,
-    payload: { file: first, files, detectedNote: `Loaded ${first.name}` },
+    title,
+    subtitle: ext ? `.${ext} file` : 'Any file',
+    kindBadge: ext ? ext.toUpperCase() : 'File',
+    payload: basePayload,
+    matchingTags: ['ZIP archive'],
+    boostedIds: ['zip-creator', 'hash-generator', 'base64'],
+    boostKeywords: ['file', 'hash', 'hex', 'archive'],
   };
 }
 
-function detectText(text: string): DetectedMatch {
+function buildTextContext(text: string): StagedDropContext {
   const trimmed = text.trim();
+  const preview = trimmed.length > 64 ? `${trimmed.slice(0, 64)}…` : trimmed;
 
   if (
     (trimmed.startsWith('{') && trimmed.endsWith('}')) ||
@@ -141,10 +311,13 @@ function detectText(text: string): DetectedMatch {
     try {
       JSON.parse(trimmed);
       return {
-        toolId: 'json-formatter',
-        label: 'JSON Formatter',
-        note: 'Valid JSON detected',
+        title: preview,
+        subtitle: `${trimmed.length} chars`,
+        kindBadge: 'JSON',
         payload: { text: trimmed, detectedNote: 'Pasted JSON' },
+        matchingTags: ['JSON', 'Text'],
+        boostedIds: ['json-formatter', 'json-studio', 'json-validator', 'json-to-typescript'],
+        boostKeywords: ['json'],
       };
     } catch {
       // fall through
@@ -153,70 +326,86 @@ function detectText(text: string): DetectedMatch {
 
   if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(trimmed)) {
     return {
-      toolId: 'color-picker',
-      label: 'Color & Gradient Studio',
-      note: `HEX color ${trimmed}`,
+      title: trimmed,
+      subtitle: 'HEX color code',
+      kindBadge: 'Color',
       payload: { text: trimmed, detectedNote: `Color ${trimmed}` },
+      matchingTags: ['Text'],
+      boostedIds: ['color-picker', 'contrast-checker'],
+      boostKeywords: ['color', 'hex'],
     };
   }
 
   if (/^\d{10,13}$/.test(trimmed)) {
     return {
-      toolId: 'timestamp-converter',
-      label: 'Timestamp Converter',
-      note: `Unix timestamp ${trimmed}`,
+      title: trimmed,
+      subtitle: 'Unix timestamp',
+      kindBadge: 'Timestamp',
       payload: { text: trimmed, detectedNote: `Timestamp ${trimmed}` },
+      matchingTags: ['Text'],
+      boostedIds: ['timestamp-converter', 'hash-generator'],
+      boostKeywords: ['timestamp', 'date'],
     };
   }
 
   if (/^https?:\/\/\S+$/i.test(trimmed)) {
     return {
-      toolId: 'qr-generator',
-      label: 'QR Code Generator',
-      note: 'URL detected',
+      title: preview,
+      subtitle: 'Web link / URL',
+      kindBadge: 'URL',
       payload: { text: trimmed, detectedNote: 'URL detected' },
+      matchingTags: ['Text'],
+      boostedIds: ['qr-generator', 'base64', 'hash-generator'],
+      boostKeywords: ['url', 'qr', 'link'],
     };
   }
 
   const lines = trimmed.split(/\r?\n/);
   if (lines.length >= 2 && lines[0].includes(',') && lines[1].includes(',')) {
     return {
-      toolId: 'csv-studio',
-      label: 'CSV Studio',
-      note: 'CSV rows detected',
+      title: `${lines.length} rows pasted`,
+      subtitle: preview,
+      kindBadge: 'CSV',
       payload: { text: trimmed, detectedNote: 'CSV pasted' },
+      matchingTags: ['CSV', 'Text'],
+      boostedIds: ['csv-studio', 'csv-chart', 'csv-to-sql'],
+      boostKeywords: ['csv'],
     };
   }
 
   return {
-    toolId: 'word-counter',
-    label: 'Word Counter',
-    note: `Text (${trimmed.length} chars)`,
+    title: preview,
+    subtitle: `${trimmed.length} chars`,
+    kindBadge: 'Text',
     payload: { text, detectedNote: 'Pasted text' },
+    matchingTags: ['Text', 'Markdown', 'JSON', 'HTML'],
+    boostedIds: ['word-counter', 'base64', 'hash-generator', 'regex-tester', 'qr-generator', 'txt-to-pdf'],
   };
 }
 
 const SUPPORTED_HINTS = [
-  { icon: ImageIcon, label: 'Images', hint: 'Photo Editor' },
-  { icon: FileText, label: 'PDFs', hint: 'Split / Merge' },
-  { icon: Music, label: 'Audio & Video', hint: 'Inspect / Join' },
-  { icon: Code2, label: 'JSON / CSV / URL', hint: 'Format / Studio' },
-  { icon: Archive, label: 'ZIP', hint: 'Extract / Archive' },
+  { icon: ImageIcon, key: 'drop.chip.images' as const },
+  { icon: FileText, key: 'drop.chip.pdfs' as const },
+  { icon: Music, key: 'drop.chip.media' as const },
+  { icon: Code2, key: 'drop.chip.data' as const },
+  { icon: Archive, key: 'drop.chip.zip' as const },
 ];
 
 export const UniversalDrop: React.FC<UniversalDropProps> = ({ onDetectAndLaunch }) => {
+  const { t } = useI18n();
   const [dragging, setDragging] = useState(false);
-  const [lastMatch, setLastMatch] = useState<DetectedMatch | null>(null);
+  const [staged, setStaged] = useState<StagedDropContext | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const [pasteError, setPasteError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFiles = (fileList: FileList | null) => {
+  const handleFiles = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
     const files = Array.from(fileList);
-    const match = detectFiles(files);
-    setLastMatch(match);
+    const context = await buildFileContext(files);
+    setStaged(context);
     setPasteError(null);
-    onDetectAndLaunch(match.toolId, match.payload);
+    setPickerOpen(true);
   };
 
   const handlePasteAction = async () => {
@@ -225,31 +414,31 @@ export const UniversalDrop: React.FC<UniversalDropProps> = ({ onDetectAndLaunch 
       if (navigator.clipboard?.readText) {
         const text = await navigator.clipboard.readText();
         if (text.trim()) {
-          const match = detectText(text);
-          setLastMatch(match);
-          onDetectAndLaunch(match.toolId, match.payload);
+          const context = buildTextContext(text);
+          setStaged(context);
+          setPickerOpen(true);
           return;
         }
       }
-      setPasteError('Clipboard is empty — drop a file or press Ctrl+V here.');
+      setPasteError(t('drop.pasteEmpty'));
     } catch {
-      setPasteError('Click anywhere in this box and press Ctrl+V to paste.');
+      setPasteError(t('drop.pasteHint'));
     }
   };
 
   const handlePasteEvent = (e: React.ClipboardEvent) => {
     if (e.clipboardData.files.length > 0) {
       e.preventDefault();
-      handleFiles(e.clipboardData.files);
+      void handleFiles(e.clipboardData.files);
       return;
     }
     const text = e.clipboardData.getData('text');
     if (text.trim()) {
       e.preventDefault();
-      const match = detectText(text);
-      setLastMatch(match);
+      const context = buildTextContext(text);
+      setStaged(context);
       setPasteError(null);
-      onDetectAndLaunch(match.toolId, match.payload);
+      setPickerOpen(true);
     }
   };
 
@@ -309,28 +498,27 @@ export const UniversalDrop: React.FC<UniversalDropProps> = ({ onDetectAndLaunch 
             </div>
             <div>
               <div className="text-[22px] sm:text-[26px] font-extrabold leading-tight tracking-[-0.03em] text-[var(--ink)]">
-                {dragging ? 'Drop to open tool' : 'Drop anything here'}
+                {dragging ? t('drop.titleDragging') : t('drop.title')}
               </div>
               <p className="text-[13px] text-[var(--ink-2)] mt-0.5">
-                Drag files, click to browse, or paste text, links &amp; screenshots — we&rsquo;ll
-                auto-pick the right tool.
+                {t('drop.subtitle')}
               </p>
             </div>
           </div>
           <span className="hidden sm:inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--surface-2)] border border-[var(--edge)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink-2)]">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
-            <span>Auto-detect</span>
+            <span>{t('drop.autoDetect')}</span>
           </span>
         </div>
 
         <div className="flex flex-wrap gap-1.5">
           {SUPPORTED_HINTS.map((item) => (
             <span
-              key={item.label}
+              key={item.key}
               className="inline-flex items-center gap-1.5 rounded-[7px] border border-[var(--edge)] bg-[var(--paper)] px-2.5 py-1 text-[11.5px] font-semibold text-[var(--ink-2)]"
             >
               <item.icon className="h-3.5 w-3.5 text-[var(--ink-3)]" />
-              <span>{item.label}</span>
+              <span>{t(item.key)}</span>
             </span>
           ))}
         </div>
@@ -346,7 +534,7 @@ export const UniversalDrop: React.FC<UniversalDropProps> = ({ onDetectAndLaunch 
               className="hw-primary inline-flex items-center gap-2 rounded-[10px] px-4 py-2 text-[13.5px] font-extrabold"
             >
               <UploadCloud className="h-4 w-4" />
-              <span>Choose files</span>
+              <span>{t('drop.chooseFiles')}</span>
             </button>
             <button
               type="button"
@@ -354,7 +542,7 @@ export const UniversalDrop: React.FC<UniversalDropProps> = ({ onDetectAndLaunch 
               className="glass-pill inline-flex items-center gap-2 rounded-[10px] px-3.5 py-2 text-[13px] font-bold text-[var(--ink)]"
             >
               <ClipboardPaste className="h-3.5 w-3.5 text-[var(--ink-2)]" />
-              <span>Paste</span>
+              <span>{t('drop.paste')}</span>
               <span className="inline-flex items-center gap-0.5">
                 <kbd className="kbd-chip">Ctrl</kbd>
                 <kbd className="kbd-chip">V</kbd>
@@ -364,7 +552,7 @@ export const UniversalDrop: React.FC<UniversalDropProps> = ({ onDetectAndLaunch 
 
           <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink-2)]">
             <span className="h-2 w-2 rounded-full bg-[var(--success)]" />
-            <span>Processed locally on this device</span>
+            <span>{t('drop.localNote')}</span>
           </span>
         </div>
 
@@ -372,20 +560,46 @@ export const UniversalDrop: React.FC<UniversalDropProps> = ({ onDetectAndLaunch 
           <p className="text-xs font-semibold text-[var(--accent)]">{pasteError}</p>
         )}
 
-        {lastMatch && (
-          <div className="flex items-center justify-between rounded-[10px] border border-[var(--edge)] bg-[var(--surface)] px-3 py-2 text-xs shadow-[var(--sh-sm)]">
-            <span className="font-medium text-[var(--ink-2)]">{lastMatch.note}</span>
-            <button
-              type="button"
-              onClick={() => onDetectAndLaunch(lastMatch.toolId, lastMatch.payload)}
-              className="inline-flex items-center gap-1 font-bold text-[var(--accent)] hover:underline"
-            >
-              <span>Open {lastMatch.label}</span>
-              <ArrowRight className="h-3 w-3" />
-            </button>
+        {staged && (
+          <div className="flex items-center justify-between gap-2 rounded-[10px] border border-[var(--edge)] bg-[var(--surface)] px-3 py-2 text-xs shadow-[var(--sh-sm)]">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="rounded bg-[var(--yellow)] border border-[var(--edge)] px-1.5 py-0.5 text-[10px] font-bold text-[#111110] shrink-0">
+                {staged.kindBadge}
+              </span>
+              <span className="truncate font-semibold text-[var(--ink)]">{staged.title}</span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setPickerOpen(true)}
+                className="inline-flex items-center gap-1 font-bold text-[var(--accent)] hover:underline"
+              >
+                <span>{t('drop.chooseAction')}</span>
+                <ArrowRight className="h-3 w-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setStaged(null);
+                  setPickerOpen(false);
+                }}
+                aria-label="Clear staged file"
+                className="text-[var(--ink-3)] hover:text-[var(--ink)]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
         )}
       </div>
+
+      <DropActionModal
+        open={pickerOpen}
+        staged={staged}
+        onClose={() => setPickerOpen(false)}
+        onChangeFile={() => fileInputRef.current?.click()}
+        onSelectTool={(toolId, payload) => onDetectAndLaunch(toolId, payload)}
+      />
     </div>
   );
 };

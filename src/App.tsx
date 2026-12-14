@@ -17,6 +17,7 @@ import {
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { getToolById } from './data/catalog';
 import { getRouteTitle, pathToRoute, routeToPath } from './utils/router';
+import { I18nProvider } from './i18n/I18nContext';
 import type {
   ActiveRoute,
   DroppedPayload,
@@ -211,6 +212,7 @@ export function App() {
         : undefined;
 
   return (
+    <I18nProvider language={language} setLanguage={setLanguage}>
     <div className="min-h-screen flex text-[var(--text-primary)]">
       <AmbientBackdrop />
 
@@ -359,6 +361,7 @@ export function App() {
         onNavigate={navigate}
       />
     </div>
+    </I18nProvider>
   );
 }
 
