@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRight,
   Coffee,
@@ -11,9 +11,21 @@ import {
   Trash2,
   Sparkles,
   Mail,
+  ExternalLink,
 } from 'lucide-react';
 import { CATEGORIES, TOOLS, formatBytes, getCategoryMeta } from '../data/catalog';
 import { BUY_ME_A_COFFEE_URL } from '../config/support';
+import {
+  buildSponsorHref,
+  getActiveSponsorForSlot,
+  getActiveSponsors,
+  getSponsorAccentClass,
+  getSponsorHostname,
+  type SponsorAccent,
+  type SponsorEntry,
+} from '../config/sponsors';
+import { useSponsors } from '../hooks/useSponsors';
+import { trackSponsorClick } from '../utils/analytics';
 import { useI18n } from '../i18n/I18nContext';
 import { CategoryIcon } from './GlassUI';
 import { ToolIcon } from './ToolIcons';
@@ -64,6 +76,37 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const directoryCategories = CATEGORIES.filter((c) => c.showInDirectory);
   const favoriteTools = TOOLS.filter((t) => favorites.includes(t.id));
   const securityTools = TOOLS.filter((t) => t.category === 'security');
+  const sponsors = useSponsors();
+  const poweredByPartner = getActiveSponsorForSlot('powered-by', sponsors);
+  const activeSponsors = getActiveSponsors(sponsors);
+  const DEFAULT_ACCENTS: SponsorAccent[] = ['yellow', 'blue', 'coral', 'mint', 'lavender'];
+  const sponsorCards: {
+    key: string;
+    placeholderSubtitle: string;
+    defaultAccent: SponsorAccent;
+    entry: SponsorEntry | null;
+  }[] =
+    activeSponsors.length >= 2
+      ? activeSponsors.map((entry, idx) => ({
+          key: entry.id,
+          placeholderSubtitle: t('partner.sponsoredBy'),
+          defaultAccent: DEFAULT_ACCENTS[idx % DEFAULT_ACCENTS.length],
+          entry,
+        }))
+      : [
+          {
+            key: activeSponsors[0]?.id ?? 'slot-1',
+            placeholderSubtitle: t('partner.sponsoredBy'),
+            defaultAccent: 'yellow',
+            entry: activeSponsors[0] ?? null,
+          },
+          {
+            key: 'slot-2',
+            placeholderSubtitle: t('partner.sponsoredBy'),
+            defaultAccent: 'blue',
+            entry: null,
+          },
+        ];
 
   return (
     <div className="mx-auto max-w-[1240px] px-4 sm:px-6 lg:px-8 py-6 space-y-10">
@@ -107,32 +150,63 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <span>{t('partner.poweredBy')}</span>
                 </span>
                 <span className="text-[11px] font-semibold text-[var(--ink-3)]">
-                  {t('partner.partnerBadge')}
+                  {poweredByPartner?.badge ?? t('partner.partnerBadge')}
                 </span>
               </div>
 
-              <div className="rounded-[10px] border border-dashed border-[var(--edge-strong)] bg-[var(--paper)] px-3.5 py-2.5 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[var(--surface)] border border-[var(--edge)] text-[var(--ink)] shadow-[var(--sh-sm)]">
-                    <Cpu className="h-4 w-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="truncate text-[13px] font-extrabold text-[var(--ink)] leading-tight">
-                      {t('partner.yourBrand')}
-                    </div>
-                    <div className="truncate text-[11px] text-[var(--ink-3)]">
-                      {t('partner.featuredPartner')}
-                    </div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ view: 'contact' })}
-                  className="glass-pill shrink-0 rounded-[8px] px-2.5 py-1.5 text-[11.5px] font-bold text-[var(--ink)]"
+              {poweredByPartner ? (
+                <a
+                  href={buildSponsorHref(poweredByPartner)}
+                  target="_blank"
+                  rel="noopener noreferrer sponsored"
+                  onClick={() => trackSponsorClick(poweredByPartner)}
+                  className="rounded-[10px] border border-[var(--edge-strong)] bg-[var(--paper)] hover:bg-[var(--surface-2)] px-3.5 py-2.5 flex items-center justify-between gap-3 transition group"
                 >
-                  {t('partner.partnerBtn')}
-                </button>
-              </div>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <SponsorBadge
+                      name={poweredByPartner.name}
+                      logoUrl={poweredByPartner.logoUrl}
+                      accent={poweredByPartner.accent ?? 'surface'}
+                      sizeClass="h-8 w-8 rounded-[8px]"
+                    />
+                    <div className="min-w-0">
+                      <div className="truncate text-[13px] font-extrabold text-[var(--ink)] leading-tight group-hover:underline">
+                        {poweredByPartner.name}
+                      </div>
+                      <div className="truncate text-[11px] text-[var(--ink-3)]">
+                        {poweredByPartner.tagline}
+                      </div>
+                    </div>
+                  </div>
+                  <span className="glass-pill shrink-0 inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1.5 text-[11.5px] font-bold text-[var(--ink)]">
+                    <span>{poweredByPartner.ctaLabel ?? 'Visit'}</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </span>
+                </a>
+              ) : (
+                <div className="rounded-[10px] border border-dashed border-[var(--edge-strong)] bg-[var(--paper)] px-3.5 py-2.5 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[var(--surface)] border border-[var(--edge)] text-[var(--ink)] shadow-[var(--sh-sm)]">
+                      <Cpu className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="truncate text-[13px] font-extrabold text-[var(--ink)] leading-tight">
+                        {t('partner.yourBrand')}
+                      </div>
+                      <div className="truncate text-[11px] text-[var(--ink-3)]">
+                        {t('partner.featuredPartner')}
+                      </div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate({ view: 'contact' })}
+                    className="glass-pill shrink-0 rounded-[8px] px-2.5 py-1.5 text-[11.5px] font-bold text-[var(--ink)]"
+                  >
+                    {t('partner.partnerBtn')}
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="border-t border-[var(--line-soft)]" />
@@ -151,44 +225,73 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {[
-                    {
-                      title: t('partner.yourBrand'),
-                      subtitle: t('partner.slot1'),
-                      accentBg: 'bg-[var(--yellow)] text-[#111110]',
-                    },
-                    {
-                      title: t('partner.yourBrand'),
-                      subtitle: t('partner.slot2'),
-                      accentBg: 'bg-[var(--blue)] text-[#111110]',
-                    },
-                  ].map((slot) => (
-                    <button
-                      key={slot.subtitle}
-                      type="button"
-                      onClick={() => onNavigate({ view: 'contact' })}
-                      className="rounded-[10px] border border-dashed border-[var(--edge-strong)] bg-[var(--paper)] hover:bg-[var(--surface-2)] p-3 text-left transition space-y-2 group"
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <div
-                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] border border-[var(--edge)] shadow-[var(--sh-sm)] ${slot.accentBg}`}
-                        >
-                          <Sparkles className="h-3.5 w-3.5" />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="truncate text-[12.5px] font-extrabold text-[var(--ink)] leading-tight group-hover:underline">
-                            {slot.title}
+                  {sponsorCards.map((slot, idx) => {
+                    const spanFull =
+                      sponsorCards.length >= 3 &&
+                      sponsorCards.length % 2 === 1 &&
+                      idx === sponsorCards.length - 1;
+                    const spanClass = spanFull ? 'sm:col-span-2' : '';
+
+                    return slot.entry ? (
+                      <a
+                        key={slot.key}
+                        href={buildSponsorHref(slot.entry)}
+                        target="_blank"
+                        rel="noopener noreferrer sponsored"
+                        onClick={() => trackSponsorClick(slot.entry!)}
+                        className={`rounded-[10px] border border-[var(--edge-strong)] bg-[var(--paper)] hover:bg-[var(--surface-2)] p-3 text-left transition space-y-2 group ${spanClass}`}
+                      >
+                        <div className="flex items-center justify-between gap-2 min-w-0">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <SponsorBadge
+                              name={slot.entry.name}
+                              logoUrl={slot.entry.logoUrl}
+                              accent={slot.entry.accent ?? slot.defaultAccent}
+                              sizeClass="h-7 w-7 rounded-[7px]"
+                            />
+                            <div className="min-w-0">
+                              <div className="truncate text-[12.5px] font-extrabold text-[var(--ink)] leading-tight group-hover:underline">
+                                {slot.entry.name}
+                              </div>
+                              <div className="truncate text-[11px] font-medium text-[var(--ink-3)]">
+                                {slot.entry.badge || getSponsorHostname(slot.entry.url)}
+                              </div>
+                            </div>
                           </div>
-                          <div className="truncate text-[11px] font-medium text-[var(--ink-3)]">
-                            {slot.subtitle}
+                          <ExternalLink className="h-3 w-3 shrink-0 text-[var(--ink-3)] opacity-0 group-hover:opacity-100 transition-opacity" />
+                        </div>
+                        <div className="line-clamp-2 text-[11px] leading-snug text-[var(--ink-2)]">
+                          {slot.entry.tagline}
+                        </div>
+                      </a>
+                    ) : (
+                      <button
+                        key={slot.key}
+                        type="button"
+                        onClick={() => onNavigate({ view: 'contact' })}
+                        className={`rounded-[10px] border border-dashed border-[var(--edge-strong)] bg-[var(--paper)] hover:bg-[var(--surface-2)] p-3 text-left transition space-y-2 group ${spanClass}`}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div
+                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] border border-[var(--edge)] shadow-[var(--sh-sm)] ${getSponsorAccentClass(slot.defaultAccent)}`}
+                          >
+                            <Sparkles className="h-3.5 w-3.5" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="truncate text-[12.5px] font-extrabold text-[var(--ink)] leading-tight group-hover:underline">
+                              {t('partner.yourBrand')}
+                            </div>
+                            <div className="truncate text-[11px] font-medium text-[var(--ink-3)]">
+                              {slot.placeholderSubtitle}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      <div className="text-[11px] leading-snug text-[var(--ink-2)]">
-                        {t('partner.reachUsers')}
-                      </div>
-                    </button>
-                  ))}
+                        <div className="text-[11px] leading-snug text-[var(--ink-2)]">
+                          {t('partner.reachUsers')}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -764,6 +867,46 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           ))}
         </div>
       </footer>
+    </div>
+  );
+};
+
+function getBrandInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+}
+
+const SponsorBadge: React.FC<{
+  name: string;
+  logoUrl?: string;
+  accent: SponsorAccent;
+  sizeClass: string;
+}> = ({ name, logoUrl, accent, sizeClass }) => {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const showImage = Boolean(logoUrl) && failedUrl !== logoUrl;
+
+  return (
+    <div
+      className={`flex shrink-0 items-center justify-center overflow-hidden border border-[var(--edge)] shadow-[var(--sh-sm)] ${sizeClass} ${
+        showImage ? 'bg-[var(--surface)]' : getSponsorAccentClass(accent)
+      }`}
+    >
+      {showImage ? (
+        <img
+          src={logoUrl}
+          alt={`${name} logo`}
+          className="h-full w-full object-contain p-0.5"
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setFailedUrl(logoUrl ?? null)}
+        />
+      ) : (
+        <span className="text-[11px] font-black tracking-tight select-none">
+          {getBrandInitials(name)}
+        </span>
+      )}
     </div>
   );
 };

@@ -17,6 +17,7 @@ import {
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { getToolById } from './data/catalog';
 import { getRouteTitle, pathToRoute, routeToPath } from './utils/router';
+import { trackPageView } from './utils/analytics';
 import { I18nProvider } from './i18n/I18nContext';
 import type {
   ActiveRoute,
@@ -77,9 +78,10 @@ export function App() {
     }
   }, [resolvedTheme]);
 
-  // Sync document title & browser Back/Forward history
+  // Sync document title & record lightweight session-deduped page views
   useEffect(() => {
     document.title = getRouteTitle(route);
+    trackPageView(routeToPath(route));
   }, [route]);
 
   useEffect(() => {
