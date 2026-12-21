@@ -392,7 +392,7 @@ export async function fetchSponsorsFromUrl(
     method: 'GET',
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
-    cache: 'no-cache',
+    cache: 'no-store',
     signal,
   });
 

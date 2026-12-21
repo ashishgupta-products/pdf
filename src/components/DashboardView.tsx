@@ -88,7 +88,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   }[] =
     activeSponsors.length >= 2
       ? activeSponsors.map((entry, idx) => ({
-          key: entry.id,
+          key: `${entry.id}-${idx}`,
           placeholderSubtitle: t('partner.sponsoredBy'),
           defaultAccent: DEFAULT_ACCENTS[idx % DEFAULT_ACCENTS.length],
           entry,

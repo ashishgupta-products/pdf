@@ -47,8 +47,9 @@ function writeCachedSponsors(feedUrl: string, entries: SponsorEntry[]): void {
 }
 
 /**
- * Loads sponsors from the configured Google Sheet CSV (or JSON) feed,
- * falling back to the static SPONSORS array when unconfigured or offline.
+ * Loads sponsors from the configured Google Sheet CSV (or JSON) feed using
+ * stale-while-revalidate: renders cached entries immediately if available,
+ * while always fetching fresh sheet data on mount.
  */
 export function useSponsors(): SponsorEntry[] {
   const feedUrl = getSponsorsFeedUrl();
@@ -60,12 +61,6 @@ export function useSponsors(): SponsorEntry[] {
   useEffect(() => {
     if (!feedUrl) return;
 
-    const cached = readCachedSponsors(feedUrl);
-    if (cached) {
-      setSponsors(cached);
-      return;
-    }
-
     const controller = new AbortController();
     fetchSponsorsFromUrl(feedUrl, controller.signal)
       .then((entries) => {
@@ -73,7 +68,7 @@ export function useSponsors(): SponsorEntry[] {
         setSponsors(entries);
       })
       .catch(() => {
-        // Keep static fallback silently if offline, blocked, or sheet unavailable
+        // Keep cached/static fallback silently if offline, blocked, or sheet unavailable
       });
 
     return () => controller.abort();

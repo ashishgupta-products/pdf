@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { AmbientBackdrop } from './components/GlassUI';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
+import { MobileBottomNav } from './components/MobileBottomNav';
+import { MobileToolsSheet } from './components/MobileToolsSheet';
 import { SpotlightModal } from './components/SpotlightModal';
 import { DashboardView } from './components/DashboardView';
 import { CategoryView } from './components/CategoryView';
@@ -55,6 +57,7 @@ export function App() {
   const [returnRoute, setReturnRoute] = useState<ActiveRoute>({ view: 'dashboard' });
   const [toolPayload, setToolPayload] = useState<DroppedPayload | undefined>(undefined);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [toolsSheetOpen, setToolsSheetOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
   // Listen to OS color-scheme changes for 'system' theme preference
@@ -157,6 +160,7 @@ export function App() {
 
   const openTool = useCallback(
     (toolId: string, payload?: DroppedPayload) => {
+      setToolsSheetOpen(false);
       setRecentToolIds((prev) => [toolId, ...prev.filter((id) => id !== toolId)].slice(0, 30));
       setToolPayload(payload);
       if (route.view !== 'tool') {
@@ -194,6 +198,7 @@ export function App() {
   ]);
 
   const navigate = useCallback((next: ActiveRoute) => {
+    setToolsSheetOpen(false);
     setToolPayload(undefined);
     setRoute(next);
     if (next.view !== 'tool') {
@@ -245,7 +250,7 @@ export function App() {
           onNavigate={navigate}
         />
 
-        <main className="flex-1">
+        <main className="flex-1 pb-20 lg:pb-0">
           {route.view === 'dashboard' && (
             <DashboardView
               favorites={favorites}
@@ -353,6 +358,31 @@ export function App() {
           )}
         </main>
       </div>
+
+      <MobileBottomNav
+        route={route}
+        searchOpen={searchOpen}
+        toolsSheetOpen={toolsSheetOpen}
+        favoritesCount={favorites.length}
+        recentCount={recentFiles.length}
+        onNavigate={navigate}
+        onOpenSearch={() => {
+          setToolsSheetOpen(false);
+          setSearchOpen(true);
+        }}
+        onToggleToolsSheet={() => {
+          setMobileMenuOpen(false);
+          setToolsSheetOpen((v) => !v);
+        }}
+      />
+
+      <MobileToolsSheet
+        open={toolsSheetOpen}
+        route={route}
+        onClose={() => setToolsSheetOpen(false)}
+        onNavigate={navigate}
+        onOpenSearch={() => setSearchOpen(true)}
+      />
 
       <SpotlightModal
         open={searchOpen}
