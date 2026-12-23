@@ -30,6 +30,7 @@ import { useI18n } from '../i18n/I18nContext';
 import { CategoryIcon } from './GlassUI';
 import { ToolIcon } from './ToolIcons';
 import { UniversalDrop } from './UniversalDrop';
+import { RouteLink } from './RouteLink';
 import type {
   ActiveRoute,
   CategoryId,
@@ -76,6 +77,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const directoryCategories = CATEGORIES.filter((c) => c.showInDirectory);
   const favoriteTools = TOOLS.filter((t) => favorites.includes(t.id));
   const securityTools = TOOLS.filter((t) => t.category === 'security');
+  const [showAllShowcases, setShowAllShowcases] = useState(false);
   const sponsors = useSponsors();
   const poweredByPartner = getActiveSponsorForSlot('powered-by', sponsors);
   const activeSponsors = getActiveSponsors(sponsors);
@@ -198,13 +200,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       </div>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate({ view: 'contact' })}
+                  <RouteLink
+                    to={{ view: 'contact', subject: 'sponsorship' }}
+                    onNavigate={() => onNavigate({ view: 'contact', subject: 'sponsorship' })}
                     className="glass-pill shrink-0 rounded-[8px] px-2.5 py-1.5 text-[11.5px] font-bold text-[var(--ink)]"
                   >
                     {t('partner.partnerBtn')}
-                  </button>
+                  </RouteLink>
                 </div>
               )}
             </div>
@@ -265,10 +267,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         </div>
                       </a>
                     ) : (
-                      <button
+                      <RouteLink
                         key={slot.key}
-                        type="button"
-                        onClick={() => onNavigate({ view: 'contact' })}
+                        to={{ view: 'contact', subject: 'sponsorship' }}
+                        onNavigate={() => onNavigate({ view: 'contact', subject: 'sponsorship' })}
                         className={`rounded-[10px] border border-dashed border-[var(--edge-strong)] bg-[var(--paper)] hover:bg-[var(--surface-2)] p-3 text-left transition space-y-2 group ${spanClass}`}
                       >
                         <div className="flex items-center gap-2 min-w-0">
@@ -289,21 +291,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         <div className="text-[11px] leading-snug text-[var(--ink-2)]">
                           {t('partner.reachUsers')}
                         </div>
-                      </button>
+                      </RouteLink>
                     );
                   })}
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ view: 'contact' })}
+                <RouteLink
+                  to={{ view: 'contact', subject: 'sponsorship' }}
+                  onNavigate={() => onNavigate({ view: 'contact', subject: 'sponsorship' })}
                   className="hw-primary flex-1 inline-flex h-9 items-center justify-center gap-1.5 rounded-[9px] px-3 text-[12.5px] font-extrabold"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   <span>{t('partner.sponsorCta')}</span>
-                </button>
+                </RouteLink>
                 <a
                   href={BUY_ME_A_COFFEE_URL}
                   target="_blank"
@@ -330,11 +332,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           {quickActions.map((tool) => (
-            <button
+            <RouteLink
               key={tool.id}
               data-cat={tool.category}
-              type="button"
-              onClick={() => onOpenTool(tool.id)}
+              to={{ view: 'tool', toolId: tool.id }}
+              onNavigate={() => onOpenTool(tool.id)}
               className="glass-pill glass-interactive min-h-[60px] rounded-[10px] p-2.5 pr-3 text-left flex items-center gap-2.5 min-w-0 group"
             >
               <span className="cat-badge flex h-9 w-9 shrink-0 items-center justify-center rounded-[8px]">
@@ -343,7 +345,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <span className="text-[13px] font-bold text-[var(--ink)] leading-tight group-hover:underline">
                 {tool.name}
               </span>
-            </button>
+            </RouteLink>
           ))}
         </div>
       </section>
@@ -369,13 +371,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <span>{t('dash.clear')}</span>
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'recent' })}
+              <RouteLink
+                to={{ view: 'recent' }}
+                onNavigate={() => onNavigate({ view: 'recent' })}
                 className="text-xs font-bold text-[var(--accent)] hover:underline"
               >
                 {t('dash.all')} →
-              </button>
+              </RouteLink>
             </div>
           </div>
 
@@ -389,10 +391,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           ) : (
             <div className="glass-panel overflow-hidden hairline-divide">
               {recentFiles.slice(0, 4).map((entry) => (
-                <button
+                <RouteLink
                   key={entry.id}
-                  type="button"
-                  onClick={() => onOpenTool(entry.toolId)}
+                  to={{ view: 'tool', toolId: entry.toolId }}
+                  onNavigate={() => onOpenTool(entry.toolId)}
                   className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-[var(--hover)] transition"
                 >
                   <div className="min-w-0">
@@ -404,7 +406,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     </div>
                   </div>
                   <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--ink-3)]" />
-                </button>
+                </RouteLink>
               ))}
             </div>
           )}
@@ -418,13 +420,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                 {t('dash.yourTools')}
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate({ view: 'favorites' })}
+            <RouteLink
+              to={{ view: 'favorites' }}
+              onNavigate={() => onNavigate({ view: 'favorites' })}
               className="text-xs font-bold text-[var(--accent)] hover:underline"
             >
               {t('dash.manage')} →
-            </button>
+            </RouteLink>
           </div>
 
           {favoriteTools.length === 0 ? (
@@ -444,9 +446,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     data-cat={tool.category}
                     className="flex items-center justify-between gap-2 px-4 py-3"
                   >
-                    <button
-                      type="button"
-                      onClick={() => onOpenTool(tool.id)}
+                    <RouteLink
+                      to={{ view: 'tool', toolId: tool.id }}
+                      onNavigate={() => onOpenTool(tool.id)}
                       className="flex items-center gap-3 min-w-0 flex-1 text-left group"
                     >
                       <span className="cat-badge flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px]">
@@ -458,7 +460,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       <span className="text-[11px] font-medium text-[var(--ink-3)]">
                         · {cat.shortName}
                       </span>
-                    </button>
+                    </RouteLink>
                     <button
                       type="button"
                       onClick={() => onToggleFavorite(tool.id)}
@@ -494,9 +496,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             const cat = getCategoryMeta(tool.category);
             return (
               <li key={tool.id} data-cat={tool.category}>
-                <button
-                  type="button"
-                  onClick={() => onOpenTool(tool.id)}
+                <RouteLink
+                  to={{ view: 'tool', toolId: tool.id }}
+                  onNavigate={() => onOpenTool(tool.id)}
                   className="flex w-full items-center justify-between gap-2 border-b border-[var(--line-soft)] px-2.5 py-2.5 text-left hover:bg-[var(--hover)] rounded-[8px] transition group min-w-0"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -513,7 +515,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   <span className="shrink-0 text-[11px] font-medium text-[var(--ink-3)]">
                     {cat.shortName}
                   </span>
-                </button>
+                </RouteLink>
               </li>
             );
           })}
@@ -534,12 +536,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5">
           {directoryCategories.map((cat) => (
-            <button
+            <RouteLink
               key={cat.id}
               data-cat={cat.id}
-              type="button"
-              onClick={() => onNavigate({ view: 'category', categoryId: cat.id })}
-              className="glass-panel glass-interactive rounded-[14px] p-3.5 text-left space-y-3 group"
+              to={{ view: 'category', categoryId: cat.id }}
+              onNavigate={() => onNavigate({ view: 'category', categoryId: cat.id })}
+              className="glass-panel glass-interactive rounded-[14px] p-3.5 text-left space-y-3 group block"
             >
               <div className="flex items-center justify-between">
                 <span className="cat-badge flex h-9 w-9 items-center justify-center rounded-[8px]">
@@ -557,14 +559,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   {cat.description}
                 </p>
               </div>
-            </button>
+            </RouteLink>
           ))}
         </div>
       </section>
 
       {/* NUMBERED CATEGORY SHOWCASES 01-11 */}
       <section className="space-y-12">
-        {SHOWCASE_ORDER.map(({ num, id }) => {
+        {(showAllShowcases ? SHOWCASE_ORDER : SHOWCASE_ORDER.slice(0, 2)).map(({ num, id }) => {
           const cat = getCategoryMeta(id);
           const catTools = TOOLS.filter((t) => t.category === id);
           if (catTools.length === 0) return null;
@@ -588,21 +590,21 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </h2>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ view: 'category', categoryId: id })}
+                <RouteLink
+                  to={{ view: 'category', categoryId: id }}
+                  onNavigate={() => onNavigate({ view: 'category', categoryId: id })}
                   className="glass-pill inline-flex items-center gap-1.5 rounded-[10px] px-3.5 py-2 text-[13px] font-bold text-[var(--ink)] shrink-0 self-start sm:self-auto"
                 >
                   <span>{t('dash.toolsCountLabel', { count: cat.count })}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
-                </button>
+                </RouteLink>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
                 {/* Featured Lead Bento Card */}
-                <button
-                  type="button"
-                  onClick={() => onOpenTool(leadTool.id)}
+                <RouteLink
+                  to={{ view: 'tool', toolId: leadTool.id }}
+                  onNavigate={() => onOpenTool(leadTool.id)}
                   className="lg:col-span-5 glass-panel glass-interactive overflow-hidden text-left flex flex-col justify-between group"
                 >
                   <div className="cat-featured-strip px-4 pt-3 pb-4 border-b border-[var(--edge)] flex items-center justify-between">
@@ -632,7 +634,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       </span>
                     </div>
                   </div>
-                </button>
+                </RouteLink>
 
                 {/* 4 Companion Tool Cards */}
                 <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -641,43 +643,42 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     return (
                       <div
                         key={tool.id}
-                        onClick={() => onOpenTool(tool.id)}
-                        className="glass-panel glass-interactive p-4 cursor-pointer flex flex-col justify-between gap-3 group min-h-[126px]"
+                        className="relative glass-panel glass-interactive min-h-[126px]"
                       >
-                        <div className="flex items-start justify-between gap-2">
-                          <span className="cat-badge flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]">
-                            <ToolIcon toolId={tool.id} category={tool.category} className="h-4 w-4" />
-                          </span>
-                          <div className="flex items-center gap-1.5">
+                        <RouteLink
+                          to={{ view: 'tool', toolId: tool.id }}
+                          onNavigate={() => onOpenTool(tool.id)}
+                          className="p-4 flex flex-col justify-between gap-3 group h-full"
+                        >
+                          <div className="flex items-start justify-between gap-2 pr-6">
+                            <span className="cat-badge flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]">
+                              <ToolIcon toolId={tool.id} category={tool.category} className="h-4 w-4" />
+                            </span>
                             {tool.inputTag && (
                               <span className="rounded-full bg-[var(--surface-2)] border border-[var(--edge)] px-2 py-0.5 text-[10.5px] font-semibold text-[var(--ink-3)]">
                                 {tool.inputTag}
                               </span>
                             )}
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onToggleFavorite(tool.id);
-                              }}
-                              aria-label={`Favorite ${tool.name}`}
-                              className="p-0.5 text-[var(--ink-3)] hover:text-[var(--ink)] transition"
-                            >
-                              <Star
-                                className={`h-3.5 w-3.5 ${isFav ? 'fill-[var(--yellow)] text-[var(--ink)]' : ''
-                                  }`}
-                              />
-                            </button>
                           </div>
-                        </div>
-                        <div>
-                          <h3 className="text-[15px] font-extrabold text-[var(--ink)] group-hover:underline">
-                            {tool.name}
-                          </h3>
-                          <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-[var(--ink-3)]">
-                            {tool.description}
-                          </p>
-                        </div>
+                          <div>
+                            <h3 className="text-[15px] font-extrabold text-[var(--ink)] group-hover:underline">
+                              {tool.name}
+                            </h3>
+                            <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-[var(--ink-3)]">
+                              {tool.description}
+                            </p>
+                          </div>
+                        </RouteLink>
+                        <button
+                          type="button"
+                          onClick={() => onToggleFavorite(tool.id)}
+                          aria-label={`Favorite ${tool.name}`}
+                          className="absolute top-3.5 right-3.5 z-10 p-1 text-[var(--ink-3)] hover:text-[var(--ink)] transition"
+                        >
+                          <Star
+                            className={`h-3.5 w-3.5 ${isFav ? 'fill-[var(--yellow)] text-[var(--ink)]' : ''}`}
+                          />
+                        </button>
                       </div>
                     );
                   })}
@@ -686,6 +687,22 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </div>
           );
         })}
+        {SHOWCASE_ORDER.length > 2 && (
+          <div className="flex justify-center pt-1">
+            <button
+              type="button"
+              onClick={() => setShowAllShowcases((v) => !v)}
+              className="glass-pill inline-flex items-center gap-2 rounded-[10px] px-4 py-2.5 text-[13px] font-bold text-[var(--ink)] hover:border-[var(--ink-2)]"
+            >
+              <span>
+                {showAllShowcases
+                  ? 'Show fewer category showcases'
+                  : `Explore ${SHOWCASE_ORDER.length - 2} more category showcases`}
+              </span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
       </section>
 
       {/* SECTION 12: PRIVACY SPLIT CARD */}
@@ -749,37 +766,37 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
 
           <div>
-            <button
-              type="button"
-              onClick={() => onNavigate({ view: 'privacy' })}
+            <RouteLink
+              to={{ view: 'privacy' }}
+              onNavigate={() => onNavigate({ view: 'privacy' })}
               className="inline-flex items-center gap-1.5 rounded-[10px] bg-[var(--cyan)] px-4 py-2.5 text-[13px] font-extrabold text-[#111110] hover:brightness-95 transition"
             >
               <span>{t('dash.howItWorks')}</span>
               <ArrowRight className="h-3.5 w-3.5" />
-            </button>
+            </RouteLink>
           </div>
         </div>
 
         <div className="lg:col-span-5 bg-[var(--surface)] p-5 sm:p-6 flex flex-col justify-between gap-4 border-t lg:border-t-0 lg:border-l border-[var(--edge)]">
           <div className="flex items-center justify-between">
             <span className="text-[13px] font-extrabold text-[var(--ink)]">
-              {t('dash.privacyTools')} · 36
+              {t('dash.privacyTools')} · {getCategoryMeta('security').count}
             </span>
-            <button
-              type="button"
-              onClick={() => onNavigate({ view: 'category', categoryId: 'security' })}
+            <RouteLink
+              to={{ view: 'category', categoryId: 'security' }}
+              onNavigate={() => onNavigate({ view: 'category', categoryId: 'security' })}
               className="text-xs font-bold text-[var(--accent)] hover:underline"
             >
               {t('dash.all')} →
-            </button>
+            </RouteLink>
           </div>
           <div className="divide-y divide-[var(--line-soft)]">
             {securityTools.slice(0, 7).map((tool) => (
-              <button
+              <RouteLink
                 key={tool.id}
-                type="button"
                 data-cat="security"
-                onClick={() => onOpenTool(tool.id)}
+                to={{ view: 'tool', toolId: tool.id }}
+                onNavigate={() => onOpenTool(tool.id)}
                 className="flex w-full items-center justify-between gap-3 py-2.5 text-left hover:bg-[var(--hover)] px-2 -mx-2 rounded-[8px] transition group"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
@@ -796,7 +813,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                   </div>
                 </div>
                 <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--ink-3)]" />
-              </button>
+              </RouteLink>
             ))}
           </div>
         </div>
@@ -823,47 +840,47 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <Coffee className="h-3.5 w-3.5" />
               <span>{t('dash.buyCoffee')}</span>
             </a>
-            <button
-              type="button"
-              onClick={() => onNavigate({ view: 'blog' })}
+            <RouteLink
+              to={{ view: 'blog' }}
+              onNavigate={() => onNavigate({ view: 'blog' })}
               className="glass-pill rounded-[8px] px-3 py-2 text-xs font-semibold text-[var(--ink-2)] hover:text-[var(--ink)]"
             >
               {t('nav.blog')}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate({ view: 'privacy' })}
+            </RouteLink>
+            <RouteLink
+              to={{ view: 'privacy' }}
+              onNavigate={() => onNavigate({ view: 'privacy' })}
               className="glass-pill rounded-[8px] px-3 py-2 text-xs font-semibold text-[var(--ink-2)] hover:text-[var(--ink)]"
             >
               {t('nav.privacy')}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate({ view: 'contact' })}
+            </RouteLink>
+            <RouteLink
+              to={{ view: 'contact' }}
+              onNavigate={() => onNavigate({ view: 'contact' })}
               className="glass-pill rounded-[8px] px-3 py-2 text-xs font-semibold text-[var(--ink-2)] hover:text-[var(--ink)]"
             >
               {t('nav.contact')}
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate({ view: 'settings' })}
+            </RouteLink>
+            <RouteLink
+              to={{ view: 'settings' }}
+              onNavigate={() => onNavigate({ view: 'settings' })}
               className="glass-pill rounded-[8px] px-3 py-2 text-xs font-semibold text-[var(--ink-2)] hover:text-[var(--ink)]"
             >
               {t('nav.settings')}
-            </button>
+            </RouteLink>
           </div>
         </div>
 
         <div className="flex flex-wrap gap-1.5 pt-3 border-t border-[var(--line-soft)]">
           {CATEGORIES.map((cat) => (
-            <button
+            <RouteLink
               key={cat.id}
-              type="button"
-              onClick={() => onNavigate({ view: 'category', categoryId: cat.id })}
+              to={{ view: 'category', categoryId: cat.id }}
+              onNavigate={() => onNavigate({ view: 'category', categoryId: cat.id })}
               className="rounded-[6px] px-2.5 py-1 text-[12px] font-semibold text-[var(--ink-3)] hover:bg-[var(--surface-2)] hover:text-[var(--ink)] transition"
             >
               {tCat(cat.id, cat.shortName)}
-            </button>
+            </RouteLink>
           ))}
         </div>
       </footer>

@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Copy, Check, Trash2 } from 'lucide-react';
+import { Copy, Check, Trash2, Delete } from 'lucide-react';
 
 function useCopyFlag() {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -209,8 +209,8 @@ function evalMathExpr(expr: string, angle: AngleMode, ans: number): number {
   return out;
 }
 
-export const ScientificCalculatorTool: React.FC<{ pro?: boolean }> = ({ pro = true }) => {
-  const [expr, setExpr] = useState('2 * sin(30) + sqrt(16) * 3!');
+export const ScientificCalculatorTool: React.FC<{ pro?: boolean }> = ({ pro = false }) => {
+  const [expr, setExpr] = useState(pro ? '2 * sin(30) + sqrt(16) * 3!' : '125 * 8 + 64 / 4');
   const [angle, setAngle] = useState<AngleMode>('DEG');
   const [second, setSecond] = useState(false);
   const [ans, setAns] = useState(0);
@@ -326,7 +326,7 @@ export const ScientificCalculatorTool: React.FC<{ pro?: boolean }> = ({ pro = tr
               </button>
             );
           })}
-          <button type="button" onClick={() => setExpr((e) => e.slice(0, -1))} className="glass-pill rounded-md py-2.5 font-mono text-xs font-semibold">⌫</button>
+          <button type="button" onClick={() => setExpr((e) => e.slice(0, -1))} aria-label="Backspace" title="Backspace" className="glass-pill rounded-md py-2.5 font-mono text-xs font-semibold flex items-center justify-center"><Delete className="h-4 w-4" /></button>
           <button type="button" onClick={() => setExpr('')} className="glass-pill rounded-md py-2.5 font-mono text-xs font-semibold text-rose-500">AC</button>
           <button type="button" onClick={commitEval} className="hw-primary col-span-3 rounded-md py-2.5 font-mono text-xs font-bold">= Evaluate</button>
         </div>

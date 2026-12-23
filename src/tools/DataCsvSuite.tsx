@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Download, Copy, Check } from 'lucide-react';
 import { canvasToBlob, downloadBlob } from './toolUtils';
+import { pluralize } from '../utils/format';
 import type { DroppedPayload } from '../types/jellykit';
 
 export type CsvTab = 'explore' | 'analyze' | 'clean' | 'columns' | 'validate' | 'convert';
@@ -316,7 +317,7 @@ export const CsvWorkbenchTool: React.FC<{
               className="glass-pill rounded px-3 py-1.5 text-xs bg-transparent"
             />
             <span className="font-mono text-[11px] text-[var(--text-muted)]">
-              {filteredSorted.length} ROWS · {headers.length} COLS (Click headers to sort)
+              {pluralize(filteredSorted.length, 'ROW', 'ROWS')} · {pluralize(headers.length, 'COL', 'COLS')} (Click headers to sort)
             </span>
           </div>
 

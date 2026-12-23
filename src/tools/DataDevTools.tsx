@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Copy, Check, Download, Clock } from 'lucide-react';
 import { downloadBlob } from './toolUtils';
+import { pluralize } from '../utils/format';
 import type { DroppedPayload } from '../types/jellykit';
 
 /* ---------------- JSON FORMATTER ---------------- */
@@ -9,7 +10,7 @@ export const JsonFormatterTool: React.FC<{
   onRecordFile: (file: File) => void;
 }> = ({ initialPayload, onRecordFile }) => {
   const [input, setInput] = useState(
-    '{\n  "app": "Jellykit Glass",\n  "privacy": "100% local",\n  "uploads": 0,\n  "categories": ["Images", "PDF", "Data", "Developer"]\n}'
+    '{\n  "app": "Jellykit",\n  "privacy": "100% local",\n  "uploads": 0,\n  "categories": ["Images", "PDF", "Data", "Developer"]\n}'
   );
   const [indent, setIndent] = useState(2);
   const [copied, setCopied] = useState(false);
@@ -282,7 +283,7 @@ export const RegexTesterTool: React.FC = () => {
   const [pattern, setPattern] = useState('([A-Za-z0-9._%+-]+)@([A-Za-z0-9.-]+\\.[A-Za-z]{2,})');
   const [flags, setFlags] = useState('g');
   const [sample, setSample] = useState(
-    'Contact support@jellykit.site or abhinav@example.com for details.'
+    'Contact support@simpletoolss.vercel.app or ashish@example.com for details.'
   );
   const [replaceWith, setReplaceWith] = useState('$1 [at] $2');
   const [showReplace, setShowReplace] = useState(true);
@@ -355,7 +356,7 @@ export const RegexTesterTool: React.FC = () => {
           Replace
         </button>
         <span className="rounded-full bg-blue-500/15 px-3 py-1.5 text-xs font-semibold text-blue-600 dark:text-blue-300">
-          {result.ok ? `${result.matches.length} matches` : 'Invalid RegExp'}
+          {result.ok ? pluralize(result.matches.length, 'match', 'matches') : 'Invalid RegExp'}
         </span>
       </div>
 
@@ -420,6 +421,46 @@ export const RegexTesterTool: React.FC = () => {
 };
 
 /* ---------------- TIMESTAMP CONVERTER ---------------- */
+function wallClockInTzToUnix(localStr: string, tz: string): number | null {
+  const m = localStr.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/);
+  if (!m) return null;
+  const [, ys, ms, ds, hs, mins, ss] = m;
+  const y = Number(ys);
+  const mo = Number(ms);
+  const d = Number(ds);
+  const h = Number(hs);
+  const mi = Number(mins);
+  const s = Number(ss ?? 0);
+  if (tz === 'UTC') return Math.floor(Date.UTC(y, mo - 1, d, h, mi, s) / 1000);
+  try {
+    const targetUtc = Date.UTC(y, mo - 1, d, h, mi, s);
+    const fmt = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
+    const toZonedUtc = (utcMs: number) => {
+      const parts = fmt.formatToParts(new Date(utcMs));
+      const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+      const hr = get('hour') % 24;
+      return Date.UTC(get('year'), get('month') - 1, get('day'), hr, get('minute'), get('second'));
+    };
+    let guess = targetUtc;
+    for (let i = 0; i < 2; i++) {
+      const diff = toZonedUtc(guess) - targetUtc;
+      guess -= diff;
+    }
+    return Math.floor(guess / 1000);
+  } catch {
+    return Math.floor(new Date(localStr).getTime() / 1000);
+  }
+}
+
 export const TimestampConverterTool: React.FC<{ initialPayload?: DroppedPayload }> = ({
   initialPayload,
 }) => {
@@ -502,13 +543,14 @@ export const TimestampConverterTool: React.FC<{ initialPayload?: DroppedPayload 
         </label>
         <label className="block space-y-1.5">
           <span className="text-xs font-semibold text-[var(--text-secondary)]">
-            Pick Date / Time → Epoch
+            Pick Date / Time ({tz}) → Epoch
           </span>
           <input
             type="datetime-local"
             onChange={(e) => {
               if (e.target.value) {
-                setEpochInput(String(Math.floor(new Date(e.target.value).getTime() / 1000)));
+                const sec = wallClockInTzToUnix(e.target.value, tz);
+                if (sec !== null) setEpochInput(String(sec));
               }
             }}
             className="glass-recessed w-full rounded-lg px-4 py-3 font-mono text-sm text-[var(--text-primary)] focus:outline-none"

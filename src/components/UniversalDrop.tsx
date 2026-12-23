@@ -468,6 +468,7 @@ export const UniversalDrop: React.FC<UniversalDropProps> = ({ onDetectAndLaunch 
         ref={fileInputRef}
         id="universal-drop-input"
         name="universal-drop-input"
+        aria-label="Drop or select any file for local processing"
         type="file"
         multiple
         className="hidden"

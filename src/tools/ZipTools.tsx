@@ -1,9 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import JSZip from 'jszip';
-import { Download, FolderArchive, Trash2, File as FileIcon } from 'lucide-react';
+import { Download, FolderArchive, FolderPlus, Trash2, File as FileIcon } from 'lucide-react';
 import { ToolFileDrop, downloadBlob } from './toolUtils';
 import { formatBytes } from '../data/catalog';
+import { pluralize } from '../utils/format';
 import type { DroppedPayload } from '../types/jellykit';
+
+function getArchivePath(file: File): string {
+  const rel = (file as File & { webkitRelativePath?: string }).webkitRelativePath;
+  return rel && rel.trim().length > 0 ? rel : file.name;
+}
 
 export const ZipCreatorTool: React.FC<{
   initialPayload?: DroppedPayload;
@@ -12,6 +18,7 @@ export const ZipCreatorTool: React.FC<{
   const [files, setFiles] = useState<File[]>([]);
   const [archiveName, setArchiveName] = useState('jellykit-archive.zip');
   const [busy, setBusy] = useState(false);
+  const folderInputRef = useRef<HTMLInputElement>(null);
 
   const addFiles = (incoming: File[]) => {
     incoming.forEach(onRecordFile);
@@ -33,7 +40,7 @@ export const ZipCreatorTool: React.FC<{
     try {
       const zip = new JSZip();
       for (const f of files) {
-        zip.file(f.name, await f.arrayBuffer());
+        zip.file(getArchivePath(f), await f.arrayBuffer());
       }
       const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
       const cleanName = archiveName.trim().endsWith('.zip')
@@ -49,40 +56,71 @@ export const ZipCreatorTool: React.FC<{
     <div className="space-y-5">
       <ToolFileDrop
         multiple
-        label="Drop files to bundle into a .zip archive"
-        hint="Any file type · Compressed in browser memory via JSZip"
+        label="Drop files or folders to bundle into a .zip archive"
+        hint="Any file type or nested folder · Compressed in browser memory via JSZip"
         onFiles={addFiles}
       />
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <input
+          ref={folderInputRef}
+          type="file"
+          multiple
+          className="hidden"
+          {...({ webkitdirectory: '', directory: '' } as React.InputHTMLAttributes<HTMLInputElement>)}
+          onChange={(e) => {
+            const incoming = Array.from(e.target.files ?? []);
+            if (incoming.length > 0) addFiles(incoming);
+            e.target.value = '';
+          }}
+        />
+        <button
+          type="button"
+          onClick={() => folderInputRef.current?.click()}
+          className="glass-pill inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent)]"
+        >
+          <FolderPlus className="h-3.5 w-3.5 text-[var(--accent)]" />
+          <span>Add Folder (Preserve Subfolders)</span>
+        </button>
+        {files.length > 0 && (
+          <span className="font-mono text-[11px] text-[var(--text-muted)]">
+            {pluralize(files.length, 'file')} queued
+          </span>
+        )}
+      </div>
 
       {files.length > 0 && (
         <div className="glass-recessed rounded-lg p-5 space-y-4">
           <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
-            {files.map((f, idx) => (
-              <div
-                key={`${f.name}-${idx}`}
-                className="flex items-center justify-between gap-3 rounded-2xl bg-white/55 dark:bg-white/6 px-3.5 py-2"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <FileIcon className="h-4 w-4 text-amber-500 shrink-0" />
-                  <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
-                    {f.name}
-                  </span>
+            {files.map((f, idx) => {
+              const displayPath = getArchivePath(f);
+              return (
+                <div
+                  key={`${displayPath}-${idx}`}
+                  className="flex items-center justify-between gap-3 rounded-2xl bg-white/55 dark:bg-white/6 px-3.5 py-2"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <FileIcon className="h-4 w-4 text-amber-500 shrink-0" />
+                    <span className="truncate text-xs font-semibold text-[var(--text-primary)]" title={displayPath}>
+                      {displayPath}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
+                      {formatBytes(f.size)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setFiles((prev) => prev.filter((_, i) => i !== idx))}
+                      className="text-rose-500 hover:opacity-80"
+                      aria-label="Remove file"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  <span className="text-[11px] tabular-nums text-[var(--text-muted)]">
-                    {formatBytes(f.size)}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setFiles((prev) => prev.filter((_, i) => i !== idx))}
-                    className="text-rose-500 hover:opacity-80"
-                    aria-label="Remove file"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <div className="flex flex-wrap items-center gap-3">

@@ -4,6 +4,7 @@ import { CATEGORIES, TOOLS, getCategoryMeta } from '../data/catalog';
 import { matchesToolTokens, scoreToolMatch } from '../utils/toolSearch';
 import { CategoryIcon } from './GlassUI';
 import { ToolIcon } from './ToolIcons';
+import { RouteLink } from './RouteLink';
 import { useI18n } from '../i18n/I18nContext';
 import type { CategoryId } from '../types/jellykit';
 
@@ -33,7 +34,8 @@ type FormatFilter =
   | 'Font'
   | 'ZIP archive'
   | 'Audio'
-  | 'Video';
+  | 'Video'
+  | '__other__';
 
 export const CategoryView: React.FC<CategoryViewProps> = ({
   categoryId,
@@ -292,9 +294,9 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
           : categoryId === 'utilities'
             ? categoryTools.filter((t) => ['timestamp-converter'].includes(t.id))
             : categoryId === 'business'
-              ? categoryTools.filter((t) => ['qr-generator'].includes(t.id))
+              ? categoryTools.filter((t) => ['profit-margin', 'roi-calculator', 'utm-builder', 'vat-calculator'].includes(t.id))
               : categoryId === 'social'
-                ? categoryTools.filter((t) => ['qr-generator', 'url-cleaner'].includes(t.id))
+                ? categoryTools.filter((t) => ['url-cleaner', 'caption-formatter', 'hashtag-formatter', 'og-image-maker'].includes(t.id))
                 : categoryId === 'security'
                   ? categoryTools.filter((t) =>
                       ['pdf-unlock', 'file-inspector', 'jwt-decoder', 'uuid-generator', 'remove-metadata', 'url-cleaner', 'base64', 'hash-generator'].includes(t.id)
@@ -305,13 +307,18 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
   const availableFormats = (
     ['Audio', 'Video', 'Text', 'JSON', 'HTML', 'Image', 'SQL', 'CSV', 'YAML', 'XML', 'SVG', 'PDF', 'Markdown', 'Font', 'ZIP archive'] as const
   ).filter((fmt) => categoryTools.some((t) => t.inputTag === fmt));
+  const otherCount = useMemo(() => categoryTools.filter((t) => !t.inputTag).length, [categoryTools]);
 
   const tools = useMemo(() => {
     const q = filter.trim().toLowerCase();
     const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
     const list = categoryTools.filter((t) => {
       if (onlyInteractive && !t.implemented) return false;
-      if (formatFilter !== 'all' && t.inputTag !== formatFilter) return false;
+      if (formatFilter === '__other__') {
+        if (t.inputTag) return false;
+      } else if (formatFilter !== 'all' && t.inputTag !== formatFilter) {
+        return false;
+      }
       return matchesToolTokens(t, tokens);
     });
 
@@ -337,8 +344,7 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
     return list;
   }, [categoryTools, onlyInteractive, formatFilter, filter, sortMode, favorites]);
 
-  const dirCategories = CATEGORIES.filter((c) => c.showInDirectory);
-  const catNumber = Math.max(1, dirCategories.findIndex((c) => c.id === categoryId) + 1);
+  const catNumber = Math.max(1, CATEGORIES.findIndex((c) => c.id === categoryId) + 1);
 
   return (
     <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 py-8 space-y-8">
@@ -378,7 +384,7 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
         <div className="relative flex flex-wrap items-center justify-between gap-4 pt-1">
           <div className="flex flex-wrap items-center gap-3">
             <span className="rounded-[8px] bg-[var(--ink)] px-3 py-1.5 text-[12.5px] font-extrabold text-[var(--paper)] shadow-[var(--sh-sm)]">
-              {t('dash.toolsCountLabel', { count: meta.count })}
+              {t('dash.toolsCountLabel', { count: categoryTools.length })}
             </span>
             <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--ink-2)]">
               <span className="h-2 w-2 rounded-full bg-[var(--success)]" />
@@ -431,11 +437,11 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
             }`}
           >
             {featuredTools.map((tool) => (
-              <button
+              <RouteLink
                 key={tool.id}
                 data-cat={tool.category}
-                type="button"
-                onClick={() => onOpenTool(tool.id)}
+                to={{ view: 'tool', toolId: tool.id }}
+                onNavigate={() => onOpenTool(tool.id)}
                 className="glass-panel glass-interactive overflow-hidden text-left flex flex-col justify-between group"
               >
                 <div className="cat-featured-strip px-4 pt-3 pb-4 border-b border-[var(--edge)] flex items-center justify-between">
@@ -458,7 +464,7 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
                     {tool.description}
                   </p>
                 </div>
-              </button>
+              </RouteLink>
             ))}
           </div>
         </section>
@@ -483,11 +489,11 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
             }`}
           >
             {popularTools.map((tool) => (
-              <button
+              <RouteLink
                 key={tool.id}
                 data-cat={tool.category}
-                type="button"
-                onClick={() => onOpenTool(tool.id)}
+                to={{ view: 'tool', toolId: tool.id }}
+                onNavigate={() => onOpenTool(tool.id)}
                 className="glass-pill rounded-md p-3.5 text-left flex items-start gap-2.5 group"
               >
                 <span className="cat-badge flex h-7 w-7 shrink-0 items-center justify-center rounded">
@@ -501,7 +507,7 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
                     {tool.description}
                   </p>
                 </div>
-              </button>
+              </RouteLink>
             ))}
           </div>
         </section>
@@ -543,6 +549,19 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
                   </button>
                 );
               })}
+              {otherCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setFormatFilter('__other__')}
+                  className={`rounded px-2.5 py-1 font-mono text-[10px] uppercase ${
+                    formatFilter === '__other__'
+                      ? 'hw-primary'
+                      : 'glass-pill text-[var(--text-secondary)]'
+                  }`}
+                >
+                  Other {otherCount}
+                </button>
+              )}
             </>
           )}
         </div>
@@ -584,12 +603,15 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
               <div
                 key={tool.id}
                 data-cat={tool.category}
-                onClick={() => onOpenTool(tool.id)}
-                className="glass-panel glass-interactive rounded-lg p-4 cursor-pointer flex flex-col justify-between gap-3 group hover:border-[var(--cat-border)]"
+                className="relative glass-panel glass-interactive rounded-lg hover:border-[var(--cat-border)]"
               >
-                <div className="space-y-2">
-                  <div className="flex items-start justify-between gap-2.5">
-                    <div className="flex items-center gap-2.5 min-w-0">
+                <RouteLink
+                  to={{ view: 'tool', toolId: tool.id }}
+                  onNavigate={() => onOpenTool(tool.id)}
+                  className="p-4 flex flex-col justify-between gap-3 group h-full"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-start gap-2.5 pr-7 min-w-0">
                       <span className="cat-badge flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px]">
                         <ToolIcon toolId={tool.id} category={tool.category} className="h-4 w-4" />
                       </span>
@@ -597,40 +619,48 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
                         {tool.name}
                       </h3>
                     </div>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onToggleFavorite(tool.id);
-                      }}
-                      aria-label={`Favorite ${tool.name}`}
-                      className="shrink-0 rounded p-1 text-[var(--ink-3)] hover:text-[var(--ink)] transition"
-                    >
-                      <Star
-                        className={`h-3.5 w-3.5 ${
-                          isFav ? 'fill-[var(--yellow)] text-[var(--ink)]' : ''
-                        }`}
-                      />
-                    </button>
+                    <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                      {tool.description}
+                    </p>
                   </div>
-                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {tool.description}
-                  </p>
-                </div>
 
-                <div className="flex items-center justify-between font-mono text-[10px] uppercase text-[var(--text-muted)]">
-                  <span>{tool.implemented ? '● READY LOCAL' : '○ CATALOG'}</span>
-                  {tool.inputTag && (
-                    <span className="rounded bg-[var(--surface-well)] border border-[var(--border-plate)] px-1.5 py-0.5">
-                      {tool.inputTag}
-                    </span>
-                  )}
-                </div>
+                  <div className="flex items-center justify-between font-mono text-[10px] uppercase text-[var(--text-muted)]">
+                    <span>{tool.implemented ? '● READY LOCAL' : '○ CATALOG'}</span>
+                    {tool.inputTag && (
+                      <span className="rounded bg-[var(--surface-well)] border border-[var(--border-plate)] px-1.5 py-0.5">
+                        {tool.inputTag}
+                      </span>
+                    )}
+                  </div>
+                </RouteLink>
+                <button
+                  type="button"
+                  onClick={() => onToggleFavorite(tool.id)}
+                  aria-label={`Favorite ${tool.name}`}
+                  className="absolute top-3.5 right-3.5 z-10 shrink-0 rounded p-1 text-[var(--ink-3)] hover:text-[var(--ink)] transition"
+                >
+                  <Star
+                    className={`h-3.5 w-3.5 ${
+                      isFav ? 'fill-[var(--yellow)] text-[var(--ink)]' : ''
+                    }`}
+                  />
+                </button>
               </div>
             );
           })}
         </div>
       )}
+
+      <section className="glass-panel p-5 sm:p-6 space-y-2">
+        <h2 className="text-[15px] font-extrabold text-[var(--ink)]">
+          About {meta.name} on Jellykit
+        </h2>
+        <p className="text-[12.5px] leading-relaxed text-[var(--ink-2)]">
+          All {meta.count} {meta.name.toLowerCase()} execute directly inside your browser using
+          local memory, Web Workers, Canvas, and standard Web APIs. Files never leave your device,
+          and every tool is free to use without accounts or daily caps.
+        </p>
+      </section>
 
       {onNavigateCategory && (
         <section className="pt-4 border-t border-[var(--border-plate)] space-y-3">
@@ -639,18 +669,18 @@ export const CategoryView: React.FC<CategoryViewProps> = ({
           </h2>
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.filter((c) => c.showInDirectory && c.id !== categoryId).map((cat) => (
-              <button
+              <RouteLink
                 key={cat.id}
                 data-cat={cat.id}
-                type="button"
-                onClick={() => onNavigateCategory(cat.id)}
+                to={{ view: 'category', categoryId: cat.id }}
+                onNavigate={() => onNavigateCategory(cat.id)}
                 className="glass-pill inline-flex items-center gap-2 rounded-md px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 <span className="cat-badge flex h-4 w-4 items-center justify-center rounded">
                   <CategoryIcon categoryId={cat.id} className="h-2.5 w-2.5" />
                 </span>
                 <span>{tCat(cat.id, cat.shortName)}</span>
-              </button>
+              </RouteLink>
             ))}
           </div>
         </section>

@@ -45,6 +45,53 @@ export function canvasToBlob(
   });
 }
 
+async function collectFilesFromDataTransfer(dt: DataTransfer): Promise<File[]> {
+  const items = Array.from(dt.items ?? []);
+  const entries = items
+    .map((item) => item.webkitGetAsEntry())
+    .filter((entry): entry is FileSystemEntry => entry !== null);
+
+  if (entries.length === 0 || !entries.some((e) => e.isDirectory)) {
+    return Array.from(dt.files);
+  }
+
+  const walk = async (entry: FileSystemEntry): Promise<File[]> => {
+    if (entry.isFile) {
+      return new Promise((resolve) => {
+        (entry as FileSystemFileEntry).file((file) => {
+          const cleanPath = entry.fullPath.replace(/^\/+/, '');
+          if (cleanPath && !file.webkitRelativePath) {
+            try {
+              Object.defineProperty(file, 'webkitRelativePath', {
+                value: cleanPath,
+                configurable: true,
+              });
+            } catch {
+              // ignore non-configurable environments
+            }
+          }
+          resolve([file]);
+        });
+      });
+    }
+    if (entry.isDirectory) {
+      const reader = (entry as FileSystemDirectoryEntry).createReader();
+      const allEntries: FileSystemEntry[] = [];
+      while (true) {
+        const batch = await new Promise<FileSystemEntry[]>((resolve) => reader.readEntries(resolve));
+        if (batch.length === 0) break;
+        allEntries.push(...batch);
+      }
+      const nested = await Promise.all(allEntries.map(walk));
+      return nested.flat();
+    }
+    return [];
+  };
+
+  const results = await Promise.all(entries.map(walk));
+  return results.flat();
+}
+
 export const ToolFileDrop: React.FC<{
   accept?: string;
   multiple?: boolean;
@@ -62,10 +109,12 @@ export const ToolFileDrop: React.FC<{
         setDragging(true);
       }}
       onDragLeave={() => setDragging(false)}
-      onDrop={(e) => {
+      onDrop={async (e) => {
         e.preventDefault();
         setDragging(false);
-        const files = Array.from(e.dataTransfer.files);
+        const files = multiple
+          ? await collectFilesFromDataTransfer(e.dataTransfer)
+          : Array.from(e.dataTransfer.files);
         if (files.length > 0) onFiles(files);
       }}
       onClick={() => inputRef.current?.click()}

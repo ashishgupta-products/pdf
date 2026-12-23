@@ -407,35 +407,107 @@ export const PdfToHtmlTool: React.FC<{
 };
 
 /* ---------------- 3. LATEX EDITOR TO PDF ---------------- */
-function compileSimpleLatexToHtml(tex: string): string {
+type KatexModule = typeof import('katex').default;
+
+function compileSimpleLatexToHtml(tex: string, katex?: KatexModule | null): string {
   const esc = (s: string) =>
     s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const unescMath = (s: string) =>
+    s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+  const placeholders: string[] = [];
+  const stash = (html: string) => {
+    const idx = placeholders.length;
+    placeholders.push(html);
+    return `@@LATEX_MATH_${idx}@@`;
+  };
+
+  let secCount = 0;
+  let subCount = 0;
   let body = esc(tex);
+
+  // Render $$...$$ display math first, then $...$ inline math
+  body = body.replace(/\$\$([\s\S]+?)\$\$/g, (_m, expr: string) => {
+    const raw = unescMath(expr.trim());
+    if (katex) {
+      return stash(
+        `<div class="latex-math-block" style="text-align:center;margin:14px 0;overflow-x:auto;">${katex.renderToString(raw, { displayMode: true, throwOnError: false, strict: false })}</div>`
+      );
+    }
+    return stash(
+      `<div style="font-family:serif;font-style:italic;text-align:center;margin:12px 0;padding:8px;background:#f7f7f5;border-radius:4px;">${esc(raw)}</div>`
+    );
+  });
+
+  body = body.replace(/\$([^$\n]+?)\$/g, (_m, expr: string) => {
+    const raw = unescMath(expr.trim());
+    if (katex) {
+      return stash(
+        katex.renderToString(raw, { displayMode: false, throwOnError: false, strict: false })
+      );
+    }
+    return stash(`<span style="font-family:serif;font-style:italic;">${esc(raw)}</span>`);
+  });
+
   body = body
-    .replace(/\\documentclass\{[^}]*\}/g, '')
+    .replace(/\\documentclass(\[[^\]]*\])?\{[^}]*\}/g, '')
     .replace(/\\usepackage(\[[^\]]*\])?\{[^}]*\}/g, '')
     .replace(/\\begin\{document\}/g, '')
     .replace(/\\end\{document\}/g, '')
     .replace(/\\maketitle/g, '')
-    .replace(/\\title\{([^}]*)\}/g, '<h1>$1</h1>')
-    .replace(/\\author\{([^}]*)\}/g, '<p style="color:#666;font-size:13px;">Author: $1</p>')
-    .replace(/\\section\*?\{([^}]*)\}/g, '<h2>$1</h2>')
-    .replace(/\\subsection\*?\{([^}]*)\}/g, '<h3>$1</h3>')
+    .replace(/\\title\{([^}]*)\}/g, '<h1 style="font-size:22px;font-weight:700;margin:0 0 4px;">$1</h1>')
+    .replace(/\\author\{([^}]*)\}/g, '<p style="color:#666;font-size:13px;margin:0 0 14px;">Author: $1</p>')
+    .replace(/\\section(\*?)\{([^}]*)\}/g, (_m, star: string, title: string) => {
+      if (star === '*') return `<h2 style="font-size:17px;font-weight:700;margin:18px 0 6px;border-bottom:1px solid #e5e5e3;padding-bottom:3px;">${title}</h2>`;
+      secCount += 1;
+      subCount = 0;
+      return `<h2 style="font-size:17px;font-weight:700;margin:18px 0 6px;border-bottom:1px solid #e5e5e3;padding-bottom:3px;">${secCount}. ${title}</h2>`;
+    })
+    .replace(/\\subsection(\*?)\{([^}]*)\}/g, (_m, star: string, title: string) => {
+      if (star === '*') return `<h3 style="font-size:14px;font-weight:700;margin:12px 0 4px;">${title}</h3>`;
+      subCount += 1;
+      return `<h3 style="font-size:14px;font-weight:700;margin:12px 0 4px;">${secCount}.${subCount} ${title}</h3>`;
+    })
     .replace(/\\textbf\{([^}]*)\}/g, '<strong>$1</strong>')
     .replace(/\\emph\{([^}]*)\}/g, '<em>$1</em>')
-    .replace(/\\begin\{itemize\}/g, '<ul>')
-    .replace(/\\end\{itemize\}/g, '</ul>')
-    .replace(/\\item\s+/g, '<li>')
-    .replace(/\$\$([^$]+)\$\$/g, '<div style="font-family:serif;font-style:italic;text-align:center;margin:12px 0;padding:8px;background:#f7f7f5;border-radius:4px;">$1</div>')
-    .replace(/\$([^$]+)\$/g, '<span style="font-family:serif;font-style:italic;">$1</span>');
+    .replace(/\\textit\{([^}]*)\}/g, '<em>$1</em>')
+    .replace(/\\texttt\{([^}]*)\}/g, '<code style="font-family:monospace;font-size:0.9em;background:#f4f4f2;padding:1px 4px;border-radius:3px;">$1</code>')
+    .replace(/\\begin\{itemize\}([\s\S]*?)\\end\{itemize\}/g, (_m, inner: string) => {
+      const items = inner
+        .split(/\\item\s+/)
+        .map((it) => it.trim())
+        .filter(Boolean)
+        .map((it) => `<li style="margin:3px 0;">${it}</li>`)
+        .join('');
+      return `<ul style="list-style-type:disc;padding-left:22px;margin:8px 0;">${items}</ul>`;
+    })
+    .replace(/\\begin\{enumerate\}([\s\S]*?)\\end\{enumerate\}/g, (_m, inner: string) => {
+      const items = inner
+        .split(/\\item\s+/)
+        .map((it) => it.trim())
+        .filter(Boolean)
+        .map((it) => `<li style="margin:3px 0;">${it}</li>`)
+        .join('');
+      return `<ol style="list-style-type:decimal;padding-left:22px;margin:8px 0;">${items}</ol>`;
+    });
 
-  return body
+  let html = body
     .split(/\r?\n\r?\n/)
-    .map((p) => (p.trim().startsWith('<') ? p : `<p>${p.replace(/\n/g, '<br/>')}</p>`))
+    .map((p) => {
+      const trimmed = p.trim();
+      if (!trimmed) return '';
+      if (trimmed.startsWith('<') || /^@@LATEX_MATH_\d+@@$/.test(trimmed)) return trimmed;
+      return `<p style="margin:8px 0;line-height:1.6;">${trimmed.replace(/\n/g, '<br/>')}</p>`;
+    })
+    .filter(Boolean)
     .join('\n');
+
+  html = html.replace(/@@LATEX_MATH_(\d+)@@/g, (_m, idx) => placeholders[Number(idx)] ?? '');
+  return html;
 }
 
 export const LatexEditorTool: React.FC = () => {
+  const [katexMod, setKatexMod] = useState<KatexModule | null>(null);
   const [tex, setTex] = useState(`\\documentclass{article}
 \\title{Local Typesetting Note}
 \\author{Jellykit Workbench}
@@ -454,7 +526,17 @@ Write structured \\textbf{LaTeX} sections, \\emph{emphasis}, lists, and math exp
 $$\\int_{0}^{\\infty} e^{-x^2} dx = \\frac{\\sqrt{\\pi}}{2}$$
 \\end{document}`);
 
-  const previewHtml = compileSimpleLatexToHtml(tex);
+  useEffect(() => {
+    let active = true;
+    void Promise.all([import('katex'), import('katex/dist/katex.min.css')]).then(([mod]) => {
+      if (active) setKatexMod(() => mod.default);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const previewHtml = compileSimpleLatexToHtml(tex, katexMod);
 
   const exportPdf = () => {
     const iframe = document.createElement('iframe');
@@ -465,17 +547,23 @@ $$\\int_{0}^{\\infty} e^{-x^2} dx = \\frac{\\sqrt{\\pi}}{2}$$
     document.body.appendChild(iframe);
     const doc = iframe.contentWindow?.document;
     if (!doc) return;
+    const headStyles = Array.from(document.querySelectorAll('style, link[rel="stylesheet"]'))
+      .map((el) => el.outerHTML)
+      .join('\n');
     doc.open();
-    doc.write(`<!doctype html><html><head><title>LaTeX Document</title><style>
-      body { font-family: Georgia, "Times New Roman", serif; color: #181817; padding: 40px; line-height: 1.65; max-width: 720px; margin: 0 auto; }
+    doc.write(`<!doctype html><html><head><title>LaTeX Document</title>${headStyles}<style>
+      body { font-family: Georgia, "Times New Roman", serif; color: #181817; background: #fff; padding: 40px; line-height: 1.65; max-width: 720px; margin: 0 auto; }
       h1 { font-size: 26px; margin-bottom: 4px; }
       h2 { font-size: 18px; margin-top: 22px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
-      ul { padding-left: 22px; }
+      ul { list-style-type: disc; padding-left: 22px; }
+      ol { list-style-type: decimal; padding-left: 22px; }
     </style></head><body>${previewHtml}</body></html>`);
     doc.close();
     iframe.contentWindow?.focus();
-    iframe.contentWindow?.print();
-    setTimeout(() => iframe.remove(), 1500);
+    setTimeout(() => {
+      iframe.contentWindow?.print();
+      setTimeout(() => iframe.remove(), 1500);
+    }, 200);
   };
 
   return (

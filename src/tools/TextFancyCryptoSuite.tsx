@@ -244,13 +244,21 @@ export const TextRedactorTool: React.FC = () => {
         </select>
       </div>
 
-      <input
-        type="text"
-        value={customTerms}
-        onChange={(e) => setCustomTerms(e.target.value)}
-        placeholder="Custom names/terms to redact (comma-separated)"
-        className="glass-recessed w-full rounded-lg px-3.5 py-2 text-xs"
-      />
+      <label htmlFor="redactor-custom-names" className="block space-y-1">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          Custom Names / Terms to Redact (Comma-Separated)
+        </span>
+        <input
+          id="redactor-custom-names"
+          name="redactor-custom-names"
+          aria-label="Custom names or terms to redact (comma-separated)"
+          type="text"
+          value={customTerms}
+          onChange={(e) => setCustomTerms(e.target.value)}
+          placeholder="Custom names/terms to redact (comma-separated)"
+          className="glass-recessed w-full rounded-lg px-3.5 py-2 text-xs"
+        />
+      </label>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <textarea rows={8} value={text} onChange={(e) => setText(e.target.value)} className="glass-recessed w-full rounded-lg p-3.5 font-mono text-xs" />

@@ -17,6 +17,7 @@ import { useI18n } from '../i18n/I18nContext';
 import { getBlogPostBySlug } from '../data/blogPosts';
 import { CategoryIcon } from './GlassUI';
 import { ToolIcon } from './ToolIcons';
+import { RouteLink } from './RouteLink';
 import type { ActiveRoute, ThemeMode } from '../types/jellykit';
 
 interface TopBarProps {
@@ -59,8 +60,6 @@ export const TopBar: React.FC<TopBarProps> = ({
     return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
 
-  const dirCategories = CATEGORIES.filter((c) => c.showInDirectory);
-
   const staticPageTitle = (() => {
     switch (route.view) {
       case 'recent':
@@ -81,7 +80,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   })();
 
   return (
-    <header className="sticky top-0 z-20 bg-[var(--paper)]/95 backdrop-blur-xs border-b border-[var(--edge)] px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
+    <header className="no-print sticky top-0 z-20 bg-[var(--paper)]/95 backdrop-blur-xs border-b border-[var(--edge)] px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
@@ -112,24 +111,24 @@ export const TopBar: React.FC<TopBarProps> = ({
 
         {route.view === 'category' && (() => {
           const cat = getCategoryMeta(route.categoryId);
-          const idx = Math.max(0, dirCategories.findIndex((c) => c.id === cat.id)) + 1;
+          const idx = Math.max(0, CATEGORIES.findIndex((c) => c.id === cat.id)) + 1;
           return (
             <div className="flex items-center gap-3 min-w-0">
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'dashboard' })}
+              <RouteLink
+                to={{ view: 'dashboard' }}
+                onNavigate={() => onNavigate({ view: 'dashboard' })}
                 className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--ink-2)] hover:text-[var(--ink)] transition"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 <span>{t('nav.home')}</span>
-              </button>
+              </RouteLink>
               <span className="h-4 w-px bg-[var(--edge)]" />
               <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-[var(--ink-3)] truncate">
                 <span className="cat-badge flex h-5 w-5 items-center justify-center rounded-[5px]">
                   <CategoryIcon categoryId={cat.id} className="h-3 w-3" />
                 </span>
                 <span>
-                  {String(idx).padStart(2, '0')} / {dirCategories.length} ·{' '}
+                  {String(idx).padStart(2, '0')} / {CATEGORIES.length} ·{' '}
                   {tCat(cat.id, cat.shortName)}
                 </span>
               </span>
@@ -143,22 +142,22 @@ export const TopBar: React.FC<TopBarProps> = ({
           const cat = getCategoryMeta(t.category);
           return (
             <div className="flex items-center gap-3 min-w-0">
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'category', categoryId: cat.id })}
+              <RouteLink
+                to={{ view: 'category', categoryId: cat.id }}
+                onNavigate={() => onNavigate({ view: 'category', categoryId: cat.id })}
                 title={`Back to ${cat.name}`}
                 className="cat-badge flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] hover:brightness-95 transition"
               >
                 <ToolIcon toolId={t.id} category={t.category} className="h-4 w-4" />
-              </button>
+              </RouteLink>
               <div className="min-w-0 leading-tight">
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ view: 'category', categoryId: cat.id })}
+                <RouteLink
+                  to={{ view: 'category', categoryId: cat.id }}
+                  onNavigate={() => onNavigate({ view: 'category', categoryId: cat.id })}
                   className="block text-[10px] font-bold uppercase tracking-wider text-[var(--ink-3)] hover:text-[var(--ink)]"
                 >
                   {tCat(cat.id, cat.shortName)}
-                </button>
+                </RouteLink>
                 <span className="block truncate text-[16px] font-bold tracking-[-0.02em] text-[var(--ink)]">
                   {t.name}
                 </span>
@@ -169,24 +168,24 @@ export const TopBar: React.FC<TopBarProps> = ({
 
         {route.view !== 'dashboard' && route.view !== 'category' && route.view !== 'tool' && (
           <div className="flex items-center gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={() => onNavigate({ view: 'dashboard' })}
+            <RouteLink
+              to={{ view: 'dashboard' }}
+              onNavigate={() => onNavigate({ view: 'dashboard' })}
               className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--ink-2)] hover:text-[var(--ink)] transition"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>{t('nav.home')}</span>
-            </button>
+            </RouteLink>
             <span className="h-4 w-px bg-[var(--edge)]" />
             {route.view === 'blog' && route.slug && (
               <>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ view: 'blog' })}
+                <RouteLink
+                  to={{ view: 'blog' }}
+                  onNavigate={() => onNavigate({ view: 'blog' })}
                   className="text-[13px] font-semibold text-[var(--ink-3)] hover:text-[var(--ink)] transition hidden sm:inline"
                 >
                   {t('nav.blog')}
-                </button>
+                </RouteLink>
                 <span className="text-[var(--ink-4)] hidden sm:inline">/</span>
               </>
             )}
@@ -305,15 +304,15 @@ export const TopBar: React.FC<TopBarProps> = ({
           )}
         </button>
 
-        <button
-          type="button"
-          onClick={() => onNavigate({ view: 'settings' })}
+        <RouteLink
+          to={{ view: 'settings' }}
+          onNavigate={() => onNavigate({ view: 'settings' })}
           title="Settings"
           aria-label="Settings"
           className="glass-pill flex h-8 w-8 items-center justify-center rounded-[8px] text-[var(--ink-2)] hover:text-[var(--ink)]"
         >
           <Settings className="h-3.5 w-3.5" />
-        </button>
+        </RouteLink>
       </div>
     </header>
   );

@@ -20,7 +20,7 @@ const SITE_PAGES: { label: string; keywords: string; route: ActiveRoute }[] = [
   { label: 'Blog & Guides', keywords: 'blog articles guides posts alternatives', route: { view: 'blog' } },
   { label: 'Privacy Center', keywords: 'privacy security local offline capabilities', route: { view: 'privacy' } },
   { label: 'Settings', keywords: 'settings theme dark light system storage', route: { view: 'settings' } },
-  { label: 'Contact & Feedback', keywords: 'contact email bug report request abhinav', route: { view: 'contact' } },
+  { label: 'Contact & Feedback', keywords: 'contact email bug report request ashish feedback', route: { view: 'contact' } },
   { label: 'Recent Files', keywords: 'recent files history opened', route: { view: 'recent' } },
   { label: 'Your Tools (Favorites)', keywords: 'favorites starred pinned tools', route: { view: 'favorites' } },
 ];
@@ -53,6 +53,18 @@ export const SpotlightModal: React.FC<SpotlightModalProps> = ({
       setTimeout(() => inputRef.current?.focus(), 20);
     }
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onWinKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onWinKeyDown);
+    return () => window.removeEventListener('keydown', onWinKeyDown);
+  }, [open, onClose]);
 
   const matchedTools = useMemo(
     () =>
@@ -196,7 +208,7 @@ export const SpotlightModal: React.FC<SpotlightModalProps> = ({
         </div>
 
         {/* Category Filter Strip */}
-        <div className="flex items-center gap-1.5 overflow-x-auto border-b border-[var(--border-plate)] px-3 py-2 bg-[var(--surface-chrome)]">
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-[var(--border-plate)] px-3 py-2 bg-[var(--surface-chrome)]">
           <button
             type="button"
             onClick={() => setCategoryFilter('all')}
@@ -208,7 +220,7 @@ export const SpotlightModal: React.FC<SpotlightModalProps> = ({
           >
             {t('common.all')} ({TOOLS.length})
           </button>
-          {CATEGORIES.filter((c) => c.showInDirectory).map((cat) => (
+          {CATEGORIES.map((cat) => (
             <button
               key={cat.id}
               type="button"

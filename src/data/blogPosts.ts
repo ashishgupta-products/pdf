@@ -28,7 +28,7 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle:
       'Merge, split, compress, sign, unlock, and convert PDFs directly inside your browser tab without uploading documents to a server.',
     date: '11 December 2026',
-    author: 'Abhinav Jha',
+    author: 'Ashish Gupta',
     excerpt:
       'A privacy-first iLovePDF alternative that processes PDF bytes locally in browser memory with no account, no watermarks, and no file limits.',
     sections: [
@@ -70,7 +70,7 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle:
       'Skip free-tier task limits and server uploads with browser-native PDF tools that work offline after first load.',
     date: '11 December 2026',
-    author: 'Abhinav Jha',
+    author: 'Ashish Gupta',
     excerpt:
       'Compare server-hosted PDF suites against Jellykit’s zero-upload browser workbench with unlimited local runs and zero sign-ups.',
     sections: [
@@ -104,7 +104,7 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle:
       'Shrink PNG, JPEG, WebP, and AVIF images locally using Canvas and browser encoders, single or in batches.',
     date: '11 December 2026',
-    author: 'Abhinav Jha',
+    author: 'Ashish Gupta',
     excerpt:
       'Compress and convert photos or UI screenshots in your browser with instant quality sliders, before/after inspection, and batch ZIP export.',
     sections: [
@@ -129,7 +129,7 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle:
       'Crop, resize, remove backgrounds, strip EXIF location data, make GIFs, and frame screenshots without leaving your device.',
     date: '11 December 2026',
-    author: 'Abhinav Jha',
+    author: 'Ashish Gupta',
     excerpt:
       'A complete browser-local photo, screenshot, icon, and batch image toolkit—zero uploads and zero watermarks.',
     sections: [
@@ -154,7 +154,7 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle:
       'Convert images, audio, video, CSV/JSON/YAML, Markdown/HTML, and Office files directly in browser memory.',
     date: '11 December 2026',
-    author: 'Abhinav Jha',
+    author: 'Ashish Gupta',
     excerpt:
       'Turn audio into WAV, video into GIF/WebM, JSON into CSV/TypeScript, and documents into PDFs locally—no conversion minutes required.',
     sections: [
@@ -179,7 +179,7 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle:
       'How modern Web APIs—Canvas, Web Audio, pdf-lib, JSZip, and Web Crypto—eliminate the need to upload personal files.',
     date: '11 December 2026',
-    author: 'Abhinav Jha',
+    author: 'Ashish Gupta',
     excerpt:
       'A technical look at how Jellykit processes documents, audio, video, and cryptographic keys strictly inside browser tab memory.',
     sections: [
@@ -206,24 +206,24 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: 'official-jellykit-site',
-    title: 'Which Jellykit Is the Real One? The Official Site',
+    title: 'About Jellykit: Local-First Utility Workbench',
     subtitle:
-      'How to recognize the original Jellykit platform built by Abhinav Jha and verify you are using the genuine zero-upload workbench.',
+      'How Jellykit processes files purely in your browser at simpletoolss.vercel.app with zero uploads or accounts.',
     date: '11 December 2026',
-    author: 'Abhinav Jha',
+    author: 'Ashish Gupta',
     excerpt:
-      'Information on the official jellykit.site domain, creator links, and how to verify local-only execution in your browser.',
+      'Information on the official simpletoolss.vercel.app deployment, creator links, and how to verify local-only execution in your browser.',
     sections: [
       {
-        heading: 'The official domain and creator',
+        heading: 'The official deployment and creator',
         paragraphs: [
-          'Jellykit is independently created and maintained at jellykit.site. Support links point directly to buymeacoffee.com/aashishgupta.',
+          'Jellykit is maintained by Ashish Gupta at simpletoolss.vercel.app. Optional project support links point directly to buymeacoffee.com/aashishgupta.',
         ],
       },
       {
-        heading: 'How to spot copycats',
+        heading: 'How to verify local execution',
         paragraphs: [
-          'Because Jellykit grew rapidly after launch, clone domains have appeared under different TLDs. Genuine Jellykit tools never ask you to create an account, never inject ads over downloads, and never upload your files to a remote processing API.',
+          'Genuine Jellykit tools never ask you to create an account, never inject intrusive popups over downloads, and never upload your files to a remote processing API. You can verify this anytime in your browser Network DevTools.',
         ],
       },
     ],
@@ -235,7 +235,7 @@ export const BLOG_POSTS: BlogPost[] = [
     subtitle:
       'Step-by-step guide to combining, reordering, and saving multi-file PDFs privately in seconds.',
     date: '11 December 2026',
-    author: 'Abhinav Jha',
+    author: 'Ashish Gupta',
     excerpt:
       'Combine invoices, contracts, and scanned pages into a single clean PDF locally using pdf-lib—no watermarks or file size paywalls.',
     sections: [

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import QRCode from 'qrcode';
 import { RefreshCw, Copy, Check, Download, Printer, Plus, Trash2 } from 'lucide-react';
 import { downloadBlob } from './toolUtils';
+import { SITE_URL } from '../config/support';
 import type { DroppedPayload } from '../types/jellykit';
 
 /* ---------------- PASSWORD GENERATOR ---------------- */
@@ -105,8 +106,8 @@ export const PasswordGeneratorTool: React.FC = () => {
               onClick={() => opt.set(!opt.val)}
               className={`rounded-2xl py-2.5 px-3 text-xs font-semibold border transition ${
                 opt.val
-                  ? 'bg-blue-500/15 border-blue-500/35 text-blue-600 dark:text-blue-300'
-                  : 'glass-pill text-[var(--text-muted)]'
+                  ? 'bg-blue-500/15 border-blue-500/35 text-blue-700 dark:text-blue-200'
+                  : 'glass-pill border-[var(--edge-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               {opt.label}
@@ -125,6 +126,7 @@ const UNIT_GROUPS: Record<string, Record<string, number>> = {
   Data: { B: 1, KB: 1024, MB: 1024 ** 2, GB: 1024 ** 3, TB: 1024 ** 4 },
   Speed: { 'm/s': 1, 'km/h': 1 / 3.6, mph: 0.44704, knot: 0.514444 },
   Time: { s: 1, ms: 0.001, min: 60, hr: 3600, day: 86400 },
+  Temperature: { '°C': 1, '°F': 1, K: 1 },
 };
 
 export const UnitConverterTool: React.FC = () => {
@@ -141,10 +143,19 @@ export const UnitConverterTool: React.FC = () => {
   }, [group]);
 
   const num = parseFloat(value);
+  const convertTemperature = (val: number, from: string, to: string): number => {
+    if (from === to) return val;
+    const celsius = from === '°C' ? val : from === '°F' ? (val - 32) * (5 / 9) : val - 273.15;
+    return to === '°C' ? celsius : to === '°F' ? celsius * (9 / 5) + 32 : celsius + 273.15;
+  };
   const converted =
-    !Number.isNaN(num) && UNIT_GROUPS[group][fromUnit] && UNIT_GROUPS[group][toUnit]
-      ? (num * UNIT_GROUPS[group][fromUnit]) / UNIT_GROUPS[group][toUnit]
-      : 0;
+    Number.isNaN(num)
+      ? 0
+      : group === 'Temperature'
+        ? convertTemperature(num, fromUnit, toUnit)
+        : UNIT_GROUPS[group][fromUnit] && UNIT_GROUPS[group][toUnit]
+          ? (num * UNIT_GROUPS[group][fromUnit]) / UNIT_GROUPS[group][toUnit]
+          : 0;
 
   return (
     <div className="space-y-5">
@@ -218,7 +229,7 @@ export const WordCounterTool: React.FC<{ initialPayload?: DroppedPayload }> = ({
   initialPayload,
 }) => {
   const [text, setText] = useState(
-    'Apple Liquid Glass combines luminous depth, adaptive translucency, and crisp typography so every Jellykit tool feels calm and tactile right inside your browser.'
+    'Jellykit Workbench combines fast local compute, clean layout, and crisp typography so every tool feels calm and instantaneous right inside your browser.'
   );
 
   useEffect(() => {
@@ -229,16 +240,18 @@ export const WordCounterTool: React.FC<{ initialPayload?: DroppedPayload }> = ({
   const chars = text.length;
   const charsNoSpace = text.replace(/\s/g, '').length;
   const sentences = text.trim() ? text.split(/[.!?]+/).filter((s) => s.trim()).length : 0;
+  const paragraphs = text.trim() ? text.trim().split(/\n\s*\n/).filter((p) => p.trim()).length : 0;
   const readMins = Math.max(1, Math.ceil(words / 220));
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
         {[
-          { label: 'Words', value: words },
-          { label: 'Characters', value: chars },
-          { label: 'No Spaces', value: charsNoSpace },
-          { label: 'Sentences', value: sentences },
+          { label: words === 1 ? 'Word' : 'Words', value: words },
+          { label: chars === 1 ? 'Character' : 'Characters', value: chars },
+          { label: charsNoSpace === 1 ? 'Char (No Spaces)' : 'No Spaces', value: charsNoSpace },
+          { label: sentences === 1 ? 'Sentence' : 'Sentences', value: sentences },
+          { label: paragraphs === 1 ? 'Paragraph' : 'Paragraphs', value: paragraphs },
           { label: 'Read Time', value: words === 0 ? '0 min' : `${readMins} min` },
         ].map((stat) => (
           <div key={stat.label} className="glass-recessed rounded-2xl p-3 text-center">
@@ -298,7 +311,7 @@ export const WordCounterTool: React.FC<{ initialPayload?: DroppedPayload }> = ({
 export const QrCodeTool: React.FC<{ initialPayload?: DroppedPayload }> = ({
   initialPayload,
 }) => {
-  const [content, setContent] = useState('https://jellykit.site/');
+  const [content, setContent] = useState(`${SITE_URL}/`);
   const [fg, setFg] = useState('#111318');
   const [bg, setBg] = useState('#ffffff');
   const [dataUrl, setDataUrl] = useState('');
@@ -492,69 +505,46 @@ export const ColorPickerTool: React.FC<{ initialPayload?: DroppedPayload }> = ({
   return (
     <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
       <div
-        className="md:col-span-6 rounded-2xl min-h-[240px] shadow-inner border border-white/30 flex items-end p-5"
-        style={{ background: css }}
+        className="md:col-span-5 rounded-2xl min-h-[240px] shadow-inner border border-black/10 dark:border-white/25 flex items-end p-5"
+        style={{ background: c1 }}
       >
         <div className="glass-panel rounded-xl px-3.5 py-2 text-xs font-mono font-semibold text-[var(--text-primary)]">
-          background: {css};
+          {c1.toUpperCase()} · rgb({rgb.r}, {rgb.g}, {rgb.b})
         </div>
       </div>
 
-      <div className="md:col-span-6 space-y-4">
-        <div className="grid grid-cols-2 gap-3">
-          <div className="glass-recessed rounded-xl p-3 flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <div className="text-[11px] text-[var(--text-muted)]">Primary Color</div>
-              <input
-                type="text"
-                value={c1Draft}
-                onChange={(e) => {
-                  const raw = e.target.value;
-                  setC1Draft(raw);
-                  const norm = raw.trim().startsWith('#') ? raw.trim() : `#${raw.trim()}`;
-                  if (/^#[0-9a-fA-F]{6}$/.test(norm)) setC1(norm.toUpperCase());
-                }}
-                onBlur={() => setC1Draft(c1.toUpperCase())}
-                className="w-20 bg-transparent font-mono text-xs font-bold focus:outline-none"
-              />
-            </div>
+      <div className="md:col-span-7 space-y-4">
+        <div className="glass-recessed rounded-xl p-3 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-[11px] text-[var(--text-muted)]">Selected Color (HEX)</div>
             <input
-              id="color-start"
-              name="color-start"
-              type="color"
-              value={c1}
+              aria-label="Selected Hex Color"
+              type="text"
+              value={c1Draft}
               onChange={(e) => {
-                const v = e.target.value.toUpperCase();
-                setC1(v);
-                setC1Draft(v);
+                const raw = e.target.value;
+                setC1Draft(raw);
+                const norm = raw.trim().startsWith('#') ? raw.trim() : `#${raw.trim()}`;
+                if (/^#[0-9a-fA-F]{6}$/.test(norm)) setC1(norm.toUpperCase());
               }}
+              onBlur={() => setC1Draft(c1.toUpperCase())}
+              className="w-24 bg-transparent font-mono text-sm font-bold focus:outline-none"
             />
           </div>
-          <div className="glass-recessed rounded-xl p-3 flex items-center justify-between gap-2">
-            <div className="min-w-0">
-              <div className="text-[11px] text-[var(--text-muted)]">Gradient End</div>
-              <div className="font-mono text-xs font-bold">{c2.toUpperCase()}</div>
-            </div>
-            <input id="color-end" name="color-end" type="color" value={c2} onChange={(e) => setC2(e.target.value)} />
-          </div>
-        </div>
-
-        <label className="block glass-recessed rounded-xl p-3.5 space-y-1">
-          <div className="flex justify-between text-xs">
-            <span className="font-semibold">Gradient Angle</span>
-            <span className="tabular-nums">{angle}°</span>
-          </div>
           <input
-            id="color-angle"
-            name="color-angle"
-            type="range"
-            min={0}
-            max={360}
-            value={angle}
-            onChange={(e) => setAngle(Number(e.target.value))}
-            className="w-full accent-blue-500"
+            id="color-start"
+            name="color-start"
+            aria-label="Pick Color Swatch"
+            type="color"
+            value={c1}
+            onChange={(e) => {
+              const v = e.target.value.toUpperCase();
+              setC1(v);
+              setC1Draft(v);
+            }}
+            className="h-10 w-14 cursor-pointer rounded border border-black/15 dark:border-white/30 bg-transparent p-0.5"
           />
-        </label>
+        </div>
 
         <div className="glass-recessed rounded-xl p-3.5 font-mono text-xs space-y-1.5">
           {[
@@ -586,40 +576,115 @@ export const ColorPickerTool: React.FC<{ initialPayload?: DroppedPayload }> = ({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={async () => {
-            await navigator.clipboard.writeText(`background: ${css};`);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1400);
-          }}
-          className="hw-primary inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold"
-        >
-          {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-          {copied ? 'CSS Copied' : 'Copy Gradient CSS'}
-        </button>
+        <details className="glass-recessed rounded-xl p-3.5 space-y-3">
+          <summary className="cursor-pointer text-xs font-semibold text-[var(--text-secondary)]">
+            Optional 2-Stop Gradient Mix (for full stops, use Gradient Generator)
+          </summary>
+          <div className="space-y-3 pt-2">
+            <div
+              className="h-16 w-full rounded-lg border border-black/10 dark:border-white/25"
+              style={{ background: css }}
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <div className="glass-panel rounded-lg p-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <div className="text-[10px] text-[var(--text-muted)]">Second Stop</div>
+                  <div className="font-mono text-xs font-bold">{c2.toUpperCase()}</div>
+                </div>
+                <input
+                  id="color-end"
+                  name="color-end"
+                  aria-label="Gradient second stop color"
+                  type="color"
+                  value={c2}
+                  onChange={(e) => setC2(e.target.value)}
+                />
+              </div>
+              <label className="glass-panel rounded-lg p-2.5 space-y-1">
+                <div className="flex justify-between text-[11px]">
+                  <span className="font-semibold">Angle</span>
+                  <span className="tabular-nums">{angle}°</span>
+                </div>
+                <input
+                  id="color-angle"
+                  name="color-angle"
+                  type="range"
+                  min={0}
+                  max={360}
+                  value={angle}
+                  onChange={(e) => setAngle(Number(e.target.value))}
+                  className="w-full accent-blue-500"
+                />
+              </label>
+            </div>
+            <button
+              type="button"
+              onClick={async () => {
+                await navigator.clipboard.writeText(`background: ${css};`);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1400);
+              }}
+              className="glass-pill inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)]"
+            >
+              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? 'CSS Copied' : 'Copy Gradient CSS'}
+            </button>
+          </div>
+        </details>
       </div>
     </div>
   );
 };
 
 /* ---------------- INVOICE GENERATOR ---------------- */
+const CURRENCY_LOCALES: Record<string, string> = {
+  USD: 'en-US',
+  INR: 'en-IN',
+  EUR: 'de-DE',
+  GBP: 'en-GB',
+};
+
 export const InvoiceGeneratorTool: React.FC = () => {
-  const [from, setFrom] = useState('Jellykit Studio');
+  const todayIso = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const defaultDueIso = useMemo(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 14);
+    return d.toISOString().slice(0, 10);
+  }, []);
+
+  const [invoiceNumber, setInvoiceNumber] = useState('INV-1001');
+  const [dueDate, setDueDate] = useState(defaultDueIso);
+  const [currency, setCurrency] = useState<'USD' | 'INR' | 'EUR' | 'GBP'>('USD');
+  const [from, setFrom] = useState('Studio North');
   const [to, setTo] = useState('Acme Corp');
   const [taxPct, setTaxPct] = useState(10);
+  const [discountMode, setDiscountMode] = useState<'percent' | 'flat'>('percent');
+  const [discountValue, setDiscountValue] = useState(0);
+  const [notes, setNotes] = useState('Payment due within 14 days via bank transfer or card.');
   const [items, setItems] = useState([
-    { desc: 'Apple Liquid Glass UI Design', qty: 1, rate: 1200 },
+    { desc: 'Design System & Web Interface Audit', qty: 1, rate: 1200 },
     { desc: 'Client-side Tool Engineering', qty: 2, rate: 450 },
   ]);
 
+  const formatMoney = (amount: number) =>
+    new Intl.NumberFormat(CURRENCY_LOCALES[currency] ?? 'en-US', {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount);
+
   const subtotal = items.reduce((sum, i) => sum + i.qty * i.rate, 0);
-  const tax = (subtotal * taxPct) / 100;
-  const total = subtotal + tax;
+  const rawDiscount =
+    discountMode === 'percent' ? (subtotal * discountValue) / 100 : discountValue;
+  const discountAmount = Math.min(subtotal, Math.max(0, rawDiscount));
+  const taxable = Math.max(0, subtotal - discountAmount);
+  const tax = (taxable * taxPct) / 100;
+  const total = taxable + tax;
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 no-print">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 no-print">
         <label className="glass-recessed rounded-2xl p-3 space-y-1">
           <span className="text-[11px] font-semibold text-[var(--text-muted)]">From</span>
           <input
@@ -639,6 +704,37 @@ export const InvoiceGeneratorTool: React.FC = () => {
           />
         </label>
         <label className="glass-recessed rounded-2xl p-3 space-y-1">
+          <span className="text-[11px] font-semibold text-[var(--text-muted)]">Invoice #</span>
+          <input
+            type="text"
+            value={invoiceNumber}
+            onChange={(e) => setInvoiceNumber(e.target.value)}
+            className="w-full bg-transparent font-mono text-xs font-semibold focus:outline-none"
+          />
+        </label>
+        <label className="glass-recessed rounded-2xl p-3 space-y-1">
+          <span className="text-[11px] font-semibold text-[var(--text-muted)]">Due Date</span>
+          <input
+            type="date"
+            value={dueDate}
+            onChange={(e) => setDueDate(e.target.value)}
+            className="w-full bg-transparent font-mono text-xs font-semibold focus:outline-none"
+          />
+        </label>
+        <label className="glass-recessed rounded-2xl p-3 space-y-1">
+          <span className="text-[11px] font-semibold text-[var(--text-muted)]">Currency</span>
+          <select
+            value={currency}
+            onChange={(e) => setCurrency(e.target.value as 'USD' | 'INR' | 'EUR' | 'GBP')}
+            className="w-full bg-transparent font-mono text-xs font-semibold focus:outline-none"
+          >
+            <option value="USD" className="bg-white dark:bg-slate-900">USD ($)</option>
+            <option value="INR" className="bg-white dark:bg-slate-900">INR (₹)</option>
+            <option value="EUR" className="bg-white dark:bg-slate-900">EUR (€)</option>
+            <option value="GBP" className="bg-white dark:bg-slate-900">GBP (£)</option>
+          </select>
+        </label>
+        <label className="glass-recessed rounded-2xl p-3 space-y-1">
           <span className="text-[11px] font-semibold text-[var(--text-muted)]">Tax (%)</span>
           <input
             type="number"
@@ -648,22 +744,51 @@ export const InvoiceGeneratorTool: React.FC = () => {
             className="w-full bg-transparent text-xs font-semibold focus:outline-none"
           />
         </label>
+        <div className="glass-recessed rounded-2xl p-3 space-y-1 sm:col-span-2">
+          <span className="text-[11px] font-semibold text-[var(--text-muted)]">Discount</span>
+          <div className="flex items-center gap-2">
+            <select
+              value={discountMode}
+              onChange={(e) => setDiscountMode(e.target.value as 'percent' | 'flat')}
+              className="glass-pill rounded-lg px-2 py-1 text-xs font-semibold bg-transparent focus:outline-none"
+            >
+              <option value="percent" className="bg-white dark:bg-slate-900">% Percent</option>
+              <option value="flat" className="bg-white dark:bg-slate-900">Flat ({currency})</option>
+            </select>
+            <input
+              type="number"
+              min={0}
+              value={discountValue}
+              onChange={(e) => setDiscountValue(Math.max(0, Number(e.target.value)))}
+              className="w-full bg-transparent text-xs font-semibold focus:outline-none"
+            />
+          </div>
+        </div>
       </div>
 
-      <div className="glass-recessed rounded-3xl p-5 space-y-3">
-        <div className="flex items-center justify-between border-b border-black/8 dark:border-white/10 pb-3">
+      <div className="glass-recessed rounded-3xl p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-black/8 dark:border-white/10 pb-3">
           <div>
             <div className="text-lg font-bold text-[var(--text-primary)]">INVOICE</div>
-            <div className="text-xs text-[var(--text-muted)]">
+            <div className="text-xs font-mono text-[var(--text-muted)]">{invoiceNumber}</div>
+            <div className="mt-1 text-xs text-[var(--text-secondary)]">
               {from} → {to}
             </div>
           </div>
-          <div className="text-xs text-[var(--text-muted)]">
-            {new Date().toLocaleDateString()}
+          <div className="text-right text-xs text-[var(--text-muted)] space-y-0.5 font-mono">
+            <div>Issued: {todayIso}</div>
+            <div>Due: {dueDate}</div>
           </div>
         </div>
 
         <div className="space-y-2">
+          <div className="grid grid-cols-12 gap-2 px-1 text-[10px] font-mono font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <div className="col-span-5">Description</div>
+            <div className="col-span-2 text-center">Qty</div>
+            <div className="col-span-2 text-right">Unit Price</div>
+            <div className="col-span-2 text-right">Amount</div>
+            <div className="col-span-1 no-print" />
+          </div>
           {items.map((item, idx) => (
             <div key={idx} className="grid grid-cols-12 gap-2 items-center text-xs">
               <input
@@ -674,7 +799,7 @@ export const InvoiceGeneratorTool: React.FC = () => {
                     prev.map((it, i) => (i === idx ? { ...it, desc: e.target.value } : it))
                   )
                 }
-                className="col-span-6 glass-pill rounded-xl px-3 py-2 bg-transparent focus:outline-none"
+                className="col-span-5 glass-pill rounded-xl px-3 py-2 bg-transparent focus:outline-none"
               />
               <input
                 type="number"
@@ -700,8 +825,11 @@ export const InvoiceGeneratorTool: React.FC = () => {
                     )
                   )
                 }
-                className="col-span-3 glass-pill rounded-xl px-2 py-2 bg-transparent text-right focus:outline-none"
+                className="col-span-2 glass-pill rounded-xl px-2 py-2 bg-transparent text-right focus:outline-none"
               />
+              <div className="col-span-2 text-right font-mono font-semibold tabular-nums text-[var(--text-primary)] pr-1">
+                {formatMoney(item.qty * item.rate)}
+              </div>
               <button
                 type="button"
                 onClick={() => setItems((prev) => prev.filter((_, i) => i !== idx))}
@@ -714,25 +842,43 @@ export const InvoiceGeneratorTool: React.FC = () => {
           ))}
         </div>
 
-        <div className="flex items-center justify-between pt-3 border-t border-black/8 dark:border-white/10">
-          <button
-            type="button"
-            onClick={() =>
-              setItems((prev) => [...prev, { desc: 'New line item', qty: 1, rate: 100 }])
-            }
-            className="glass-pill inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold no-print"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Add item
-          </button>
-
-          <div className="text-right text-xs space-y-0.5">
-            <div className="text-[var(--text-muted)]">Subtotal: ${subtotal.toFixed(2)}</div>
-            <div className="text-[var(--text-muted)]">
-              Tax ({taxPct}%): ${tax.toFixed(2)}
+        <div className="flex flex-wrap items-start justify-between gap-4 pt-3 border-t border-black/8 dark:border-white/10">
+          <div className="space-y-2 flex-1 min-w-[220px]">
+            <button
+              type="button"
+              onClick={() =>
+                setItems((prev) => [...prev, { desc: 'New line item', qty: 1, rate: 100 }])
+              }
+              className="glass-pill inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold no-print"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Add item
+            </button>
+            <div className="space-y-1">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
+                Notes / Payment Terms
+              </div>
+              <textarea
+                rows={2}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                className="glass-pill w-full rounded-xl px-3 py-2 text-xs bg-transparent focus:outline-none"
+              />
             </div>
-            <div className="text-base font-bold text-[var(--text-primary)]">
-              Total: ${total.toFixed(2)}
+          </div>
+
+          <div className="text-right text-xs space-y-1 font-mono tabular-nums">
+            <div className="text-[var(--text-muted)]">Subtotal: {formatMoney(subtotal)}</div>
+            {discountAmount > 0 && (
+              <div className="text-emerald-600 dark:text-emerald-400">
+                Discount ({discountMode === 'percent' ? `${discountValue}%` : 'flat'}): −{formatMoney(discountAmount)}
+              </div>
+            )}
+            <div className="text-[var(--text-muted)]">
+              Tax ({taxPct}%): {formatMoney(tax)}
+            </div>
+            <div className="text-base font-bold text-[var(--text-primary)] pt-1 border-t border-black/8 dark:border-white/10">
+              Total: {formatMoney(total)}
             </div>
           </div>
         </div>

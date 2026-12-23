@@ -1,265 +1,268 @@
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { ArrowLeft, Star, ArrowRight, Link2, Check } from 'lucide-react';
 import { TOOLS, getCategoryMeta, getToolById } from '../data/catalog';
 import { ToolIcon } from './ToolIcons';
+import { RouteLink } from './RouteLink';
 import { getCanonicalToolSlug } from '../utils/router';
+import { buildToolSeoContent } from '../utils/seo';
 import { useI18n } from '../i18n/I18nContext';
-import { PhotoEditorTool } from '../tools/PhotoEditorTool';
-import { ImageProcessorTool } from '../tools/ImageTools';
-import {
-  ImageEffectsTool,
-  ImageRegionRedactTool,
-  ImageColorPaletteTool,
-  ColorBlindnessImageTool,
-  BackgroundRemoverTool,
-  ImageToAsciiTool,
-} from '../tools/ImageEffectsSuite';
-import {
-  ImageTransformTool,
-  BatchImageProcessorTool,
-  ImageToBase64Tool,
-  ImageMetadataTool,
-  ImageGridSplitterTool,
-  ImageStitchContactTool,
-  ImageCompareTool,
-  ImageViewerTool,
-} from '../tools/ImageCoreSuite';
-import {
-  ScreenshotMockupTool,
-  ImageTextOverlayTool,
-  FaviconAppIconTool,
-  GifTools,
-  SpriteSheetTool,
-  ImageGeneratorSuiteTool,
-  WebcamPhotoTool,
-} from '../tools/ImageStudioGenSuite';
-import { PdfTools } from '../tools/PdfTools';
-import {
-  PdfViewerTool,
-  PdfOrganizerSuite,
-  PdfMetadataTool,
-  PdfSizeAnalyzerTool,
-  PdfPresentationTool,
-} from '../tools/PdfOrganizerSuite';
-import {
-  PdfToImagesTool,
-  ImagesToPdfTool,
-  PdfToTextTool,
-  HtmlToPdfTool,
-} from '../tools/PdfConvertSuite';
-import {
-  PdfInteractiveEditorTool,
-  PdfStampTool,
-  PdfCropResizeTool,
-  PdfFlattenGrayscaleTool,
-  PdfScreenshotTool,
-} from '../tools/PdfSecurityEditorSuite';
-import {
-  PdfResizeTool,
-  PdfImpositionTool,
-  PdfSplitHalfTool,
-  PdfBlankPagesTool,
-  PdfAlternateMixTool,
-  PdfBatesStampTool,
-  PdfMarginsOrientationTool,
-} from '../tools/PdfPageLayoutSuite';
-import {
-  PdfCompareTool,
-  PdfDarkInvertTool,
-  PdfRepairTool,
-  PdfFormTool,
-  PdfSearchStatsTool,
-  TextCsvToPdfTool,
-  PdfQrStampTool,
-} from '../tools/PdfInspectConvertSuite';
-import { PdfPasswordSecurityTool } from '../tools/PdfSecurityPasswordSuite';
-import { PdfDeepInspectorTool } from '../tools/PdfDeepInspectorSuite';
-import { OfficeToPdfTool, PdfToHtmlTool, LatexEditorTool } from '../tools/PdfOfficeDocSuite';
-import { ZipCreatorTool, ZipExtractorTool } from '../tools/ZipTools';
-import {
-  JsonFormatterTool,
-  RegexTesterTool,
-  TimestampConverterTool,
-  Base64HashTool,
-} from '../tools/DataDevTools';
-import { CsvWorkbenchTool, CsvChartTool, StatsCalculatorTool } from '../tools/DataCsvSuite';
-import { JsonWorkbenchTool, JsonDiffTool, MockDataGeneratorTool } from '../tools/DataJsonSuite';
-import {
-  PasswordGeneratorTool,
-  UnitConverterTool,
-  WordCounterTool,
-  QrCodeTool,
-  ColorPickerTool,
-  InvoiceGeneratorTool,
-  UpsideDownTextTool,
-} from '../tools/UtilityTools';
-import {
-  RegexLibraryTool,
-  RegexUtilTool,
-  DiffCheckerTool,
-  JwtDecoderTool,
-  JwtGeneratorTool,
-  HashGeneratorTool,
-  FileHashTool,
-  IdGeneratorTool,
-  TotpGeneratorTool,
-  CryptoKeyGenTool,
-} from '../tools/DevDiffRegexJwtSuite';
-import {
-  Base64EncoderTool,
-  Base64DecoderTool,
-  TextEncodingTool,
-  UnicodeInspectorTool,
-  WhitespaceVisualizerTool,
-  HexViewerTool,
-  NumberBaseConverterTool,
-  AsciiTableTool,
-  CaseConverterTool,
-} from '../tools/DevEncodingSuite';
-import {
-  SqlFormatterTool,
-  SqlInsertInGeneratorTool,
-  YamlFormatterTool,
-  XmlFormatterTool,
-  HtmlCssFormatTool,
-  WebPlaygroundTool,
-  JsPlaygroundTool,
-  MockJsonTool,
-  CronHelperTool,
-  UnixTimestampMiniTool,
-  CodeToImageTool,
-  OgImageMakerTool,
-} from '../tools/DevCodeFormatSuite';
-import {
-  UrlSuiteTool,
-  HttpClientTool,
-  RequestCodeGenTool,
-  HttpReferenceTool,
-  BrowserUaKeyboardTool,
-  GitSuiteTool,
-  NetworkChmodTool,
-  CssDesignMathTool,
-} from '../tools/DevWebNetGitSuite';
-import {
-  MarkdownEditorPreviewTool,
-  MarkdownHtmlConvertTool,
-  MarkdownUtilityTool,
-  MarkdownDiffTool,
-} from '../tools/TextMarkdownSuite';
-import {
-  TextAnalysisTool,
-  DuplicateAnalysisTool,
-  LoremIpsumTool,
-  AllCaseConverterTool,
-} from '../tools/TextAnalysisSuite';
-import {
-  TextCleanerTool,
-  LineTransformTool,
-  FindReplaceTool,
-  TextExtractorTool,
-  TextDiffTool,
-} from '../tools/TextTransformSuite';
-import {
-  FancyTextGeneratorTool,
-  TextRedactorTool,
-  TextCryptoTool,
-} from '../tools/TextFancyCryptoSuite';
-import {
-  GradientGeneratorTool,
-  PaletteGeneratorTool,
-  ShadowGeneratorTool,
-  BorderRadiusTool,
-  TextShadowGeneratorTool,
-  GlassmorphismGeneratorTool,
-  NeumorphismGeneratorTool,
-  NeoBrutalismGeneratorTool,
-  CssButtonGeneratorTool,
-  CssBlobGeneratorTool,
-  CssNoiseGeneratorTool,
-} from '../tools/DesignColorGradientSuite';
-import {
-  SvgToolsSuite,
-  FontInspectorTool,
-  TypeScaleTool,
-  FontPairingTool,
-  SpacingCalculatorTool,
-  ResponsiveFontCalculatorTool,
-  AspectRatioTool,
-  DpiCalculatorTool,
-} from '../tools/DesignSvgTypeLayoutSuite';
-import {
-  FileInspectorTool,
-  FolderSizeAnalyzerTool,
-  BatchRenameTool,
-  DuplicateFilesTool,
-  FileCompareTool,
-  ArchiveBrowserTool,
-  FileCryptoTool,
-} from '../tools/FilesSuite';
-import {
-  ScientificCalculatorTool,
-  DedicatedUnitConverterTool,
-  PercentRatioTool,
-  MathToolkit,
-  NumberWordsRomanTool,
-} from '../tools/UtilCalcMathSuite';
-import {
-  CompoundInterestTool,
-  InvestmentCalcSuite,
-  LoanCalcSuite,
-  ShoppingTaxSuite,
-  SalaryFreelanceSuite,
-  HealthEverydaySuite,
-} from '../tools/UtilFinanceLifestyleSuite';
-import {
-  TimeDurationTool,
-  DateDiffWorkingAgeSuite,
-  DateFormatWeekRelativeSuite,
-  WorldClockTimezoneSuite,
-  StopwatchTimerPomodoroSuite,
-  WebAudioToolsSuite,
-} from '../tools/UtilDateTimeAudioSuite';
-import {
-  WifiVcardQrTool,
-  QrScannerTool,
-  BarcodeGeneratorSuite,
-  RandomGeneratorsSuite,
-} from '../tools/UtilQrBarcodeRandomSuite';
-import {
-  BusinessDocumentStudio,
-  BusinessMathSuite,
-} from '../tools/BusinessSuite';
-import {
-  SocialImageStudioTool,
-  SocialCharCounterTool,
-  CaptionFormatterTool,
-  HashtagFormatterTool,
-  ThreadSplitterTool,
-} from '../tools/SocialSuite';
-import {
-  PassphraseGeneratorTool,
-  TokenInspectorTool,
-  RandomHexTool,
-  RandomBase64KeyTool,
-  PinGeneratorTool,
-} from '../tools/SecuritySuite';
-import {
-  AudioInspectorWaveformTool,
-  AudioSpectrogramTool,
-  AudioDspSuiteTool,
-  AudioJoinerTool,
-  AudioSynthSuiteTool,
-} from '../tools/MediaAudioSuite';
-import {
-  VideoInspectorTool,
-  VideoFrameExtractorTool,
-  VideoThumbnailsTool,
-  VideoToGifTool,
-  VideoProcessorTool,
-  ScreenWebcamRecorderTool,
-  VoiceRecorderTool,
-} from '../tools/MediaVideoSuite';
 import type { DroppedPayload } from '../types/jellykit';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function lazyTool<M extends Record<string, any>, K extends keyof M>(
+  loader: () => Promise<M>,
+  exportName: K
+): React.LazyExoticComponent<M[K]> {
+  return React.lazy(async () => {
+    const mod = await loader();
+    return { default: mod[exportName] };
+  });
+}
+
+const loadResumeBuilder = () => import('../tools/ResumeBuilderTool');
+const loadPhotoEditor = () => import('../tools/PhotoEditorTool');
+const loadImageTools = () => import('../tools/ImageTools');
+const loadImageEffects = () => import('../tools/ImageEffectsSuite');
+const loadImageCore = () => import('../tools/ImageCoreSuite');
+const loadImageStudioGen = () => import('../tools/ImageStudioGenSuite');
+const loadPdfTools = () => import('../tools/PdfTools');
+const loadPdfOrganizer = () => import('../tools/PdfOrganizerSuite');
+const loadPdfConvert = () => import('../tools/PdfConvertSuite');
+const loadPdfSecurityEditor = () => import('../tools/PdfSecurityEditorSuite');
+const loadPdfPageLayout = () => import('../tools/PdfPageLayoutSuite');
+const loadPdfInspectConvert = () => import('../tools/PdfInspectConvertSuite');
+const loadPdfSecurityPassword = () => import('../tools/PdfSecurityPasswordSuite');
+const loadPdfDeepInspector = () => import('../tools/PdfDeepInspectorSuite');
+const loadPdfOfficeDoc = () => import('../tools/PdfOfficeDocSuite');
+const loadZipTools = () => import('../tools/ZipTools');
+const loadDataDev = () => import('../tools/DataDevTools');
+const loadDataCsv = () => import('../tools/DataCsvSuite');
+const loadDataJson = () => import('../tools/DataJsonSuite');
+const loadUtilityTools = () => import('../tools/UtilityTools');
+const loadDevDiffRegexJwt = () => import('../tools/DevDiffRegexJwtSuite');
+const loadDevEncoding = () => import('../tools/DevEncodingSuite');
+const loadDevCodeFormat = () => import('../tools/DevCodeFormatSuite');
+const loadDevWebNetGit = () => import('../tools/DevWebNetGitSuite');
+const loadTextMarkdown = () => import('../tools/TextMarkdownSuite');
+const loadTextAnalysis = () => import('../tools/TextAnalysisSuite');
+const loadTextTransform = () => import('../tools/TextTransformSuite');
+const loadTextFancyCrypto = () => import('../tools/TextFancyCryptoSuite');
+const loadDesignColorGradient = () => import('../tools/DesignColorGradientSuite');
+const loadDesignSvgTypeLayout = () => import('../tools/DesignSvgTypeLayoutSuite');
+const loadFilesSuite = () => import('../tools/FilesSuite');
+const loadUtilCalcMath = () => import('../tools/UtilCalcMathSuite');
+const loadUtilFinanceLifestyle = () => import('../tools/UtilFinanceLifestyleSuite');
+const loadUtilDateTimeAudio = () => import('../tools/UtilDateTimeAudioSuite');
+const loadUtilQrBarcodeRandom = () => import('../tools/UtilQrBarcodeRandomSuite');
+const loadBusinessSuite = () => import('../tools/BusinessSuite');
+const loadSocialSuite = () => import('../tools/SocialSuite');
+const loadSecuritySuite = () => import('../tools/SecuritySuite');
+const loadMediaAudio = () => import('../tools/MediaAudioSuite');
+const loadMediaVideo = () => import('../tools/MediaVideoSuite');
+
+const ResumeBuilderTool = lazyTool(loadResumeBuilder, 'ResumeBuilderTool');
+const PhotoEditorTool = lazyTool(loadPhotoEditor, 'PhotoEditorTool');
+const ImageProcessorTool = lazyTool(loadImageTools, 'ImageProcessorTool');
+const ImageEffectsTool = lazyTool(loadImageEffects, 'ImageEffectsTool');
+const ImageRegionRedactTool = lazyTool(loadImageEffects, 'ImageRegionRedactTool');
+const ImageColorPaletteTool = lazyTool(loadImageEffects, 'ImageColorPaletteTool');
+const ColorBlindnessImageTool = lazyTool(loadImageEffects, 'ColorBlindnessImageTool');
+const BackgroundRemoverTool = lazyTool(loadImageEffects, 'BackgroundRemoverTool');
+const ImageToAsciiTool = lazyTool(loadImageEffects, 'ImageToAsciiTool');
+const ImageTransformTool = lazyTool(loadImageCore, 'ImageTransformTool');
+const BatchImageProcessorTool = lazyTool(loadImageCore, 'BatchImageProcessorTool');
+const ImageToBase64Tool = lazyTool(loadImageCore, 'ImageToBase64Tool');
+const ImageMetadataTool = lazyTool(loadImageCore, 'ImageMetadataTool');
+const ImageGridSplitterTool = lazyTool(loadImageCore, 'ImageGridSplitterTool');
+const ImageStitchContactTool = lazyTool(loadImageCore, 'ImageStitchContactTool');
+const ImageCompareTool = lazyTool(loadImageCore, 'ImageCompareTool');
+const ImageViewerTool = lazyTool(loadImageCore, 'ImageViewerTool');
+const ScreenshotMockupTool = lazyTool(loadImageStudioGen, 'ScreenshotMockupTool');
+const ImageTextOverlayTool = lazyTool(loadImageStudioGen, 'ImageTextOverlayTool');
+const FaviconAppIconTool = lazyTool(loadImageStudioGen, 'FaviconAppIconTool');
+const GifTools = lazyTool(loadImageStudioGen, 'GifTools');
+const SpriteSheetTool = lazyTool(loadImageStudioGen, 'SpriteSheetTool');
+const ImageGeneratorSuiteTool = lazyTool(loadImageStudioGen, 'ImageGeneratorSuiteTool');
+const WebcamPhotoTool = lazyTool(loadImageStudioGen, 'WebcamPhotoTool');
+const PdfTools = lazyTool(loadPdfTools, 'PdfTools');
+const PdfViewerTool = lazyTool(loadPdfOrganizer, 'PdfViewerTool');
+const PdfOrganizerSuite = lazyTool(loadPdfOrganizer, 'PdfOrganizerSuite');
+const PdfMetadataTool = lazyTool(loadPdfOrganizer, 'PdfMetadataTool');
+const PdfSizeAnalyzerTool = lazyTool(loadPdfOrganizer, 'PdfSizeAnalyzerTool');
+const PdfPresentationTool = lazyTool(loadPdfOrganizer, 'PdfPresentationTool');
+const PdfToImagesTool = lazyTool(loadPdfConvert, 'PdfToImagesTool');
+const ImagesToPdfTool = lazyTool(loadPdfConvert, 'ImagesToPdfTool');
+const PdfToTextTool = lazyTool(loadPdfConvert, 'PdfToTextTool');
+const HtmlToPdfTool = lazyTool(loadPdfConvert, 'HtmlToPdfTool');
+const PdfInteractiveEditorTool = lazyTool(loadPdfSecurityEditor, 'PdfInteractiveEditorTool');
+const PdfStampTool = lazyTool(loadPdfSecurityEditor, 'PdfStampTool');
+const PdfCropResizeTool = lazyTool(loadPdfSecurityEditor, 'PdfCropResizeTool');
+const PdfFlattenGrayscaleTool = lazyTool(loadPdfSecurityEditor, 'PdfFlattenGrayscaleTool');
+const PdfScreenshotTool = lazyTool(loadPdfSecurityEditor, 'PdfScreenshotTool');
+const PdfResizeTool = lazyTool(loadPdfPageLayout, 'PdfResizeTool');
+const PdfImpositionTool = lazyTool(loadPdfPageLayout, 'PdfImpositionTool');
+const PdfSplitHalfTool = lazyTool(loadPdfPageLayout, 'PdfSplitHalfTool');
+const PdfBlankPagesTool = lazyTool(loadPdfPageLayout, 'PdfBlankPagesTool');
+const PdfAlternateMixTool = lazyTool(loadPdfPageLayout, 'PdfAlternateMixTool');
+const PdfBatesStampTool = lazyTool(loadPdfPageLayout, 'PdfBatesStampTool');
+const PdfMarginsOrientationTool = lazyTool(loadPdfPageLayout, 'PdfMarginsOrientationTool');
+const PdfCompareTool = lazyTool(loadPdfInspectConvert, 'PdfCompareTool');
+const PdfDarkInvertTool = lazyTool(loadPdfInspectConvert, 'PdfDarkInvertTool');
+const PdfRepairTool = lazyTool(loadPdfInspectConvert, 'PdfRepairTool');
+const PdfFormTool = lazyTool(loadPdfInspectConvert, 'PdfFormTool');
+const PdfSearchStatsTool = lazyTool(loadPdfInspectConvert, 'PdfSearchStatsTool');
+const TextCsvToPdfTool = lazyTool(loadPdfInspectConvert, 'TextCsvToPdfTool');
+const PdfQrStampTool = lazyTool(loadPdfInspectConvert, 'PdfQrStampTool');
+const PdfPasswordSecurityTool = lazyTool(loadPdfSecurityPassword, 'PdfPasswordSecurityTool');
+const PdfDeepInspectorTool = lazyTool(loadPdfDeepInspector, 'PdfDeepInspectorTool');
+const OfficeToPdfTool = lazyTool(loadPdfOfficeDoc, 'OfficeToPdfTool');
+const PdfToHtmlTool = lazyTool(loadPdfOfficeDoc, 'PdfToHtmlTool');
+const LatexEditorTool = lazyTool(loadPdfOfficeDoc, 'LatexEditorTool');
+const ZipCreatorTool = lazyTool(loadZipTools, 'ZipCreatorTool');
+const ZipExtractorTool = lazyTool(loadZipTools, 'ZipExtractorTool');
+const JsonFormatterTool = lazyTool(loadDataDev, 'JsonFormatterTool');
+const RegexTesterTool = lazyTool(loadDataDev, 'RegexTesterTool');
+const TimestampConverterTool = lazyTool(loadDataDev, 'TimestampConverterTool');
+const Base64HashTool = lazyTool(loadDataDev, 'Base64HashTool');
+const CsvWorkbenchTool = lazyTool(loadDataCsv, 'CsvWorkbenchTool');
+const CsvChartTool = lazyTool(loadDataCsv, 'CsvChartTool');
+const StatsCalculatorTool = lazyTool(loadDataCsv, 'StatsCalculatorTool');
+const JsonWorkbenchTool = lazyTool(loadDataJson, 'JsonWorkbenchTool');
+const JsonDiffTool = lazyTool(loadDataJson, 'JsonDiffTool');
+const MockDataGeneratorTool = lazyTool(loadDataJson, 'MockDataGeneratorTool');
+const PasswordGeneratorTool = lazyTool(loadUtilityTools, 'PasswordGeneratorTool');
+const UnitConverterTool = lazyTool(loadUtilityTools, 'UnitConverterTool');
+const WordCounterTool = lazyTool(loadUtilityTools, 'WordCounterTool');
+const QrCodeTool = lazyTool(loadUtilityTools, 'QrCodeTool');
+const ColorPickerTool = lazyTool(loadUtilityTools, 'ColorPickerTool');
+const InvoiceGeneratorTool = lazyTool(loadUtilityTools, 'InvoiceGeneratorTool');
+const UpsideDownTextTool = lazyTool(loadUtilityTools, 'UpsideDownTextTool');
+const RegexLibraryTool = lazyTool(loadDevDiffRegexJwt, 'RegexLibraryTool');
+const RegexUtilTool = lazyTool(loadDevDiffRegexJwt, 'RegexUtilTool');
+const DiffCheckerTool = lazyTool(loadDevDiffRegexJwt, 'DiffCheckerTool');
+const JwtDecoderTool = lazyTool(loadDevDiffRegexJwt, 'JwtDecoderTool');
+const JwtGeneratorTool = lazyTool(loadDevDiffRegexJwt, 'JwtGeneratorTool');
+const HashGeneratorTool = lazyTool(loadDevDiffRegexJwt, 'HashGeneratorTool');
+const FileHashTool = lazyTool(loadDevDiffRegexJwt, 'FileHashTool');
+const IdGeneratorTool = lazyTool(loadDevDiffRegexJwt, 'IdGeneratorTool');
+const TotpGeneratorTool = lazyTool(loadDevDiffRegexJwt, 'TotpGeneratorTool');
+const CryptoKeyGenTool = lazyTool(loadDevDiffRegexJwt, 'CryptoKeyGenTool');
+const Base64EncoderTool = lazyTool(loadDevEncoding, 'Base64EncoderTool');
+const Base64DecoderTool = lazyTool(loadDevEncoding, 'Base64DecoderTool');
+const TextEncodingTool = lazyTool(loadDevEncoding, 'TextEncodingTool');
+const UnicodeInspectorTool = lazyTool(loadDevEncoding, 'UnicodeInspectorTool');
+const WhitespaceVisualizerTool = lazyTool(loadDevEncoding, 'WhitespaceVisualizerTool');
+const HexViewerTool = lazyTool(loadDevEncoding, 'HexViewerTool');
+const NumberBaseConverterTool = lazyTool(loadDevEncoding, 'NumberBaseConverterTool');
+const AsciiTableTool = lazyTool(loadDevEncoding, 'AsciiTableTool');
+const CaseConverterTool = lazyTool(loadDevEncoding, 'CaseConverterTool');
+const SqlFormatterTool = lazyTool(loadDevCodeFormat, 'SqlFormatterTool');
+const SqlInsertInGeneratorTool = lazyTool(loadDevCodeFormat, 'SqlInsertInGeneratorTool');
+const YamlFormatterTool = lazyTool(loadDevCodeFormat, 'YamlFormatterTool');
+const XmlFormatterTool = lazyTool(loadDevCodeFormat, 'XmlFormatterTool');
+const HtmlCssFormatTool = lazyTool(loadDevCodeFormat, 'HtmlCssFormatTool');
+const WebPlaygroundTool = lazyTool(loadDevCodeFormat, 'WebPlaygroundTool');
+const JsPlaygroundTool = lazyTool(loadDevCodeFormat, 'JsPlaygroundTool');
+const MockJsonTool = lazyTool(loadDevCodeFormat, 'MockJsonTool');
+const CronHelperTool = lazyTool(loadDevCodeFormat, 'CronHelperTool');
+const UnixTimestampMiniTool = lazyTool(loadDevCodeFormat, 'UnixTimestampMiniTool');
+const CodeToImageTool = lazyTool(loadDevCodeFormat, 'CodeToImageTool');
+const OgImageMakerTool = lazyTool(loadDevCodeFormat, 'OgImageMakerTool');
+const UrlSuiteTool = lazyTool(loadDevWebNetGit, 'UrlSuiteTool');
+const HttpClientTool = lazyTool(loadDevWebNetGit, 'HttpClientTool');
+const RequestCodeGenTool = lazyTool(loadDevWebNetGit, 'RequestCodeGenTool');
+const HttpReferenceTool = lazyTool(loadDevWebNetGit, 'HttpReferenceTool');
+const BrowserUaKeyboardTool = lazyTool(loadDevWebNetGit, 'BrowserUaKeyboardTool');
+const GitSuiteTool = lazyTool(loadDevWebNetGit, 'GitSuiteTool');
+const NetworkChmodTool = lazyTool(loadDevWebNetGit, 'NetworkChmodTool');
+const CssDesignMathTool = lazyTool(loadDevWebNetGit, 'CssDesignMathTool');
+const MarkdownEditorPreviewTool = lazyTool(loadTextMarkdown, 'MarkdownEditorPreviewTool');
+const MarkdownHtmlConvertTool = lazyTool(loadTextMarkdown, 'MarkdownHtmlConvertTool');
+const MarkdownUtilityTool = lazyTool(loadTextMarkdown, 'MarkdownUtilityTool');
+const MarkdownDiffTool = lazyTool(loadTextMarkdown, 'MarkdownDiffTool');
+const TextAnalysisTool = lazyTool(loadTextAnalysis, 'TextAnalysisTool');
+const DuplicateAnalysisTool = lazyTool(loadTextAnalysis, 'DuplicateAnalysisTool');
+const LoremIpsumTool = lazyTool(loadTextAnalysis, 'LoremIpsumTool');
+const AllCaseConverterTool = lazyTool(loadTextAnalysis, 'AllCaseConverterTool');
+const TextCleanerTool = lazyTool(loadTextTransform, 'TextCleanerTool');
+const LineTransformTool = lazyTool(loadTextTransform, 'LineTransformTool');
+const FindReplaceTool = lazyTool(loadTextTransform, 'FindReplaceTool');
+const TextExtractorTool = lazyTool(loadTextTransform, 'TextExtractorTool');
+const TextDiffTool = lazyTool(loadTextTransform, 'TextDiffTool');
+const FancyTextGeneratorTool = lazyTool(loadTextFancyCrypto, 'FancyTextGeneratorTool');
+const TextRedactorTool = lazyTool(loadTextFancyCrypto, 'TextRedactorTool');
+const TextCryptoTool = lazyTool(loadTextFancyCrypto, 'TextCryptoTool');
+const GradientGeneratorTool = lazyTool(loadDesignColorGradient, 'GradientGeneratorTool');
+const PaletteGeneratorTool = lazyTool(loadDesignColorGradient, 'PaletteGeneratorTool');
+const ShadowGeneratorTool = lazyTool(loadDesignColorGradient, 'ShadowGeneratorTool');
+const BorderRadiusTool = lazyTool(loadDesignColorGradient, 'BorderRadiusTool');
+const TextShadowGeneratorTool = lazyTool(loadDesignColorGradient, 'TextShadowGeneratorTool');
+const GlassmorphismGeneratorTool = lazyTool(loadDesignColorGradient, 'GlassmorphismGeneratorTool');
+const NeumorphismGeneratorTool = lazyTool(loadDesignColorGradient, 'NeumorphismGeneratorTool');
+const NeoBrutalismGeneratorTool = lazyTool(loadDesignColorGradient, 'NeoBrutalismGeneratorTool');
+const CssButtonGeneratorTool = lazyTool(loadDesignColorGradient, 'CssButtonGeneratorTool');
+const CssBlobGeneratorTool = lazyTool(loadDesignColorGradient, 'CssBlobGeneratorTool');
+const CssNoiseGeneratorTool = lazyTool(loadDesignColorGradient, 'CssNoiseGeneratorTool');
+const SvgToolsSuite = lazyTool(loadDesignSvgTypeLayout, 'SvgToolsSuite');
+const FontInspectorTool = lazyTool(loadDesignSvgTypeLayout, 'FontInspectorTool');
+const TypeScaleTool = lazyTool(loadDesignSvgTypeLayout, 'TypeScaleTool');
+const FontPairingTool = lazyTool(loadDesignSvgTypeLayout, 'FontPairingTool');
+const SpacingCalculatorTool = lazyTool(loadDesignSvgTypeLayout, 'SpacingCalculatorTool');
+const ResponsiveFontCalculatorTool = lazyTool(loadDesignSvgTypeLayout, 'ResponsiveFontCalculatorTool');
+const AspectRatioTool = lazyTool(loadDesignSvgTypeLayout, 'AspectRatioTool');
+const DpiCalculatorTool = lazyTool(loadDesignSvgTypeLayout, 'DpiCalculatorTool');
+const FileInspectorTool = lazyTool(loadFilesSuite, 'FileInspectorTool');
+const FolderSizeAnalyzerTool = lazyTool(loadFilesSuite, 'FolderSizeAnalyzerTool');
+const BatchRenameTool = lazyTool(loadFilesSuite, 'BatchRenameTool');
+const DuplicateFilesTool = lazyTool(loadFilesSuite, 'DuplicateFilesTool');
+const FileCompareTool = lazyTool(loadFilesSuite, 'FileCompareTool');
+const ArchiveBrowserTool = lazyTool(loadFilesSuite, 'ArchiveBrowserTool');
+const FileCryptoTool = lazyTool(loadFilesSuite, 'FileCryptoTool');
+const ScientificCalculatorTool = lazyTool(loadUtilCalcMath, 'ScientificCalculatorTool');
+const DedicatedUnitConverterTool = lazyTool(loadUtilCalcMath, 'DedicatedUnitConverterTool');
+const PercentRatioTool = lazyTool(loadUtilCalcMath, 'PercentRatioTool');
+const MathToolkit = lazyTool(loadUtilCalcMath, 'MathToolkit');
+const NumberWordsRomanTool = lazyTool(loadUtilCalcMath, 'NumberWordsRomanTool');
+const CompoundInterestTool = lazyTool(loadUtilFinanceLifestyle, 'CompoundInterestTool');
+const InvestmentCalcSuite = lazyTool(loadUtilFinanceLifestyle, 'InvestmentCalcSuite');
+const LoanCalcSuite = lazyTool(loadUtilFinanceLifestyle, 'LoanCalcSuite');
+const ShoppingTaxSuite = lazyTool(loadUtilFinanceLifestyle, 'ShoppingTaxSuite');
+const SalaryFreelanceSuite = lazyTool(loadUtilFinanceLifestyle, 'SalaryFreelanceSuite');
+const HealthEverydaySuite = lazyTool(loadUtilFinanceLifestyle, 'HealthEverydaySuite');
+const TimeDurationTool = lazyTool(loadUtilDateTimeAudio, 'TimeDurationTool');
+const DateDiffWorkingAgeSuite = lazyTool(loadUtilDateTimeAudio, 'DateDiffWorkingAgeSuite');
+const DateFormatWeekRelativeSuite = lazyTool(loadUtilDateTimeAudio, 'DateFormatWeekRelativeSuite');
+const WorldClockTimezoneSuite = lazyTool(loadUtilDateTimeAudio, 'WorldClockTimezoneSuite');
+const StopwatchTimerPomodoroSuite = lazyTool(loadUtilDateTimeAudio, 'StopwatchTimerPomodoroSuite');
+const WebAudioToolsSuite = lazyTool(loadUtilDateTimeAudio, 'WebAudioToolsSuite');
+const WifiVcardQrTool = lazyTool(loadUtilQrBarcodeRandom, 'WifiVcardQrTool');
+const QrScannerTool = lazyTool(loadUtilQrBarcodeRandom, 'QrScannerTool');
+const BarcodeGeneratorSuite = lazyTool(loadUtilQrBarcodeRandom, 'BarcodeGeneratorSuite');
+const RandomGeneratorsSuite = lazyTool(loadUtilQrBarcodeRandom, 'RandomGeneratorsSuite');
+const BusinessDocumentStudio = lazyTool(loadBusinessSuite, 'BusinessDocumentStudio');
+const BusinessMathSuite = lazyTool(loadBusinessSuite, 'BusinessMathSuite');
+const SocialImageStudioTool = lazyTool(loadSocialSuite, 'SocialImageStudioTool');
+const SocialCharCounterTool = lazyTool(loadSocialSuite, 'SocialCharCounterTool');
+const CaptionFormatterTool = lazyTool(loadSocialSuite, 'CaptionFormatterTool');
+const HashtagFormatterTool = lazyTool(loadSocialSuite, 'HashtagFormatterTool');
+const ThreadSplitterTool = lazyTool(loadSocialSuite, 'ThreadSplitterTool');
+const PassphraseGeneratorTool = lazyTool(loadSecuritySuite, 'PassphraseGeneratorTool');
+const TokenInspectorTool = lazyTool(loadSecuritySuite, 'TokenInspectorTool');
+const RandomHexTool = lazyTool(loadSecuritySuite, 'RandomHexTool');
+const RandomBase64KeyTool = lazyTool(loadSecuritySuite, 'RandomBase64KeyTool');
+const PinGeneratorTool = lazyTool(loadSecuritySuite, 'PinGeneratorTool');
+const AudioInspectorWaveformTool = lazyTool(loadMediaAudio, 'AudioInspectorWaveformTool');
+const AudioSpectrogramTool = lazyTool(loadMediaAudio, 'AudioSpectrogramTool');
+const AudioDspSuiteTool = lazyTool(loadMediaAudio, 'AudioDspSuiteTool');
+const AudioJoinerTool = lazyTool(loadMediaAudio, 'AudioJoinerTool');
+const AudioSynthSuiteTool = lazyTool(loadMediaAudio, 'AudioSynthSuiteTool');
+const VideoInspectorTool = lazyTool(loadMediaVideo, 'VideoInspectorTool');
+const VideoFrameExtractorTool = lazyTool(loadMediaVideo, 'VideoFrameExtractorTool');
+const VideoThumbnailsTool = lazyTool(loadMediaVideo, 'VideoThumbnailsTool');
+const VideoToGifTool = lazyTool(loadMediaVideo, 'VideoToGifTool');
+const VideoProcessorTool = lazyTool(loadMediaVideo, 'VideoProcessorTool');
+const ScreenWebcamRecorderTool = lazyTool(loadMediaVideo, 'ScreenWebcamRecorderTool');
+const VoiceRecorderTool = lazyTool(loadMediaVideo, 'VoiceRecorderTool');
 
 interface ToolRunnerProps {
   toolId: string;
@@ -1409,6 +1412,8 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
         return <ScreenWebcamRecorderTool mode="webcam" />;
       case 'voice-recorder':
         return <VoiceRecorderTool />;
+      case 'resume-builder':
+        return <ResumeBuilderTool />;
       default: {
         const alternatives = TOOLS.filter((t) => t.implemented).slice(0, 6);
         return (
@@ -1497,8 +1502,8 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
         </div>
       </div>
 
-      <div className="glass-panel overflow-hidden">
-        <div className="cat-banner flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--edge)] px-5 sm:px-7 py-4">
+      <div className="glass-panel overflow-hidden print:border-0 print:shadow-none">
+        <div className="no-print cat-banner flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--edge)] px-5 sm:px-7 py-4">
           <div className="flex items-center gap-3.5">
             <span className="cat-badge flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px]">
               <ToolIcon toolId={tool.id} category={tool.category} className="h-5 w-5" />
@@ -1519,19 +1524,73 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
         </div>
 
         <div className="p-5 sm:p-7">
-          {renderToolBody()}
+          <Suspense
+            fallback={
+              <div className="py-12 text-center font-mono text-xs text-[var(--ink-3)]">
+                Loading tool workspace…
+              </div>
+            }
+          >
+            {renderToolBody()}
+          </Suspense>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line-soft)] bg-[var(--surface-2)]/50 px-5 sm:px-7 py-2.5 text-[11.5px] text-[var(--ink-3)]">
+        <div className="no-print flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line-soft)] bg-[var(--surface-2)]/50 px-5 sm:px-7 py-2.5 text-[11.5px] text-[var(--ink-3)]">
           <span className="inline-flex items-center gap-1.5 font-medium">
-            <span className="h-2 w-2 rounded-full bg-[var(--success)]" />
+            <span
+              className={`h-2 w-2 rounded-full ${
+                tool.implemented ? 'bg-[var(--success)]' : 'bg-[var(--ink-4)]'
+              }`}
+            />
             <span>
-              {tool.name} · {t('common.readyLocally')}
+              {tool.name} · {tool.implemented ? t('common.readyLocally') : 'Catalog entry'}
             </span>
           </span>
           <span>{t('common.runsInBrowser')}</span>
         </div>
       </div>
+
+      {/* Below-the-fold Overview, How-to & Local Privacy FAQs */}
+      {(() => {
+        const seo = buildToolSeoContent(tool, cat);
+        return (
+          <section className="glass-panel p-5 sm:p-7 space-y-5 no-print">
+            <div className="space-y-1.5">
+              <h2 className="text-[16px] font-extrabold tracking-tight text-[var(--ink)]">
+                About {tool.name}
+              </h2>
+              <p className="text-[13px] leading-relaxed text-[var(--ink-2)]">{seo.overview}</p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 border-t border-[var(--line-soft)] pt-4">
+              <div className="space-y-2">
+                <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--ink-3)]">
+                  How to use
+                </h3>
+                <ol className="list-decimal pl-4 space-y-1.5 text-[12.5px] leading-relaxed text-[var(--ink-2)]">
+                  {seo.steps.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+              </div>
+
+              <div className="space-y-2.5">
+                <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--ink-3)]">
+                  Frequently asked questions
+                </h3>
+                <dl className="space-y-2.5">
+                  {seo.faqs.map((item) => (
+                    <div key={item.q} className="space-y-0.5">
+                      <dt className="text-[12.5px] font-bold text-[var(--ink)]">{item.q}</dt>
+                      <dd className="text-[12px] leading-relaxed text-[var(--ink-2)]">{item.a}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* Related Tools in Category */}
       {(() => {
@@ -1546,10 +1605,10 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               {related.map((rel) => (
-                <button
+                <RouteLink
                   key={rel.id}
-                  type="button"
-                  onClick={() => onOpenTool(rel.id)}
+                  to={{ view: 'tool', toolId: rel.id }}
+                  onNavigate={() => onOpenTool(rel.id)}
                   className="glass-pill rounded-md p-3 text-left flex items-center gap-2.5 group"
                 >
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-[var(--cat-tint)] border border-[var(--cat-border)] text-[var(--text-primary)] group-hover:bg-[var(--cat)] group-hover:text-[#111110] transition">
@@ -1563,7 +1622,7 @@ export const ToolRunner: React.FC<ToolRunnerProps> = ({
                       /tools/{getCanonicalToolSlug(rel.id)}/
                     </div>
                   </div>
-                </button>
+                </RouteLink>
               ))}
             </div>
           </section>

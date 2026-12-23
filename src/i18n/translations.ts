@@ -67,7 +67,7 @@ export const EN_MESSAGES = {
   'partner.adFree': 'Ad-free',
   'partner.slot1': 'Sponsor slot 01',
   'partner.slot2': 'Sponsor slot 02',
-  'partner.reachUsers': 'Reach 4M+ privacy-first users.',
+  'partner.reachUsers': 'Reach privacy-first developers & creators.',
   'partner.sponsorCta': 'Sponsor Jellykit',
   'partner.supportBtn': 'Support',
 
@@ -208,7 +208,7 @@ export const TRANSLATIONS: Record<string, TranslationBundle> = {
     'partner.adFree': '无广告',
     'partner.slot1': '赞助席位 01',
     'partner.slot2': '赞助席位 02',
-    'partner.reachUsers': '触达 400 万+ 注重隐私的用户。',
+    'partner.reachUsers': '触达注重隐私的开发者与创作者。',
     'partner.sponsorCta': '赞助 Jellykit',
     'partner.supportBtn': '支持',
     'dash.quickActions': '快捷操作',
@@ -333,7 +333,7 @@ export const TRANSLATIONS: Record<string, TranslationBundle> = {
     'partner.adFree': '広告なし',
     'partner.slot1': 'スポンサー枠 01',
     'partner.slot2': 'スポンサー枠 02',
-    'partner.reachUsers': '400万人以上のプライバシー重視ユーザーへ。',
+    'partner.reachUsers': 'プライバシー重視の開発者・クリエイターへ。',
     'partner.sponsorCta': 'スポンサーになる',
     'partner.supportBtn': '支援',
     'dash.quickActions': 'クイックアクション',
@@ -437,7 +437,7 @@ export const TRANSLATIONS: Record<string, TranslationBundle> = {
     'partner.adFree': 'Sin anuncios',
     'partner.slot1': 'Espacio 01',
     'partner.slot2': 'Espacio 02',
-    'partner.reachUsers': 'Llega a más de 4M de usuarios.',
+    'partner.reachUsers': 'Llega a creadores y desarrolladores.',
     'partner.sponsorCta': 'Patrocinar Jellykit',
     'partner.supportBtn': 'Apoyar',
     'dash.quickActions': 'Acciones rápidas',
@@ -541,7 +541,7 @@ export const TRANSLATIONS: Record<string, TranslationBundle> = {
     'partner.adFree': 'Sans pub',
     'partner.slot1': 'Emplacement 01',
     'partner.slot2': 'Emplacement 02',
-    'partner.reachUsers': 'Touchez 4M+ utilisateurs.',
+    'partner.reachUsers': 'Touchez développeurs et créateurs.',
     'partner.sponsorCta': 'Sponsoriser Jellykit',
     'partner.supportBtn': 'Soutenir',
     'dash.quickActions': 'Actions rapides',
@@ -645,7 +645,7 @@ export const TRANSLATIONS: Record<string, TranslationBundle> = {
     'partner.adFree': 'Werbefrei',
     'partner.slot1': 'Sponsor-Platz 01',
     'partner.slot2': 'Sponsor-Platz 02',
-    'partner.reachUsers': '4M+ datenschutzbewusste Nutzer.',
+    'partner.reachUsers': 'Erreiche datenschutzbewusste Entwickler.',
     'partner.sponsorCta': 'Jellykit sponsern',
     'partner.supportBtn': 'Support',
     'dash.quickActions': 'Schnellaktionen',
@@ -749,7 +749,7 @@ export const TRANSLATIONS: Record<string, TranslationBundle> = {
     'partner.adFree': 'विज्ञापन-मुक्त',
     'partner.slot1': 'स्पॉन्सर स्लॉट 01',
     'partner.slot2': 'स्पॉन्सर स्लॉट 02',
-    'partner.reachUsers': '40 लाख+ प्राइवेसी-प्रथम यूज़र्स तक पहुँचें।',
+    'partner.reachUsers': 'प्राइवेसी-प्रथम डेवलपर्स और क्रिएटर्स तक पहुँचें।',
     'partner.sponsorCta': 'Jellykit को स्पॉन्सर करें',
     'partner.supportBtn': 'सहयोग',
     'dash.quickActions': 'त्वरित क्रियाएँ',
@@ -1500,6 +1500,10 @@ export function translate(
   key: TranslationKey,
   vars?: Record<string, string | number>
 ): string {
+  if (key === 'dash.toolsCountLabel' && Number(vars?.count) === 1) {
+    if (code === 'EN') return '1 tool';
+    if (code === 'DE') return '1 Tool';
+  }
   const bundle = TRANSLATIONS[code] ?? EN_MESSAGES;
   let text = bundle[key] ?? EN_MESSAGES[key];
   if (vars) {

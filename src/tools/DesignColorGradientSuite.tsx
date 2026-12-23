@@ -162,7 +162,9 @@ export const GradientGeneratorTool: React.FC = () => {
           style={{ background: cssVal }}
         />
         <div className="glass-recessed rounded-lg p-3.5 flex items-center justify-between gap-3">
-          <code className="font-mono text-xs break-all text-[var(--text-primary)]">{cssRule}</code>
+          <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs text-[var(--text-primary)]">
+            {cssRule}
+          </code>
           <button
             type="button"
             onClick={() => void copy(cssRule, 'grad')}

@@ -23,11 +23,16 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { LANGUAGES, TOOLS, formatBytes, getCategoryMeta, getToolById } from '../data/catalog';
-import { BUY_ME_A_COFFEE_URL } from '../config/support';
+import {
+  BUY_ME_A_COFFEE_URL,
+  CONTACT_EMAIL,
+  CREATOR_NAME,
+} from '../config/support';
 import { useI18n } from '../i18n/I18nContext';
 import { BLOG_POSTS, getBlogPostBySlug } from '../data/blogPosts';
 import { CategoryIcon } from './GlassUI';
 import { ToolIcon } from './ToolIcons';
+import { RouteLink } from './RouteLink';
 import type { ActiveRoute, RecentFileEntry, ThemePreference } from '../types/jellykit';
 
 /* ---------------- SHARED STORAGE & CAPABILITY HOOKS ---------------- */
@@ -202,10 +207,10 @@ export const RecentFilesPage: React.FC<{
       ) : (
         <div className="glass-recessed rounded-md overflow-hidden hairline-divide">
           {recentFiles.map((entry) => (
-            <button
+            <RouteLink
               key={entry.id}
-              type="button"
-              onClick={() => onOpenTool(entry.toolId)}
+              to={{ view: 'tool', toolId: entry.toolId }}
+              onNavigate={() => onOpenTool(entry.toolId)}
               className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-black/4 dark:hover:bg-white/5 transition"
             >
               <div className="min-w-0">
@@ -218,7 +223,7 @@ export const RecentFilesPage: React.FC<{
                 </div>
               </div>
               <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
-            </button>
+            </RouteLink>
           ))}
         </div>
       )}
@@ -269,9 +274,9 @@ export const FavoritesPage: React.FC<{
                   key={tool.id}
                   className="flex items-center justify-between gap-3 px-4 py-3"
                 >
-                  <button
-                    type="button"
-                    onClick={() => onOpenTool(tool.id)}
+                  <RouteLink
+                    to={{ view: 'tool', toolId: tool.id }}
+                    onNavigate={() => onOpenTool(tool.id)}
                     className="flex items-center gap-3 min-w-0 flex-1 text-left hover:opacity-80 transition"
                   >
                     <CategoryIcon
@@ -286,7 +291,7 @@ export const FavoritesPage: React.FC<{
                         {cat.shortName}
                       </div>
                     </div>
-                  </button>
+                  </RouteLink>
                   <button
                     type="button"
                     onClick={() => onToggleFavorite(tool.id)}
@@ -321,35 +326,35 @@ export const BlogPage: React.FC<{
 
     return (
       <div className="mx-auto max-w-3xl px-4 sm:px-6 py-8 space-y-6">
-        <button
-          type="button"
-          onClick={() => onNavigate({ view: 'blog' })}
+        <RouteLink
+          to={{ view: 'blog' }}
+          onNavigate={() => onNavigate({ view: 'blog' })}
           className="glass-pill inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>All posts</span>
-        </button>
+        </RouteLink>
 
         <article className="glass-panel rounded-lg p-6 sm:p-8 space-y-6">
           <header className="space-y-3 border-b border-[var(--border-plate)] pb-5">
             <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-[var(--text-muted)]">
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'blog' })}
+              <RouteLink
+                to={{ view: 'blog' }}
+                onNavigate={() => onNavigate({ view: 'blog' })}
                 className="font-semibold uppercase text-[var(--accent)] hover:underline"
               >
                 Blog
-              </button>
+              </RouteLink>
               <span>·</span>
               <span>{post.date}</span>
               <span>·</span>
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'contact' })}
+              <RouteLink
+                to={{ view: 'contact' }}
+                onNavigate={() => onNavigate({ view: 'contact' })}
                 className="hover:text-[var(--text-primary)] transition"
               >
                 By {post.author}
-              </button>
+              </RouteLink>
             </div>
             <h1 className="text-2xl sm:text-3xl font-semibold leading-tight text-[var(--text-primary)]">
               {post.title}
@@ -388,10 +393,10 @@ export const BlogPage: React.FC<{
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {relatedTools.map((tool) => (
-                  <button
+                  <RouteLink
                     key={tool.id}
-                    type="button"
-                    onClick={() => onOpenTool(tool.id)}
+                    to={{ view: 'tool', toolId: tool.id }}
+                    onNavigate={() => onOpenTool(tool.id)}
                     className="glass-recessed rounded-md p-3 text-left flex items-center justify-between gap-2.5 hover:border-[var(--accent)] transition group"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -408,7 +413,7 @@ export const BlogPage: React.FC<{
                       </div>
                     </div>
                     <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
-                  </button>
+                  </RouteLink>
                 ))}
               </div>
             </nav>
@@ -439,14 +444,14 @@ export const BlogPage: React.FC<{
         </article>
 
         <div>
-          <button
-            type="button"
-            onClick={() => onNavigate({ view: 'blog' })}
+          <RouteLink
+            to={{ view: 'blog' }}
+            onNavigate={() => onNavigate({ view: 'blog' })}
             className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[var(--accent)] hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>All posts</span>
-          </button>
+          </RouteLink>
         </div>
       </div>
     );
@@ -477,10 +482,10 @@ export const BlogPage: React.FC<{
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {BLOG_POSTS.map((entry) => (
-          <button
+          <RouteLink
             key={entry.slug}
-            type="button"
-            onClick={() => onNavigate({ view: 'blog', slug: entry.slug })}
+            to={{ view: 'blog', slug: entry.slug }}
+            onNavigate={() => onNavigate({ view: 'blog', slug: entry.slug })}
             className="glass-panel glass-interactive rounded-lg p-5 sm:p-6 text-left flex flex-col justify-between gap-4 group"
           >
             <div className="space-y-2">
@@ -496,7 +501,7 @@ export const BlogPage: React.FC<{
               <span>READ POST</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </div>
-          </button>
+          </RouteLink>
         ))}
       </div>
     </div>
@@ -544,15 +549,15 @@ export const PrivacyPage: React.FC<{
         <span>Back</span>
       </button>
 
-      {/* Dark Hero Header */}
-      <div className="glass-obsidian rounded-lg p-6 sm:p-8 text-[#f2f0ea] space-y-4">
-        <div className="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+      {/* Theme-safe Obsidian Hero Header */}
+      <div className="rounded-[14px] border border-[var(--edge-strong)] bg-[#181715] p-6 sm:p-8 text-[#f2f0ea] shadow-[var(--sh-lg)] space-y-4">
+        <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[#8ea2ff]">
           Privacy Center
         </div>
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight uppercase">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight uppercase text-[#f2f0ea]">
           Your files stay here.
         </h1>
-        <p className="max-w-2xl text-sm text-white/75 leading-relaxed">
+        <p className="max-w-2xl text-sm text-[#d2cec4] leading-relaxed">
           Your files are processed inside this browser. Nothing is uploaded for processing. No
           account is required. What is stored, is stored in this browser, and you can erase it at
           any time.
@@ -583,11 +588,11 @@ export const PrivacyPage: React.FC<{
           ].map((item) => (
             <div
               key={item.title}
-              className="rounded-md bg-[#111110] border border-white/10 p-4 space-y-1.5"
+              className="rounded-md bg-[#23211e] border border-white/15 p-4 space-y-1.5 text-[#f2f0ea]"
             >
-              <item.icon className="h-4 w-4 text-[#38b86d]" />
-              <h2 className="text-sm font-medium">{item.title}</h2>
-              <p className="text-xs text-white/65 leading-relaxed">{item.desc}</p>
+              <item.icon className="h-4 w-4 text-[#5fd99a]" />
+              <h2 className="text-sm font-semibold text-[#f2f0ea]">{item.title}</h2>
+              <p className="text-xs text-[#c8c3b8] leading-relaxed">{item.desc}</p>
             </div>
           ))}
         </div>
@@ -612,10 +617,11 @@ export const PrivacyPage: React.FC<{
             What the network is used for
           </h2>
           <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
-            Network requests are only used to fetch the application bundle and styles from the
-            static host. Untrusted markup inside tools is sanitized locally—SVG preview strips
-            scripts and external references, and Markdown preview blocks remote images unless you
-            explicitly enable them.
+            Network requests fetch the application bundle and self-hosted fonts/styles from the
+            static host, plus read-only sponsor card entries from the configured Google Sheets feed
+            when sponsors are active. Untrusted markup inside tools is sanitized locally—SVG preview
+            strips scripts and external references, and Markdown preview blocks remote images unless
+            you explicitly enable them.
           </p>
         </section>
 
@@ -650,13 +656,13 @@ export const PrivacyPage: React.FC<{
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={onOpenSettings}
+              <RouteLink
+                to={{ view: 'settings' }}
+                onNavigate={onOpenSettings}
                 className="glass-pill rounded-md px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 Open Settings
-              </button>
+              </RouteLink>
               <button
                 type="button"
                 onClick={handleErase}
@@ -732,8 +738,9 @@ export const PrivacyPage: React.FC<{
             Visit counts
           </h2>
           <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
-            If lightweight aggregate visit counts are enabled on the live site, they never use cookies,
-            never store raw IP addresses, and never see your files, text inputs, or tool results.
+            Third-party analytics scripts and ad trackers are not loaded on this site, and cookies
+            are never used. Your file inputs, text inputs, and tool results remain strictly on your
+            device.
           </p>
         </section>
 
@@ -756,27 +763,19 @@ export const PrivacyPage: React.FC<{
               <span>Buy me a coffee</span>
             </a>
             <a
-              href="mailto:abhinavjha10715@gmail.com?subject=Jellykit%3A%20privacy%20question"
+              href={`mailto:${CONTACT_EMAIL}?subject=Jellykit%3A%20privacy%20question`}
               className="glass-pill inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-xs font-medium text-[var(--text-primary)]"
             >
               <Mail className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-              <span>abhinavjha10715@gmail.com</span>
+              <span>{CONTACT_EMAIL}</span>
             </a>
-            <a
-              href="https://x.com/AbhinavXJ"
-              target="_blank"
-              rel="noreferrer"
-              className="glass-pill rounded-md px-3.5 py-2 text-xs font-medium text-[var(--text-primary)]"
-            >
-              @AbhinavXJ on X
-            </a>
-            <button
-              type="button"
-              onClick={onOpenContact}
+            <RouteLink
+              to={{ view: 'contact' }}
+              onNavigate={onOpenContact}
               className="glass-pill rounded-md px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
               Contact page →
-            </button>
+            </RouteLink>
           </div>
         </section>
       </div>
@@ -945,13 +944,13 @@ export const SettingsPage: React.FC<{
               <p className="text-xs text-[var(--text-muted)]">
                 Remember the names, sizes and small thumbnails of files you open so they appear on
                 the dashboard and in{' '}
-                <button
-                  type="button"
-                  onClick={onOpenRecent}
+                <RouteLink
+                  to={{ view: 'recent' }}
+                  onNavigate={onOpenRecent}
                   className="text-[var(--accent)] hover:underline"
                 >
                   Recent
-                </button>
+                </RouteLink>
                 .
               </p>
             </div>
@@ -1065,14 +1064,14 @@ export const SettingsPage: React.FC<{
                 {formatBytes(usedBytes)} stored by this app in this browser. Includes saved
                 projects, favorites, history and preferences.
               </p>
-              <button
-                type="button"
-                onClick={onOpenPrivacy}
+              <RouteLink
+                to={{ view: 'privacy' }}
+                onNavigate={onOpenPrivacy}
                 className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[var(--accent)] hover:underline"
               >
                 <span>How your data is handled</span>
                 <ArrowRight className="h-3 w-3" />
-              </button>
+              </RouteLink>
             </div>
             <button
               type="button"
@@ -1111,9 +1110,10 @@ export const SettingsPage: React.FC<{
 
 /* ---------------- 6. CONTACT PAGE (/contact/) ---------------- */
 export const ContactPage: React.FC<{
+  subject?: 'sponsorship';
   onNavigate: (route: ActiveRoute) => void;
   onBack: () => void;
-}> = ({ onNavigate, onBack }) => (
+}> = ({ subject, onNavigate, onBack }) => (
   <div className="mx-auto max-w-4xl px-4 sm:px-6 py-8 space-y-6">
     <button
       type="button"
@@ -1124,42 +1124,65 @@ export const ContactPage: React.FC<{
       <span>Back</span>
     </button>
 
+    {subject === 'sponsorship' && (
+      <div className="glass-panel rounded-lg border-2 border-[var(--accent)] p-5 sm:p-6 space-y-3">
+        <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">
+          Sponsorship & Partnerships
+        </div>
+        <h2 className="text-lg sm:text-xl font-semibold text-[var(--text-primary)]">
+          Partner with Jellykit
+        </h2>
+        <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
+          Sponsor slots appear cleanly on the Jellykit workbench with zero third-party ad trackers. Reach developers, creators, and teams who value fast, browser-native privacy tools.
+        </p>
+        <div className="flex flex-wrap gap-2.5 pt-1">
+          <a
+            href={`mailto:${CONTACT_EMAIL}?subject=Jellykit%3A%20Sponsorship%20%26%20Partnership`}
+            className="hw-primary inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold"
+          >
+            <Mail className="h-3.5 w-3.5" />
+            <span>Email sponsorship inquiry</span>
+          </a>
+        </div>
+      </div>
+    )}
+
     <div className="glass-panel rounded-lg p-6 sm:p-8 space-y-5">
       <div className="space-y-2">
         <h1 className="text-2xl sm:text-3xl font-semibold text-[var(--text-primary)]">Contact</h1>
         <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)]">
-          Jellykit is built by Abhinav Jha (
-          <button
-            type="button"
-            onClick={() => onNavigate({ view: 'blog', slug: 'official-jellykit-site' })}
+          Jellykit is maintained by {CREATOR_NAME} (
+          <RouteLink
+            to={{ view: 'blog', slug: 'official-jellykit-site' }}
+            onNavigate={() => onNavigate({ view: 'blog', slug: 'official-jellykit-site' })}
             className="text-[var(--accent)] hover:underline"
           >
             about Jellykit
-          </button>
-          ). The fastest way to reach me is on X or by email.
+          </RouteLink>
+          ). The fastest way to reach out is by email.
         </p>
       </div>
 
       <div className="flex flex-wrap gap-2.5">
         <a
-          href="https://x.com/AbhinavXJ"
-          target="_blank"
-          rel="noreferrer"
+          href={`mailto:${CONTACT_EMAIL}?subject=${subject === 'sponsorship' ? 'Jellykit%3A%20Sponsorship' : 'Jellykit'}`}
           className="hw-primary inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-semibold"
         >
-          <span>@AbhinavXJ on X</span>
-          <ExternalLink className="h-3.5 w-3.5" />
+          <Mail className="h-3.5 w-3.5" />
+          <span>{CONTACT_EMAIL}</span>
         </a>
         <a
-          href="mailto:abhinavjha10715@gmail.com?subject=Jellykit"
+          href={BUY_ME_A_COFFEE_URL}
+          target="_blank"
+          rel="noreferrer"
           className="glass-pill inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-xs font-medium text-[var(--text-primary)]"
         >
-          <Mail className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-          <span>abhinavjha10715@gmail.com</span>
+          <Coffee className="h-3.5 w-3.5" />
+          <span>Buy me a coffee</span>
         </a>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
         {[
           {
             icon: Bug,
@@ -1179,6 +1202,12 @@ export const ContactPage: React.FC<{
             desc: 'Feedback, ideas, or just letting me know Jellykit saved you time, all welcome.',
             subject: 'Jellykit%3A%20feedback',
           },
+          {
+            icon: Mail,
+            title: 'Sponsor Jellykit',
+            desc: 'Feature your product or developer tool in Jellykit’s sponsor & partner slots without third-party ad tracking.',
+            subject: 'Jellykit%3A%20Sponsorship%20%26%20Partnership',
+          },
         ].map((card) => (
           <div
             key={card.title}
@@ -1192,7 +1221,7 @@ export const ContactPage: React.FC<{
               <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{card.desc}</p>
             </div>
             <a
-              href={`mailto:abhinavjha10715@gmail.com?subject=${card.subject}`}
+              href={`mailto:${CONTACT_EMAIL}?subject=${card.subject}`}
               className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-[var(--accent)] hover:underline"
             >
               <span>Email me</span>
@@ -1214,13 +1243,13 @@ export const ContactPage: React.FC<{
           <span>buy me a coffee</span>
         </a>
         <span>. Read how your files are handled in the</span>
-        <button
-          type="button"
-          onClick={() => onNavigate({ view: 'privacy' })}
+        <RouteLink
+          to={{ view: 'privacy' }}
+          onNavigate={() => onNavigate({ view: 'privacy' })}
           className="font-medium text-[var(--accent)] hover:underline"
         >
           Privacy Center
-        </button>
+        </RouteLink>
         <span>.</span>
       </div>
     </div>

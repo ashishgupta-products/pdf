@@ -1,24 +1,13 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { AmbientBackdrop } from './components/GlassUI';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { MobileBottomNav } from './components/MobileBottomNav';
-import { MobileToolsSheet } from './components/MobileToolsSheet';
-import { SpotlightModal } from './components/SpotlightModal';
 import { DashboardView } from './components/DashboardView';
-import { CategoryView } from './components/CategoryView';
-import { ToolRunner } from './components/ToolRunner';
-import {
-  RecentFilesPage,
-  FavoritesPage,
-  BlogPage,
-  PrivacyPage,
-  SettingsPage,
-  ContactPage,
-} from './components/StaticPages';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { getToolById } from './data/catalog';
-import { getRouteTitle, pathToRoute, routeToPath } from './utils/router';
+import { pathToRoute, routeToPath } from './utils/router';
+import { applyRouteSeo } from './utils/seo';
 import { trackPageView } from './utils/analytics';
 import { I18nProvider } from './i18n/I18nContext';
 import type {
@@ -28,6 +17,37 @@ import type {
   ThemeMode,
   ThemePreference,
 } from './types/jellykit';
+
+const CategoryView = lazy(() =>
+  import('./components/CategoryView').then((m) => ({ default: m.CategoryView }))
+);
+const ToolRunner = lazy(() =>
+  import('./components/ToolRunner').then((m) => ({ default: m.ToolRunner }))
+);
+const SpotlightModal = lazy(() =>
+  import('./components/SpotlightModal').then((m) => ({ default: m.SpotlightModal }))
+);
+const MobileToolsSheet = lazy(() =>
+  import('./components/MobileToolsSheet').then((m) => ({ default: m.MobileToolsSheet }))
+);
+const RecentFilesPage = lazy(() =>
+  import('./components/StaticPages').then((m) => ({ default: m.RecentFilesPage }))
+);
+const FavoritesPage = lazy(() =>
+  import('./components/StaticPages').then((m) => ({ default: m.FavoritesPage }))
+);
+const BlogPage = lazy(() =>
+  import('./components/StaticPages').then((m) => ({ default: m.BlogPage }))
+);
+const PrivacyPage = lazy(() =>
+  import('./components/StaticPages').then((m) => ({ default: m.PrivacyPage }))
+);
+const SettingsPage = lazy(() =>
+  import('./components/StaticPages').then((m) => ({ default: m.SettingsPage }))
+);
+const ContactPage = lazy(() =>
+  import('./components/StaticPages').then((m) => ({ default: m.ContactPage }))
+);
 
 export function App() {
   const [themePref, setThemePref] = useLocalStorage<ThemePreference>('jellykit-theme', 'light');
@@ -52,7 +72,7 @@ export function App() {
   );
 
   const [route, setRoute] = useState<ActiveRoute>(() =>
-    pathToRoute(window.location.pathname)
+    pathToRoute(window.location.pathname, window.location.search)
   );
   const [returnRoute, setReturnRoute] = useState<ActiveRoute>({ view: 'dashboard' });
   const [toolPayload, setToolPayload] = useState<DroppedPayload | undefined>(undefined);
@@ -81,20 +101,20 @@ export function App() {
     }
   }, [resolvedTheme]);
 
-  // Sync document title & record lightweight session-deduped page views
+  // Sync document SEO metadata, JSON-LD & record lightweight session-deduped page views
   useEffect(() => {
-    document.title = getRouteTitle(route);
+    applyRouteSeo(route);
     trackPageView(routeToPath(route));
   }, [route]);
 
   useEffect(() => {
     const targetPath = routeToPath(route);
-    if (window.location.pathname !== targetPath) {
+    if (window.location.pathname + window.location.search !== targetPath) {
       window.history.replaceState(null, '', targetPath);
     }
     const onPopState = () => {
       setToolPayload(undefined);
-      setRoute(pathToRoute(window.location.pathname));
+      setRoute(pathToRoute(window.location.pathname, window.location.search));
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -169,7 +189,7 @@ export function App() {
       const next: ActiveRoute = { view: 'tool', toolId };
       setRoute(next);
       const nextPath = routeToPath(next);
-      if (window.location.pathname !== nextPath) {
+      if (window.location.pathname + window.location.search !== nextPath) {
         window.history.pushState(null, '', nextPath);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -205,7 +225,7 @@ export function App() {
       setReturnRoute(next);
     }
     const nextPath = routeToPath(next);
-    if (window.location.pathname !== nextPath) {
+    if (window.location.pathname + window.location.search !== nextPath) {
       window.history.pushState(null, '', nextPath);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -262,99 +282,110 @@ export function App() {
             />
           )}
 
-          {route.view === 'category' && (
-            <CategoryView
-              categoryId={route.categoryId}
-              favorites={favorites}
-              onToggleFavorite={toggleFavorite}
-              onOpenTool={(id) => openTool(id)}
-              onNavigateCategory={(catId) => navigate({ view: 'category', categoryId: catId })}
-              onBack={() => navigate(returnRoute)}
-            />
-          )}
-
-          {route.view === 'tool' && (
-            <ToolRunner
-              toolId={route.toolId}
-              payload={toolPayload}
-              isFavorite={favorites.includes(route.toolId)}
-              onToggleFavorite={toggleFavorite}
-              onRecordFile={recordFile}
-              onOpenTool={(id) => openTool(id)}
-              onBack={() => navigate(returnRoute)}
-            />
-          )}
-
-          {route.view === 'blog' && (
-            <BlogPage
-              slug={route.slug}
-              onNavigate={navigate}
-              onOpenTool={(id) => openTool(id)}
-              onBack={() =>
-                navigate(returnRoute.view === 'blog' ? { view: 'dashboard' } : returnRoute)
+          {route.view !== 'dashboard' && (
+            <Suspense
+              fallback={
+                <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 py-12 font-mono text-xs text-[var(--ink-3)]">
+                  Loading view…
+                </div>
               }
-            />
-          )}
+            >
+              {route.view === 'category' && (
+                <CategoryView
+                  categoryId={route.categoryId}
+                  favorites={favorites}
+                  onToggleFavorite={toggleFavorite}
+                  onOpenTool={(id) => openTool(id)}
+                  onNavigateCategory={(catId) => navigate({ view: 'category', categoryId: catId })}
+                  onBack={() => navigate(returnRoute)}
+                />
+              )}
 
-          {route.view === 'recent' && (
-            <RecentFilesPage
-              recentFiles={recentFiles}
-              onClear={() => setRecentFiles([])}
-              onOpenTool={(id) => openTool(id)}
-              onBack={() => navigate(returnRoute)}
-            />
-          )}
+              {route.view === 'tool' && (
+                <ToolRunner
+                  toolId={route.toolId}
+                  payload={toolPayload}
+                  isFavorite={favorites.includes(route.toolId)}
+                  onToggleFavorite={toggleFavorite}
+                  onRecordFile={recordFile}
+                  onOpenTool={(id) => openTool(id)}
+                  onBack={() => navigate(returnRoute)}
+                />
+              )}
 
-          {route.view === 'favorites' && (
-            <FavoritesPage
-              favorites={favorites}
-              onToggleFavorite={toggleFavorite}
-              onOpenTool={(id) => openTool(id)}
-              onBack={() => navigate(returnRoute)}
-            />
-          )}
+              {route.view === 'blog' && (
+                <BlogPage
+                  slug={route.slug}
+                  onNavigate={navigate}
+                  onOpenTool={(id) => openTool(id)}
+                  onBack={() =>
+                    navigate(returnRoute.view === 'blog' ? { view: 'dashboard' } : returnRoute)
+                  }
+                />
+              )}
 
-          {route.view === 'privacy' && (
-            <PrivacyPage
-              recentCount={recentFiles.length}
-              favoritesCount={favorites.length}
-              trackRecent={trackRecent}
-              keepFileCopies={keepFileCopies}
-              onOpenSettings={() => navigate({ view: 'settings' })}
-              onOpenContact={() => navigate({ view: 'contact' })}
-              onEraseLocalData={eraseAllLocalData}
-              onBack={() => navigate({ view: 'dashboard' })}
-            />
-          )}
+              {route.view === 'recent' && (
+                <RecentFilesPage
+                  recentFiles={recentFiles}
+                  onClear={() => setRecentFiles([])}
+                  onOpenTool={(id) => openTool(id)}
+                  onBack={() => navigate(returnRoute)}
+                />
+              )}
 
-          {route.view === 'settings' && (
-            <SettingsPage
-              themePref={themePref}
-              language={language}
-              trackRecent={trackRecent}
-              keepFileCopies={keepFileCopies}
-              sidebarCollapsed={sidebarCollapsed}
-              recentCount={recentFiles.length}
-              recentToolsCount={recentToolIds.length}
-              onChangeThemePref={setThemePref}
-              onChangeLanguage={setLanguage}
-              onToggleTrackRecent={() => setTrackRecent((v) => !v)}
-              onClearRecent={() => setRecentFiles([])}
-              onToggleKeepFileCopies={() => setKeepFileCopies((v) => !v)}
-              onToggleSidebar={() => setSidebarCollapsed((v) => !v)}
-              onClearToolHistory={() => setRecentToolIds([])}
-              onResetWorkspace={eraseAllLocalData}
-              onOpenRecent={() => navigate({ view: 'recent' })}
-              onOpenPrivacy={() => navigate({ view: 'privacy' })}
-              onBack={() => navigate({ view: 'dashboard' })}
-            />
-          )}
+              {route.view === 'favorites' && (
+                <FavoritesPage
+                  favorites={favorites}
+                  onToggleFavorite={toggleFavorite}
+                  onOpenTool={(id) => openTool(id)}
+                  onBack={() => navigate(returnRoute)}
+                />
+              )}
 
-          {route.view === 'contact' && (
-            <ContactPage
-              onNavigate={navigate}
-              onBack={() => navigate({ view: 'dashboard' })}
-            />
+              {route.view === 'privacy' && (
+                <PrivacyPage
+                  recentCount={recentFiles.length}
+                  favoritesCount={favorites.length}
+                  trackRecent={trackRecent}
+                  keepFileCopies={keepFileCopies}
+                  onOpenSettings={() => navigate({ view: 'settings' })}
+                  onOpenContact={() => navigate({ view: 'contact' })}
+                  onEraseLocalData={eraseAllLocalData}
+                  onBack={() => navigate({ view: 'dashboard' })}
+                />
+              )}
+
+              {route.view === 'settings' && (
+                <SettingsPage
+                  themePref={themePref}
+                  language={language}
+                  trackRecent={trackRecent}
+                  keepFileCopies={keepFileCopies}
+                  sidebarCollapsed={sidebarCollapsed}
+                  recentCount={recentFiles.length}
+                  recentToolsCount={recentToolIds.length}
+                  onChangeThemePref={setThemePref}
+                  onChangeLanguage={setLanguage}
+                  onToggleTrackRecent={() => setTrackRecent((v) => !v)}
+                  onClearRecent={() => setRecentFiles([])}
+                  onToggleKeepFileCopies={() => setKeepFileCopies((v) => !v)}
+                  onToggleSidebar={() => setSidebarCollapsed((v) => !v)}
+                  onClearToolHistory={() => setRecentToolIds([])}
+                  onResetWorkspace={eraseAllLocalData}
+                  onOpenRecent={() => navigate({ view: 'recent' })}
+                  onOpenPrivacy={() => navigate({ view: 'privacy' })}
+                  onBack={() => navigate({ view: 'dashboard' })}
+                />
+              )}
+
+              {route.view === 'contact' && (
+                <ContactPage
+                  subject={route.subject}
+                  onNavigate={navigate}
+                  onBack={() => navigate({ view: 'dashboard' })}
+                />
+              )}
+            </Suspense>
           )}
         </main>
       </div>
@@ -376,22 +407,30 @@ export function App() {
         }}
       />
 
-      <MobileToolsSheet
-        open={toolsSheetOpen}
-        route={route}
-        onClose={() => setToolsSheetOpen(false)}
-        onNavigate={navigate}
-        onOpenSearch={() => setSearchOpen(true)}
-      />
+      {(toolsSheetOpen || searchOpen) && (
+        <Suspense fallback={null}>
+          {toolsSheetOpen && (
+            <MobileToolsSheet
+              open={toolsSheetOpen}
+              route={route}
+              onClose={() => setToolsSheetOpen(false)}
+              onNavigate={navigate}
+              onOpenSearch={() => setSearchOpen(true)}
+            />
+          )}
 
-      <SpotlightModal
-        open={searchOpen}
-        recentToolIds={recentToolIds}
-        favorites={favorites}
-        onClose={() => setSearchOpen(false)}
-        onSelectTool={(id) => openTool(id)}
-        onNavigate={navigate}
-      />
+          {searchOpen && (
+            <SpotlightModal
+              open={searchOpen}
+              recentToolIds={recentToolIds}
+              favorites={favorites}
+              onClose={() => setSearchOpen(false)}
+              onSelectTool={(id) => openTool(id)}
+              onNavigate={navigate}
+            />
+          )}
+        </Suspense>
+      )}
     </div>
     </I18nProvider>
   );

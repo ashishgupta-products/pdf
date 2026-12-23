@@ -66,7 +66,7 @@ export type ActiveRoute =
   | { view: 'favorites' }
   | { view: 'privacy' }
   | { view: 'settings' }
-  | { view: 'contact' };
+  | { view: 'contact'; subject?: 'sponsorship' };
 
 export type ThemeMode = 'light' | 'dark';
 export type ThemePreference = 'light' | 'dark' | 'system';

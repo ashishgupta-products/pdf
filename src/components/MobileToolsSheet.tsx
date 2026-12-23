@@ -3,6 +3,7 @@ import { Search, X } from 'lucide-react';
 import { CATEGORIES, TOOLS, getToolById } from '../data/catalog';
 import { useI18n } from '../i18n/I18nContext';
 import { CategoryIcon } from './GlassUI';
+import { RouteLink } from './RouteLink';
 import type { ActiveRoute, CategoryId } from '../types/jellykit';
 
 interface MobileToolsSheetProps {
@@ -115,11 +116,11 @@ export const MobileToolsSheet: React.FC<MobileToolsSheetProps> = ({
               const isActiveCat = activeCategoryId === cat.id;
 
               return (
-                <button
+                <RouteLink
                   key={cat.id}
                   data-cat={cat.id}
-                  type="button"
-                  onClick={() => openCategory(cat.id)}
+                  to={{ view: 'category', categoryId: cat.id }}
+                  onNavigate={() => openCategory(cat.id)}
                   className={`flex items-center justify-between gap-2 rounded-[11px] px-2.5 py-2.5 text-left transition min-w-0 ${
                     isActiveCat
                       ? 'bg-[var(--cat)] border border-[var(--edge)] text-[#111110] shadow-[var(--sh-sm)]'
@@ -146,7 +147,7 @@ export const MobileToolsSheet: React.FC<MobileToolsSheetProps> = ({
                   >
                     {cat.count}
                   </span>
-                </button>
+                </RouteLink>
               );
             })}
           </div>

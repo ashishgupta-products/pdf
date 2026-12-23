@@ -120,11 +120,11 @@ export function routeToPath(route: ActiveRoute): string {
     case 'settings':
       return '/settings/';
     case 'contact':
-      return '/contact/';
+      return route.subject === 'sponsorship' ? '/contact/?subject=sponsorship' : '/contact/';
   }
 }
 
-export function pathToRoute(pathname: string): ActiveRoute {
+export function pathToRoute(pathname: string, search = ''): ActiveRoute {
   const clean = pathname.replace(/\/+$/, '') || '/';
   if (clean === '/') return { view: 'dashboard' };
 
@@ -146,7 +146,10 @@ export function pathToRoute(pathname: string): ActiveRoute {
   if (first === 'favorites') return { view: 'favorites' };
   if (first === 'privacy') return { view: 'privacy' };
   if (first === 'settings') return { view: 'settings' };
-  if (first === 'contact') return { view: 'contact' };
+  if (first === 'contact') {
+    const subject = new URLSearchParams(search).get('subject') === 'sponsorship' ? 'sponsorship' : undefined;
+    return subject ? { view: 'contact', subject } : { view: 'contact' };
+  }
 
   if (CATEGORIES.some((c) => c.id === first)) {
     return { view: 'category', categoryId: first as CategoryId };

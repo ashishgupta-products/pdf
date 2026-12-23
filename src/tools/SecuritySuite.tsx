@@ -12,17 +12,22 @@ function useCopyFlag() {
 }
 
 /* ---------------- 1. PASSPHRASE GENERATOR ---------------- */
-const WORDS = (
-  'acorn amber anchor apple apron arrow atlas attic audio badge maple baker banjo basin beach berry birch blade blink bloom board boat bolt bonus booth brake bread brick brief bright brisk broad brook brown brush bucket buddy bugle cabin cable cactus cage camel canal candy canoe canyon cape card cargo cedar chain chair chalk champ charm chart chase cheek cherry chess chest chief chill chime chip choir chord cider cinder circle civic claim clamp clang spark clasp clean clear clerk cliff climb clock cloth cloud clover clown coach coast cobra cocoa comet comic coral cosmic couch cough count court cover craft crane crash crate craze cream creek crest crisp cross crowd crown crumb crush crust cubic curve cycle cyber daisy dance danger dapper darts dash dawn deal dear deck decoy deep deer delta demo denim dense depot depth derby desk dial diary dice digit diner dinghy disco ditch diver dizzy dock dodge dolphin dome donor donut double dove dozen draft dragon drain drama drape drawn dream dress drift drill drink drive drone drop drum duck duel duet dune dusk dust duty dwarf eagle early earth easel east echo edge editor effort eight elbow elder elite ember emerald emit empty endive engine enjoy enter entry envoy equal erase error essay ethos evade event every exact exam excel exile exist exit exotic expand expect expert extra fable facet fact fade fail faint fair fairy faith falcon false fame fancy fang farm fast fatal favor feast feather feature federal fee feel feline fellow felt fence fern ferry fetch fever fiber field fiesta fifth fifty fight figure file film filter final find fine finger finish finite fire firm first fiscal fish fit five fix fizz flag flame flank flare flash flask flat flavor flax fleet flesh flick flight flint flip float flock flood floor flora floss flour flow fluid fluke flush flute foam focus fog foil fold folk follow fond font food fool foot force ford forest forge fork form fort forth forum fossil foster found four fox frame frank fraud freak free fresh friction friend fringe frog front frost frown frozen fruit fuel full fume fun fund funny fury fuse future'
-).split(' ');
+const FALLBACK_WORDS = [
+  'acorn', 'amber', 'anchor', 'apple', 'apron', 'arrow', 'atlas', 'attic',
+  'audio', 'badge', 'baker', 'banjo', 'basin', 'beach', 'berry', 'birch',
+];
 
 function cryptoRandInt(maxExclusive: number): number {
   const arr = new Uint32Array(1);
-  crypto.getRandomValues(arr);
+  const limit = Math.floor(0xffffffff / maxExclusive) * maxExclusive;
+  do {
+    crypto.getRandomValues(arr);
+  } while (arr[0] >= limit);
   return arr[0] % maxExclusive;
 }
 
 export const PassphraseGeneratorTool: React.FC = () => {
+  const [words, setWords] = useState<readonly string[]>(FALLBACK_WORDS);
   const [wordCount, setWordCount] = useState(6);
   const [separator, setSeparator] = useState('-');
   const [capitalize, setCapitalize] = useState(true);
@@ -31,11 +36,21 @@ export const PassphraseGeneratorTool: React.FC = () => {
   const [list, setList] = useState<string[]>([]);
   const { copiedKey, copy } = useCopyFlag();
 
+  useEffect(() => {
+    let mounted = true;
+    void import('../data/effWordlist').then((mod) => {
+      if (mounted) setWords(mod.DICEWARE_WORDS);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const makeOne = () => {
     const chosen: string[] = [];
     const digitTarget = addDigit ? cryptoRandInt(wordCount) : -1;
     for (let i = 0; i < wordCount; i++) {
-      let w = WORDS[cryptoRandInt(WORDS.length)];
+      let w = words[cryptoRandInt(words.length)];
       if (capitalize) w = w[0].toUpperCase() + w.slice(1);
       if (i === digitTarget) w += String(cryptoRandInt(10));
       chosen.push(w);
@@ -50,10 +65,10 @@ export const PassphraseGeneratorTool: React.FC = () => {
   useEffect(() => {
     regenerate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wordCount, separator, capitalize, addDigit, batchSize]);
+  }, [words, wordCount, separator, capitalize, addDigit, batchSize]);
 
   const entropyBits = Math.round(
-    wordCount * Math.log2(WORDS.length) + (addDigit ? Math.log2(wordCount * 10) : 0)
+    wordCount * Math.log2(words.length) + (addDigit ? Math.log2(wordCount * 10) : 0)
   );
   const primary = list[0] ?? '';
 
@@ -65,7 +80,7 @@ export const PassphraseGeneratorTool: React.FC = () => {
             {primary}
           </div>
           <div className="font-mono text-[11px] text-[var(--led-green)]">
-            ~{entropyBits} bits of entropy · {WORDS.length}-word list
+            ~{entropyBits} bits of entropy · {words.length.toLocaleString()}-word Diceware list
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">

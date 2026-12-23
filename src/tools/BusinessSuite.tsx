@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Plus, Trash2, Printer, Copy, Check } from 'lucide-react';
 
 function useCopyFlag() {
@@ -374,31 +374,42 @@ export type BusinessCalcMode =
   | 'cpm'
   | 'cpc';
 
+function getBusinessDefaults(mode: BusinessCalcMode): [number, number, number] {
+  const a =
+    mode === 'break-even' ? 5000 :
+    mode === 'revenue' ? 15000 :
+    mode === 'commission' ? 50000 :
+    mode === 'roas' ? 12600 :
+    mode === 'conversion' ? 4200 :
+    mode === 'ctr' || mode === 'cpm' ? 50000 :
+    mode === 'cpc' ? 1200 :
+    60;
+  const b =
+    mode === 'markup' ? 40 :
+    mode === 'revenue' ? 8 :
+    mode === 'commission' ? 10 :
+    mode === 'roas' ? 3000 :
+    mode === 'conversion' ? 147 :
+    mode === 'ctr' ? 1250 :
+    mode === 'cpm' ? 350 :
+    mode === 'cpc' ? 800 :
+    100;
+  const c = mode === 'break-even' ? 40 : mode === 'revenue' ? 12 : 0;
+  return [a, b, c];
+}
+
 export const BusinessMathSuite: React.FC<{ mode: BusinessCalcMode }> = ({ mode }) => {
-  const [a, setA] = useState(() => {
-    if (mode === 'break-even') return 12000;
-    if (mode === 'revenue') return 15000;
-    if (mode === 'commission') return 50000;
-    if (mode === 'roas') return 12600;
-    if (mode === 'conversion') return 4200;
-    if (mode === 'ctr' || mode === 'cpm') return 50000;
-    if (mode === 'cpc') return 1200;
-    return 60;
-  });
-  const [b, setB] = useState(() => {
-    if (mode === 'break-even') return 50;
-    if (mode === 'markup') return 40;
-    if (mode === 'revenue') return 8;
-    if (mode === 'commission') return 10;
-    if (mode === 'roas') return 3000;
-    if (mode === 'conversion') return 147;
-    if (mode === 'ctr') return 1250;
-    if (mode === 'cpm') return 350;
-    if (mode === 'cpc') return 800;
-    return 100;
-  });
-  const [c, setC] = useState(() => (mode === 'break-even' ? 20 : mode === 'revenue' ? 12 : 0));
+  const [a, setA] = useState(() => getBusinessDefaults(mode)[0]);
+  const [b, setB] = useState(() => getBusinessDefaults(mode)[1]);
+  const [c, setC] = useState(() => getBusinessDefaults(mode)[2]);
   const { copiedKey, copy } = useCopyFlag();
+
+  useEffect(() => {
+    const [na, nb, nc] = getBusinessDefaults(mode);
+    setA(na);
+    setB(nb);
+    setC(nc);
+  }, [mode]);
 
   const computed = useMemo(() => {
     switch (mode) {

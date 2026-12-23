@@ -321,9 +321,9 @@ export const SocialImageStudioTool: React.FC<{
             </select>
           </div>
           <div className="flex gap-2">
-            <input type="color" value={c1} onChange={(e) => setC1(e.target.value)} className="h-7 w-full rounded cursor-pointer" />
-            <input type="color" value={c2} onChange={(e) => setC2(e.target.value)} className="h-7 w-full rounded cursor-pointer" />
-            <input type="color" value={c3} onChange={(e) => setC3(e.target.value)} className="h-7 w-full rounded cursor-pointer" />
+            <input type="color" aria-label="Background accent color 1" value={c1} onChange={(e) => setC1(e.target.value)} className="h-8 w-full rounded border border-black/15 dark:border-white/30 bg-transparent p-0.5 cursor-pointer" />
+            <input type="color" aria-label="Background accent color 2" value={c2} onChange={(e) => setC2(e.target.value)} className="h-8 w-full rounded border border-black/15 dark:border-white/30 bg-transparent p-0.5 cursor-pointer" />
+            <input type="color" aria-label="Background base color 3" value={c3} onChange={(e) => setC3(e.target.value)} className="h-8 w-full rounded border border-black/15 dark:border-white/30 bg-transparent p-0.5 cursor-pointer" />
           </div>
         </div>
 

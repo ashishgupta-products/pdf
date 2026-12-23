@@ -18,6 +18,7 @@ import { CATEGORIES, TOOLS, getToolById } from '../data/catalog';
 import { BUY_ME_A_COFFEE_URL } from '../config/support';
 import { useI18n } from '../i18n/I18nContext';
 import { CategoryIcon, JellykitLogo } from './GlassUI';
+import { RouteLink } from './RouteLink';
 import type { ActiveRoute, CategoryId } from '../types/jellykit';
 
 interface SidebarProps {
@@ -75,9 +76,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
     >
       {/* Top 56px Brand Bar */}
       <div className="h-14 flex items-center justify-between px-3.5 border-b border-[var(--edge)] shrink-0">
-        <button
-          type="button"
-          onClick={() => navigate({ view: 'dashboard' })}
+        <RouteLink
+          to={{ view: 'dashboard' }}
+          onNavigate={() => navigate({ view: 'dashboard' })}
           className="flex items-center gap-2.5 rounded-md px-1 py-1 text-left transition hover:opacity-85"
         >
           <JellykitLogo />
@@ -86,7 +87,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               JELLYKIT
             </span>
           )}
-        </button>
+        </RouteLink>
 
         <button
           type="button"
@@ -141,10 +142,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           ].map((item) => {
             const active = isNavActive(item.view);
             return (
-              <button
+              <RouteLink
                 key={item.view}
-                type="button"
-                onClick={() => navigate({ view: item.view })}
+                to={{ view: item.view }}
+                onNavigate={() => navigate({ view: item.view })}
                 className={`flex w-full h-9 items-center justify-between rounded-[8px] px-2.5 text-[13.5px] font-bold transition ${
                   active
                     ? 'bg-[var(--ink)] text-[var(--paper)] border-2 border-[var(--edge)] shadow-[var(--sh-sm)]'
@@ -164,7 +165,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     {item.count}
                   </span>
                 )}
-              </button>
+              </RouteLink>
             );
           })}
         </div>
@@ -191,9 +192,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       : 'border border-transparent hover:bg-[var(--surface)] hover:border-[var(--edge)]'
                   }`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => navigate({ view: 'category', categoryId: cat.id })}
+                  <RouteLink
+                    to={{ view: 'category', categoryId: cat.id }}
+                    onNavigate={() => navigate({ view: 'category', categoryId: cat.id })}
                     title={collapsed ? `${cat.shortName} (${cat.count})` : undefined}
                     className={`flex flex-1 min-w-0 items-center justify-between px-2 py-1.5 text-[13.5px] transition ${
                       isActiveCat
@@ -222,7 +223,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         {cat.count}
                       </span>
                     )}
-                  </button>
+                  </RouteLink>
 
                   {!collapsed && hasSubmenu && (
                     <button
@@ -252,10 +253,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       const isActiveTool =
                         route.view === 'tool' && route.toolId === tool.id;
                       return (
-                        <button
+                        <RouteLink
                           key={tool.id}
-                          type="button"
-                          onClick={() => navigate({ view: 'tool', toolId: tool.id })}
+                          to={{ view: 'tool', toolId: tool.id }}
+                          onNavigate={() => navigate({ view: 'tool', toolId: tool.id })}
                           className={`flex w-full items-center justify-between rounded-[6px] px-2.5 py-1 text-left text-[12.5px] transition ${
                             isActiveTool
                               ? 'bg-[var(--ink)] text-[var(--paper)] font-semibold'
@@ -263,7 +264,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           }`}
                         >
                           <span className="truncate">{tool.name}</span>
-                        </button>
+                        </RouteLink>
                       );
                     })}
                   </div>
@@ -304,10 +305,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           ).map((item) => {
             const active = route.view === item.view;
             return (
-              <button
+              <RouteLink
                 key={item.view}
-                type="button"
-                onClick={() => navigate({ view: item.view })}
+                to={{ view: item.view }}
+                onNavigate={() => navigate({ view: item.view })}
                 title={item.label}
                 className={`rounded px-1 py-0.5 text-[12px] transition ${
                   active
@@ -316,7 +317,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 }`}
               >
                 {collapsed ? <item.icon className="h-3.5 w-3.5" /> : item.label}
-              </button>
+              </RouteLink>
             );
           })}
         </nav>
@@ -326,12 +327,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      <div className="hidden lg:block h-screen sticky top-0 z-30 shrink-0">
+      <div className="no-print hidden lg:block h-screen sticky top-0 z-30 shrink-0">
         {sidebarContent}
       </div>
 
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+        <div className="no-print fixed inset-0 z-50 lg:hidden flex">
           <div onClick={onCloseMobile} className="fixed inset-0 bg-black/45" />
           <div className="relative z-10 h-full">{sidebarContent}</div>
         </div>

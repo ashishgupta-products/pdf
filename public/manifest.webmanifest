@@ -1,0 +1,21 @@
+{
+  "name": "Jellykit — Local Utility Workbench",
+  "short_name": "Jellykit",
+  "description": "Free privacy-first browser tools for PDFs, images, audio, video, code & data with zero uploads.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f5f0",
+  "theme_color": "#111110",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

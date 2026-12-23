@@ -4128,7 +4128,7 @@ export const TOOLS: ToolItem[] = [
     id: 'scientific-calculator-pro',
     name: 'Scientific Calculator Pro',
     category: 'utilities',
-    description: 'Full scientific calculator: trig, logs, powers, roots, factorials, nCr, memory and history.',
+    description: 'Full programmable scientific keypad with DEG/RAD/GRAD, memory registers (MC/MR/M+/M-), nCr/nPr, and calculation history.',
     keywords: ['calculator', 'math', 'scientific', 'trig', 'log', 'memory'],
     implemented: true,
     badge: 'Live',
@@ -4138,7 +4138,7 @@ export const TOOLS: ToolItem[] = [
     id: 'scientific-calculator',
     name: 'Scientific Calculator',
     category: 'utilities',
-    description: 'Trigonometry, logs, powers, factorials and history.',
+    description: 'Clean everyday calculator for arithmetic, trigonometry, logs, powers, and square roots.',
     keywords: ['calculator', 'math', 'scientific'],
     implemented: true,
     badge: 'Live',
@@ -5582,7 +5582,8 @@ export const TOOLS: ToolItem[] = [
     category: 'career',
     description: 'Compose an ATS-friendly resume stored purely in your browser.',
     keywords: ['resume', 'cv', 'career', 'pdf'],
-    implemented: false,
+    implemented: true,
+    badge: 'Live',
   },
 ];
 

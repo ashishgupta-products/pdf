@@ -820,7 +820,7 @@ export const PdfQrStampTool: React.FC<{
 }> = ({ initialPayload, onRecordFile }) => {
   const [file, setFile] = useState<File | null>(null);
   const [bytes, setBytes] = useState<Uint8Array | null>(null);
-  const [qrText, setQrText] = useState('https://jellykit.site/');
+  const [qrText, setQrText] = useState('https://simpletoolss.vercel.app/');
   const [corner, setCorner] = useState<'bottom-right' | 'bottom-left' | 'top-right'>('bottom-right');
   const [sizePt, setSizePt] = useState(64);
   const [status, setStatus] = useState<string | null>(null);
